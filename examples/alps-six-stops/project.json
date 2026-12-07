@@ -1,0 +1,428 @@
+{
+  "schema_version": "0.1",
+  "id": "alps-six-stops",
+  "title": "ALPS LOOP",
+  "style_id": "alps-relief-v1",
+  "region": {
+    "west": 4.7,
+    "south": 43.25,
+    "east": 17.0,
+    "north": 49.0
+  },
+  "assets": [
+    {
+      "id": "photo-como",
+      "kind": "image",
+      "logical_name": "como-winter.jpg",
+      "sha256": "7e215978b1854250da6759ce10503b0fffd57e6e464f28bda7b999523d0a4b7d",
+      "width": 2047,
+      "height": 1366,
+      "source": {
+        "kind": "user_collection",
+        "reference": "legacy:assets/production-v12.json#/stops/0/photo"
+      }
+    },
+    {
+      "id": "photo-salzburg",
+      "kind": "image",
+      "logical_name": "salzburg-winter.jpg",
+      "sha256": "77461346c62c5188ee4f1496b46edfa586693b7d1132bd1f383b0f425dedef53",
+      "width": 2048,
+      "height": 1366,
+      "source": {
+        "kind": "user_collection",
+        "reference": "legacy:assets/production-v12.json#/stops/1/photo"
+      }
+    },
+    {
+      "id": "photo-hallstatt",
+      "kind": "image",
+      "logical_name": "hallstatt-winter.jpg",
+      "sha256": "af471a5aa555d15ab6f8653128e3f3d006e8dc4cb00f1306a8a33c6057231b2c",
+      "width": 2048,
+      "height": 1366,
+      "source": {
+        "kind": "user_collection",
+        "reference": "legacy:assets/production-v12.json#/stops/2/photo"
+      }
+    },
+    {
+      "id": "photo-neuschwanstein",
+      "kind": "image",
+      "logical_name": "neuschwanstein-winter.jpg",
+      "sha256": "6ac3b7413e5f79ccbcdfaecd6c2fda3cacbf62c3e492bc274ce92451c9a1fd8f",
+      "width": 2048,
+      "height": 1366,
+      "source": {
+        "kind": "user_collection",
+        "reference": "legacy:assets/production-v12.json#/stops/3/photo"
+      }
+    },
+    {
+      "id": "photo-turin",
+      "kind": "image",
+      "logical_name": "turin-stadium.jpg",
+      "sha256": "de76222297d77b1e466ac1c7f88c1c3a114bb4324f4015e1afd8453349f37dbe",
+      "width": 1366,
+      "height": 2047,
+      "source": {
+        "kind": "user_collection",
+        "reference": "legacy:assets/production-v12.json#/stops/4/photo"
+      }
+    },
+    {
+      "id": "photo-lake-maggiore",
+      "kind": "image",
+      "logical_name": "maggiore-spring.jpg",
+      "sha256": "42efaebb1b49317777002f8405410009f2f631a691d714e81f4a91394deb68be",
+      "width": 2047,
+      "height": 1366,
+      "source": {
+        "kind": "user_collection",
+        "reference": "legacy:assets/production-v12.json#/stops/5/photo"
+      }
+    }
+  ],
+  "places": [
+    {
+      "id": "como",
+      "name": "Como",
+      "name_zh": "科莫",
+      "country": "IT",
+      "longitude": 9.0852,
+      "latitude": 45.8081
+    },
+    {
+      "id": "salzburg",
+      "name": "Salzburg",
+      "name_zh": "萨尔茨堡",
+      "country": "AT",
+      "longitude": 13.045,
+      "latitude": 47.8
+    },
+    {
+      "id": "hallstatt",
+      "name": "Hallstatt",
+      "name_zh": "哈尔施塔特",
+      "country": "AT",
+      "longitude": 13.646,
+      "latitude": 47.562
+    },
+    {
+      "id": "neuschwanstein",
+      "name": "Neuschwanstein",
+      "name_zh": "新天鹅堡",
+      "country": "DE",
+      "longitude": 10.74944,
+      "latitude": 47.5575
+    },
+    {
+      "id": "turin",
+      "name": "Turin",
+      "name_zh": "都灵",
+      "country": "IT",
+      "longitude": 7.68682,
+      "latitude": 45.07049
+    },
+    {
+      "id": "lake-maggiore",
+      "name": "Lake Maggiore",
+      "name_zh": "马焦雷湖",
+      "country": "IT",
+      "longitude": 8.53174,
+      "latitude": 45.88433
+    }
+  ],
+  "visits": [
+    {
+      "id": "visit-como-2025-q4",
+      "place_id": "como",
+      "when": {
+        "precision": "quarter",
+        "value": "2025 Q4",
+        "basis": "user_confirmed"
+      },
+      "asset_ids": [
+        "photo-como"
+      ],
+      "weather_observations": []
+    },
+    {
+      "id": "visit-salzburg-2026-q1",
+      "place_id": "salzburg",
+      "when": {
+        "precision": "quarter",
+        "value": "2026 Q1",
+        "basis": "user_confirmed"
+      },
+      "asset_ids": [
+        "photo-salzburg"
+      ],
+      "weather_observations": []
+    },
+    {
+      "id": "visit-hallstatt-2026-q1",
+      "place_id": "hallstatt",
+      "when": {
+        "precision": "quarter",
+        "value": "2026 Q1",
+        "basis": "user_confirmed"
+      },
+      "asset_ids": [
+        "photo-hallstatt"
+      ],
+      "weather_observations": []
+    },
+    {
+      "id": "visit-neuschwanstein-2026-q1",
+      "place_id": "neuschwanstein",
+      "when": {
+        "precision": "quarter",
+        "value": "2026 Q1",
+        "basis": "user_confirmed"
+      },
+      "asset_ids": [
+        "photo-neuschwanstein"
+      ],
+      "weather_observations": [
+        {
+          "condition": "snowfall",
+          "basis": "user_confirmed",
+          "note": "用户确认：实际上德国那个下雪了。"
+        }
+      ]
+    },
+    {
+      "id": "visit-turin-2026-q2",
+      "place_id": "turin",
+      "when": {
+        "precision": "quarter",
+        "value": "2026 Q2",
+        "basis": "user_confirmed"
+      },
+      "asset_ids": [
+        "photo-turin"
+      ],
+      "weather_observations": []
+    },
+    {
+      "id": "visit-lake-maggiore-2026-q2",
+      "place_id": "lake-maggiore",
+      "when": {
+        "precision": "quarter",
+        "value": "2026 Q2",
+        "basis": "user_confirmed"
+      },
+      "asset_ids": [
+        "photo-lake-maggiore"
+      ],
+      "weather_observations": []
+    }
+  ],
+  "visit_order": [
+    "visit-como-2025-q4",
+    "visit-salzburg-2026-q1",
+    "visit-hallstatt-2026-q1",
+    "visit-neuschwanstein-2026-q1",
+    "visit-turin-2026-q2",
+    "visit-lake-maggiore-2026-q2"
+  ],
+  "sequence": {
+    "id": "winter-into-spring",
+    "ordering": "itinerary",
+    "opening": [
+      {
+        "kind": "globe_hold",
+        "seconds": 1.2
+      },
+      {
+        "kind": "approach_region",
+        "seconds": 3.2
+      },
+      {
+        "kind": "region_hold",
+        "seconds": 0.4
+      }
+    ],
+    "clips": [
+      {
+        "id": "clip-como",
+        "visit_id": "visit-como-2025-q4",
+        "photo_asset_ids": [
+          "photo-como"
+        ],
+        "timing": {
+          "travel_seconds": 1.6,
+          "settle_seconds": 0.5,
+          "photo_seconds": 2.8,
+          "exit_seconds": 0.4,
+          "gap_seconds": 0.1
+        },
+        "weather": {
+          "profile_id": "winter-soft-sun",
+          "precipitation": "none",
+          "basis": "photo_art_direction",
+          "reference_asset_id": "photo-como"
+        }
+      },
+      {
+        "id": "clip-salzburg",
+        "visit_id": "visit-salzburg-2026-q1",
+        "photo_asset_ids": [
+          "photo-salzburg"
+        ],
+        "timing": {
+          "travel_seconds": 2.8,
+          "settle_seconds": 0.5,
+          "photo_seconds": 2.5,
+          "exit_seconds": 0.4,
+          "gap_seconds": 0.1
+        },
+        "weather": {
+          "profile_id": "winter-haze",
+          "precipitation": "none",
+          "basis": "photo_art_direction",
+          "reference_asset_id": "photo-salzburg"
+        }
+      },
+      {
+        "id": "clip-hallstatt",
+        "visit_id": "visit-hallstatt-2026-q1",
+        "photo_asset_ids": [
+          "photo-hallstatt"
+        ],
+        "timing": {
+          "travel_seconds": 1.5,
+          "settle_seconds": 0.5,
+          "photo_seconds": 2.5,
+          "exit_seconds": 0.4,
+          "gap_seconds": 0.1
+        },
+        "weather": {
+          "profile_id": "snow-cold-air",
+          "precipitation": "none",
+          "basis": "photo_art_direction",
+          "reference_asset_id": "photo-hallstatt"
+        }
+      },
+      {
+        "id": "clip-neuschwanstein",
+        "visit_id": "visit-neuschwanstein-2026-q1",
+        "photo_asset_ids": [
+          "photo-neuschwanstein"
+        ],
+        "timing": {
+          "travel_seconds": 2.5,
+          "settle_seconds": 0.5,
+          "photo_seconds": 2.5,
+          "exit_seconds": 0.4,
+          "gap_seconds": 0.1
+        },
+        "weather": {
+          "profile_id": "winter-snowfall",
+          "precipitation": "snow",
+          "basis": "user_confirmed",
+          "reference_asset_id": "photo-neuschwanstein"
+        }
+      },
+      {
+        "id": "clip-turin",
+        "visit_id": "visit-turin-2026-q2",
+        "photo_asset_ids": [
+          "photo-turin"
+        ],
+        "timing": {
+          "travel_seconds": 3.0,
+          "settle_seconds": 0.5,
+          "photo_seconds": 2.5,
+          "exit_seconds": 0.4,
+          "gap_seconds": 0.1
+        },
+        "weather": {
+          "profile_id": "spring-broken-cloud",
+          "precipitation": "none",
+          "basis": "photo_art_direction",
+          "reference_asset_id": "photo-turin"
+        }
+      },
+      {
+        "id": "clip-lake-maggiore",
+        "visit_id": "visit-lake-maggiore-2026-q2",
+        "photo_asset_ids": [
+          "photo-lake-maggiore"
+        ],
+        "timing": {
+          "travel_seconds": 2.2,
+          "settle_seconds": 0.5,
+          "photo_seconds": 2.7,
+          "exit_seconds": 0.4,
+          "gap_seconds": 0.2
+        },
+        "weather": {
+          "profile_id": "spring-clear-lake",
+          "precipitation": "none",
+          "basis": "photo_art_direction",
+          "reference_asset_id": "photo-lake-maggiore"
+        }
+      }
+    ],
+    "closing": [
+      {
+        "kind": "pullback",
+        "seconds": 3
+      },
+      {
+        "kind": "overview_hold",
+        "seconds": 1
+      }
+    ],
+    "weather_envelope": {
+      "start": {
+        "cue": "arrival",
+        "offset_seconds": -0.35
+      },
+      "full": {
+        "cue": "photo_start",
+        "offset_seconds": 0
+      },
+      "fade_start": {
+        "cue": "photo_end",
+        "offset_seconds": 0
+      },
+      "end": {
+        "cue": "photo_exit",
+        "offset_seconds": 0
+      }
+    },
+    "season_track": {
+      "initial": "winter",
+      "transitions": [
+        {
+          "from": "winter",
+          "to": "spring",
+          "start": {
+            "clip_id": "clip-turin",
+            "cue": "travel_start",
+            "offset_seconds": 0
+          },
+          "end": {
+            "clip_id": "clip-turin",
+            "cue": "arrival",
+            "offset_seconds": 0
+          }
+        }
+      ]
+    }
+  },
+  "render": {
+    "fps": {
+      "numerator": 24,
+      "denominator": 1
+    },
+    "resolution": {
+      "width": 2560,
+      "height": 1440
+    },
+    "profile": "final"
+  }
+}

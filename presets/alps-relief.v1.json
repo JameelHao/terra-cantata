@@ -1,0 +1,121 @@
+{
+  "id": "alps-relief-v1",
+  "schema_version": "0.1",
+  "status": "design_spec_extracted_from_v12",
+  "reference": "alps-3d/renders/alps-production-v12-cycles-1440p.mp4",
+  "terrain": {
+    "look": "matte-relief",
+    "vertical_exaggeration": 1.8,
+    "lod_policy": "single-visible-surface-with-morph",
+    "season_state": "shared-with-globe"
+  },
+  "route": {
+    "source_kind": "road-network-illustration",
+    "recorded_gps": false,
+    "follow_displayed_surface": true,
+    "trail_lifetime_seconds": 0.85
+  },
+  "flag": {
+    "shape": "triangular-pennant",
+    "animated": true,
+    "reveal": "first-place-arrival",
+    "persist_until": "sequence-end",
+    "overview_reference_width_px": 54
+  },
+  "photo": {
+    "fit": "contain",
+    "reference_resolution": [
+      2560,
+      1440
+    ],
+    "border_width_reference_px": 5,
+    "reveal_seconds": 0.45,
+    "entry_yaw_degrees": -4,
+    "entry_scale": 0.97,
+    "hold_scale_end": 1.018,
+    "text_transparency": "dithered-coverage"
+  },
+  "weather": {
+    "cloud_scale_vs_original_study": 0.5,
+    "wind_policy": "shared-by-clouds-flags-and-snow",
+    "default_seed": 20260201
+  },
+  "weather_profiles": {
+    "winter-soft-sun": {
+      "label": "WINTER LIGHT",
+      "sun_factor": 1.02,
+      "sun_tint": [
+        1,
+        0.97,
+        0.9
+      ],
+      "precipitation": "none"
+    },
+    "winter-haze": {
+      "label": "VALLEY MIST",
+      "sun_factor": 0.87,
+      "sun_tint": [
+        0.88,
+        0.94,
+        1
+      ],
+      "precipitation": "none"
+    },
+    "snow-cold-air": {
+      "label": "COLD AIR",
+      "sun_factor": 0.95,
+      "sun_tint": [
+        0.9,
+        0.96,
+        1
+      ],
+      "precipitation": "none"
+    },
+    "winter-snowfall": {
+      "label": "SNOWFALL",
+      "sun_factor": 0.83,
+      "sun_tint": [
+        0.86,
+        0.93,
+        1
+      ],
+      "precipitation": "snow"
+    },
+    "spring-broken-cloud": {
+      "label": "SUN + CLOUDS",
+      "sun_factor": 1.02,
+      "sun_tint": [
+        1,
+        0.99,
+        0.96
+      ],
+      "precipitation": "none"
+    },
+    "spring-clear-lake": {
+      "label": "SPRING LIGHT",
+      "sun_factor": 1.03,
+      "sun_tint": [
+        1,
+        0.98,
+        0.92
+      ],
+      "precipitation": "none"
+    }
+  },
+  "render_profiles": {
+    "layout": {
+      "intent": "composition-and-timing-only"
+    },
+    "preview": {
+      "intent": "short Blender sample of lighting and motion"
+    },
+    "final": {
+      "engine": "CYCLES",
+      "samples": 32,
+      "denoise": true,
+      "persistent_data": false,
+      "color_pipeline": "versioned-world-and-presentation-transform",
+      "default_output": "h264-bt709"
+    }
+  }
+}

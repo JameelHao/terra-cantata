@@ -1,0 +1,32 @@
+{
+  "status": "design_complete_pending_user_review",
+  "mode_assumption": "local-browser-editor-with-single-blender-worker",
+  "implemented": [
+    "local Git repository",
+    "architecture and migration documents",
+    "project JSON Schema",
+    "V12 six-stop metadata example",
+    "independent V12 cue baseline",
+    "design-data validator"
+  ],
+  "not_yet_implemented": [
+    "browser editor",
+    "application API",
+    "general compiler",
+    "modular Blender renderer",
+    "persistent render queue"
+  ],
+  "legacy_project_modified": false,
+  "remote": null,
+  "next_step": "Implement the pure-Python project model and cue compiler, then extract Blender modules against the V12 reference.",
+  "validated_at_utc": "2026-12-07T19:32:43.007147+00:00",
+  "validation": {
+    "json_schema": "passed",
+    "references": "passed",
+    "weather_confirmation": "passed",
+    "v12_cues": "matched",
+    "duration_seconds": 44,
+    "frame_count": 1056,
+    "command": "python3 tools/check_contracts.py"
+  }
+}

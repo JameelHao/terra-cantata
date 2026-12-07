@@ -1,0 +1,82 @@
+{
+  "source": "alps-3d/assets/production-v12.json",
+  "source_sha256": "0484410cff6f6e9a44d7fb12d44dc5a19792df48966a17e7554dbf384b55a030",
+  "description": "Independent timing baseline copied from the completed V12 project, not from the new timing calculation.",
+  "duration_seconds": 44,
+  "closing_start": 40,
+  "frame_count": 1056,
+  "clips": {
+    "clip-como": {
+      "travel_start": 4.8,
+      "arrival": 6.4,
+      "photo_start": 6.9,
+      "photo_end": 9.7,
+      "photo_exit": 10.1,
+      "clip_end": 10.2,
+      "weather_start": 6.05,
+      "weather_full": 6.9,
+      "weather_fade_start": 9.7,
+      "weather_end": 10.1
+    },
+    "clip-salzburg": {
+      "travel_start": 10.2,
+      "arrival": 13,
+      "photo_start": 13.5,
+      "photo_end": 16,
+      "photo_exit": 16.4,
+      "clip_end": 16.5,
+      "weather_start": 12.65,
+      "weather_full": 13.5,
+      "weather_fade_start": 16,
+      "weather_end": 16.4
+    },
+    "clip-hallstatt": {
+      "travel_start": 16.5,
+      "arrival": 18,
+      "photo_start": 18.5,
+      "photo_end": 21,
+      "photo_exit": 21.4,
+      "clip_end": 21.5,
+      "weather_start": 17.65,
+      "weather_full": 18.5,
+      "weather_fade_start": 21,
+      "weather_end": 21.4
+    },
+    "clip-neuschwanstein": {
+      "travel_start": 21.5,
+      "arrival": 24,
+      "photo_start": 24.5,
+      "photo_end": 27,
+      "photo_exit": 27.4,
+      "clip_end": 27.5,
+      "weather_start": 23.65,
+      "weather_full": 24.5,
+      "weather_fade_start": 27,
+      "weather_end": 27.4
+    },
+    "clip-turin": {
+      "travel_start": 27.5,
+      "arrival": 30.5,
+      "photo_start": 31,
+      "photo_end": 33.5,
+      "photo_exit": 33.9,
+      "clip_end": 34,
+      "weather_start": 30.15,
+      "weather_full": 31,
+      "weather_fade_start": 33.5,
+      "weather_end": 33.9
+    },
+    "clip-lake-maggiore": {
+      "travel_start": 34,
+      "arrival": 36.2,
+      "photo_start": 36.7,
+      "photo_end": 39.4,
+      "photo_exit": 39.8,
+      "clip_end": 40,
+      "weather_start": 35.85,
+      "weather_full": 36.7,
+      "weather_fade_start": 39.4,
+      "weather_end": 39.8
+    }
+  }
+}

@@ -1,0 +1,768 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Journey Studio project design contract v0.1",
+  "description": "Design-stage input contract. Cross references, temporal relationships and evidence are checked separately.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "style_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "west": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "south": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "east": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "north": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      "required": [
+        "west",
+        "south",
+        "east",
+        "north"
+      ]
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/asset"
+      },
+      "minItems": 1
+    },
+    "places": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/place"
+      },
+      "minItems": 1
+    },
+    "visits": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/visit"
+      },
+      "minItems": 1
+    },
+    "visit_order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "minItems": 1
+    },
+    "sequence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "ordering": {
+          "enum": [
+            "itinerary",
+            "editorial"
+          ]
+        },
+        "opening": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "minItems": 0
+        },
+        "clips": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clip"
+          },
+          "minItems": 1
+        },
+        "closing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "minItems": 0
+        },
+        "weather_envelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "start": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "cue": {
+                  "enum": [
+                    "travel_start",
+                    "arrival",
+                    "photo_start",
+                    "photo_end",
+                    "photo_exit",
+                    "clip_end"
+                  ]
+                },
+                "offset_seconds": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "cue",
+                "offset_seconds"
+              ]
+            },
+            "full": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "cue": {
+                  "enum": [
+                    "travel_start",
+                    "arrival",
+                    "photo_start",
+                    "photo_end",
+                    "photo_exit",
+                    "clip_end"
+                  ]
+                },
+                "offset_seconds": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "cue",
+                "offset_seconds"
+              ]
+            },
+            "fade_start": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "cue": {
+                  "enum": [
+                    "travel_start",
+                    "arrival",
+                    "photo_start",
+                    "photo_end",
+                    "photo_exit",
+                    "clip_end"
+                  ]
+                },
+                "offset_seconds": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "cue",
+                "offset_seconds"
+              ]
+            },
+            "end": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "cue": {
+                  "enum": [
+                    "travel_start",
+                    "arrival",
+                    "photo_start",
+                    "photo_end",
+                    "photo_exit",
+                    "clip_end"
+                  ]
+                },
+                "offset_seconds": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "cue",
+                "offset_seconds"
+              ]
+            }
+          },
+          "required": [
+            "start",
+            "full",
+            "fade_start",
+            "end"
+          ]
+        },
+        "season_track": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "initial": {
+              "enum": [
+                "winter",
+                "spring",
+                "summer",
+                "autumn"
+              ]
+            },
+            "transitions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/seasonTransition"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "initial",
+            "transitions"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "ordering",
+        "opening",
+        "clips",
+        "closing",
+        "weather_envelope",
+        "season_track"
+      ]
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fps": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "numerator": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "numerator",
+            "denominator"
+          ]
+        },
+        "resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 16,
+              "multipleOf": 2
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 16,
+              "multipleOf": 2
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ]
+        },
+        "profile": {
+          "enum": [
+            "layout",
+            "preview",
+            "final"
+          ]
+        }
+      },
+      "required": [
+        "fps",
+        "resolution",
+        "profile"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "style_id",
+    "region",
+    "assets",
+    "places",
+    "visits",
+    "visit_order",
+    "sequence",
+    "render"
+  ],
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "kind": {
+          "const": "image"
+        },
+        "logical_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "user_collection"
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "reference"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "logical_name",
+        "sha256",
+        "width",
+        "height",
+        "source"
+      ]
+    },
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_zh": {
+          "type": "string",
+          "minLength": 1
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "name_zh",
+        "country",
+        "longitude",
+        "latitude"
+      ]
+    },
+    "when": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "precision": {
+              "const": "quarter"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[0-9]{4} Q[1-4]$"
+            },
+            "basis": {
+              "const": "user_confirmed"
+            }
+          },
+          "required": [
+            "precision",
+            "value",
+            "basis"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "precision": {
+              "const": "date"
+            },
+            "value": {
+              "type": "string",
+              "format": "date"
+            },
+            "basis": {
+              "const": "user_confirmed"
+            }
+          },
+          "required": [
+            "precision",
+            "value",
+            "basis"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "precision": {
+              "const": "unknown"
+            },
+            "value": {
+              "type": "null"
+            },
+            "basis": {
+              "const": "unknown"
+            }
+          },
+          "required": [
+            "precision",
+            "value",
+            "basis"
+          ]
+        }
+      ]
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "enum": [
+            "snowfall",
+            "rainfall",
+            "fog",
+            "clear",
+            "overcast"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "user_confirmed",
+            "photo_observed",
+            "external_record"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "condition",
+        "basis",
+        "note"
+      ]
+    },
+    "visit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "place_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "weather_observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/observation"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "place_id",
+        "when",
+        "asset_ids",
+        "weather_observations"
+      ]
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "travel_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "settle_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "photo_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "exit_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "gap_seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "travel_seconds",
+        "settle_seconds",
+        "photo_seconds",
+        "exit_seconds",
+        "gap_seconds"
+      ]
+    },
+    "weather": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "precipitation": {
+          "enum": [
+            "none",
+            "rain",
+            "snow"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "user_confirmed",
+            "photo_art_direction",
+            "creative_override"
+          ]
+        },
+        "reference_asset_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cloud_scale": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 2
+            },
+            "cloud_density_multiplier": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            }
+          },
+          "required": []
+        }
+      },
+      "required": [
+        "profile_id",
+        "precipitation",
+        "basis",
+        "reference_asset_id"
+      ]
+    },
+    "clip": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "visit_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "photo_asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "timing": {
+          "$ref": "#/$defs/timing"
+        },
+        "weather": {
+          "$ref": "#/$defs/weather"
+        }
+      },
+      "required": [
+        "id",
+        "visit_id",
+        "photo_asset_ids",
+        "timing",
+        "weather"
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "globe_hold",
+            "approach_region",
+            "region_hold",
+            "pullback",
+            "overview_hold"
+          ]
+        },
+        "seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "kind",
+        "seconds"
+      ]
+    },
+    "seasonAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "clip_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "cue": {
+          "enum": [
+            "travel_start",
+            "arrival",
+            "photo_start",
+            "photo_end",
+            "photo_exit",
+            "clip_end"
+          ]
+        },
+        "offset_seconds": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "clip_id",
+        "cue",
+        "offset_seconds"
+      ]
+    },
+    "seasonTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "enum": [
+            "winter",
+            "spring",
+            "summer",
+            "autumn"
+          ]
+        },
+        "to": {
+          "enum": [
+            "winter",
+            "spring",
+            "summer",
+            "autumn"
+          ]
+        },
+        "start": {
+          "$ref": "#/$defs/seasonAnchor"
+        },
+        "end": {
+          "$ref": "#/$defs/seasonAnchor"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "start",
+        "end"
+      ]
+    }
+  }
+}
