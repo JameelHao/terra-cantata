@@ -6,6 +6,8 @@
 
 当前已建立架构与数据契约，并实现**独立数字滚筒时间轴与中外文地名字幕**。用户已选择 A「山行年鉴」排版，并完成[基于照片 EXIF 年月日的 8 秒转动样片](design/date-design-v3/MOTION.md)：仅改变的数字在 Blender 中转动，年份、月份与其他未变数字保持固定。完整路线集成、浏览器编辑器、服务端与通用渲染器仍待实现。
 
+天气模块已有[左右体积云与细雪的 6 秒设计样片](docs/cloud-passage.md)，支持云层遮住画面时联动切换日期与照片；目前等待视觉反馈。
+
 第一版按本机运行设计：浏览器负责编辑，Python 管理项目与任务，Blender 负责三维画面，FFmpeg 负责成片。默认同一时间只运行一个 Blender 渲染任务。
 
 项目目录名为 `terra-cantata`，Python 包骨架位于 `src/terra_cantata`。Terra Cantata 的寓意是把大地上的旅行编成乐章。
@@ -27,6 +29,7 @@ python3 tools/setup_repository.py
 - [照片、字幕与成片时间轴模块](src/terra_cantata/presentation/README.md)
 - [滚轮时间轴的行为、运行命令与兼容边界](docs/quarter-wheel.md)
 - [年月日、照片与字体的三套设计稿](design/date-design-v3/README.md)
+- [左右进入的三维云幕与细雪设计](docs/cloud-passage.md)
 - [从现有 V12 迁移的步骤与验收标准](docs/migration.md)
 - [项目数据契约](contracts/project.schema.json)
 - [阿尔卑斯六站示例](examples/alps-six-stops/project.json)

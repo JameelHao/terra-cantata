@@ -1,5 +1,5 @@
 {
-  "status": "almanac_selected_date_rotation_preview_verified",
+  "status": "cloud_passage_design_preview_verified",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -25,7 +25,7 @@
     "general shared presentation layout and themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Integrate the selected almanac date/photo layout and verified independent date rotation into the full route after motion review.",
+  "next_step": "Review the six-second full-screen cloud/snow design, then integrate accepted almanac dates/photos and weather cues into the full route.",
   "presentation": {
     "status": "almanac_selected_blender_date_rotation_preview_verified",
     "modules": [
@@ -113,7 +113,8 @@
         "distinct_day_turn_poses": 19
       },
       "artifact": "alps-almanac-date-roll-8s-1440p.mp4",
-      "scope": "8-second date animation study over three cached world stills; full-route integration pending"
+      "scope": "8-second date animation study over three cached world stills; full-route integration pending",
+      "visual_review": "accepted_by_user"
     }
   },
   "validated_at_utc": "2026-12-08T13:56:10.754670+00:00",
@@ -135,12 +136,48 @@
       "distinct_year_crops": 1,
       "distinct_quarter_crops": 19
     },
-    "date_behavior_tests": "8 passed; 27 total tests passed"
+    "date_behavior_tests": "8 passed; 27 total tests passed",
+    "weather_motion_tests": "4 passed; 31 total tests passed"
   },
   "project_name": "Terra Cantata",
   "project_name_zh": "大地咏歌",
   "repository_slug": "terra-cantata",
   "desired_checkout": "~/codes/terra-cantata",
   "github_owner": "JameelHao",
-  "project_named_at_utc": "2026-12-08T09:08:47.512339+00:00"
+  "project_named_at_utc": "2026-12-08T09:08:47.512339+00:00",
+  "weather": {
+    "status": "cloud_passage_preview_ready_for_visual_feedback",
+    "guide": "docs/cloud-passage.md",
+    "preset": "presets/cloud-passage.v1.json",
+    "scope": "Six-second foreground weather study; full route unchanged",
+    "artifact": "alps-cloud-passage-6s.mp4",
+    "sha256": "052ae6e183c5ee8733d05839fededcdd73ffb425e6a36cb5bfc510228c4330f0",
+    "metadata": {
+      "width": 2560,
+      "height": 1440,
+      "avg_frame_rate": "24/1",
+      "duration": "6.000000",
+      "nb_frames": "144"
+    },
+    "cloud_native_resolution": [
+      1280,
+      720
+    ],
+    "source_fingerprint": "23f6de88abbf5f3dbefbc9e54ae7da16a2ca67879f59ed93800c791b3b0a1b1c",
+    "peak_coverage": {
+      "frame": 56,
+      "mean_alpha": 0.993951,
+      "opaque_fraction": 0.913549
+    },
+    "ending_coverage": {
+      "frame": 143,
+      "mean_alpha": 0.000546,
+      "opaque_fraction": 0.00017
+    },
+    "snow_basis": "User explicitly confirmed snowfall at Neuschwanstein",
+    "full_decode": "passed",
+    "black_intervals": 0,
+    "visual_approval": false,
+    "validated_at_utc": "2026-12-08T15:31:13.164705+00:00"
+  }
 }

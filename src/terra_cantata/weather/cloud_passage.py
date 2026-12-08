@@ -1,0 +1,45 @@
+"""Deterministic camera-near cloud passage, independent of Blender."""
+from dataclasses import dataclass
+import math
+
+
+def smooth(value):
+    value = max(0.0, min(1.0, value))
+    return value ** 3 * (value * (value * 6 - 15) + 10)
+
+
+@dataclass(frozen=True)
+class CloudPose:
+    screen_x: float
+    screen_y: float
+    z: float
+    strength: float
+    evolution: float
+
+
+def bank_pose(bank, time):
+    """The two banks cross at different depths and keep moving past the lens."""
+    if bank["end"] <= bank["start"] or bank["side"] not in (-1, 1):
+        raise ValueError("Cloud bank needs a positive travel interval and a side")
+    progress = max(0.0, min(1.0, (time - bank["start"]) / (bank["end"] - bank["start"])))
+    travel = .8 * progress + .2 * smooth(progress)
+    x = -.6 + 2.2 * travel
+    if bank["side"] > 0:
+        x = 1 - x
+    strength = 0.0 if progress <= 0 or progress >= 1 else smooth(progress / .10) * (1 - smooth((progress - .90) / .10))
+    return CloudPose(x, bank["y"] + .025 * math.sin(progress * math.pi) * bank["side"],
+                     bank["z"] + bank["approach"] * travel, strength,
+                     bank["seed"] * .17 + max(0, time) * .025)
+
+
+def snow_strength(config, time):
+    if config["full"] <= config["start"]:
+        raise ValueError("Snow needs a positive reveal interval")
+    return smooth((time - config["start"]) / (config["full"] - config["start"]))
+
+
+def screen_point(spec, x, y, z):
+    """Pinhole projection with a fixed horizontal sensor fit."""
+    width = (spec["camera_z"] - z) * spec["sensor_width_mm"] / spec["lens_mm"]
+    aspect = spec["preview_resolution"][0] / spec["preview_resolution"][1]
+    return ((x - .5) * width, (.5 - y) * width / aspect, z)
