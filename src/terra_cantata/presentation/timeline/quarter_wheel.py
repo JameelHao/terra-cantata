@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass
 from datetime import date
 from fractions import Fraction
 import math
+import re
 
 
 def seconds(value):
@@ -38,6 +39,43 @@ class Stop:
 
 
 @dataclass(frozen=True)
+class DrumState:
+    """An unwrapped mechanical position; unchanged digits have identical state."""
+    symbols: tuple[str, ...]
+    position: float
+
+
+def calendar_positions(periods):
+    """Move only changed digits, with continuous carries such as 9 -> 0.
+
+    Editorial revisits run backwards. Unknown dates break continuity and never
+    borrow numbers from an adjacent known date.
+    """
+    result = []
+    previous = None
+    for period in periods:
+        match = re.fullmatch(r"(\d{4}) Q([1-4])", period)
+        if not match:
+            result.append(None)
+            previous = None
+            continue
+        year, quarter = match.groups()
+        ordinal = int(year) * 4 + int(quarter) - 1
+        digits = tuple(map(int, year)) + (int(quarter) - 1,)
+        if previous is None:
+            positions = digits
+        else:
+            positions = []
+            for old, new, size in zip(previous[1], digits, (10, 10, 10, 10, 4)):
+                delta = (new - old) % size if ordinal >= previous[0] else -((old - new) % size)
+                positions.append(old + delta)
+            positions = tuple(positions)
+        result.append(positions)
+        previous = ordinal, positions
+    return tuple(result)
+
+
+@dataclass(frozen=True)
 class WheelState:
     position: float
     visited_count: int
@@ -45,6 +83,8 @@ class WheelState:
     caption_opacity: float
     hud_opacity: float
     outro: bool
+    drums: tuple[DrumState, ...]
+    date_label: str | None
 
 
 @dataclass(frozen=True)
@@ -54,6 +94,7 @@ class WheelPlan:
     width: int
     height: int
     periods: tuple[str, ...]
+    drum_positions: tuple[tuple[int, ...] | None, ...]
     stops: tuple[Stop, ...]
     opening_end: Fraction
     closing_start: Fraction
@@ -106,7 +147,19 @@ class WheelPlan:
                 opacity *= 1 - smooth((time - self.closing_start) / self.caption_exit)
         hud_start = max(Fraction(0), self.opening_end - Fraction(3, 5))
         hud = smooth((time - hud_start) / Fraction(3, 5))
-        return WheelState(position, visited, current, opacity * hud, hud, time >= self.closing_start)
+        chapter = min(math.floor(position), len(self.periods) - 1)
+        next_chapter = min(chapter + 1, len(self.periods) - 1)
+        old, new = self.drum_positions[chapter], self.drum_positions[next_chapter]
+        drums = ()
+        if old is not None:
+            progress = position - chapter
+            target = new if new is not None else old
+            drums = tuple(DrumState(tuple("0123456789" if index < 4 else "1234"),
+                                    a + (b - a) * progress)
+                          for index, (a, b) in enumerate(zip(old, target)))
+        label = self.periods[chapter] if old is None else None
+        return WheelState(position, visited, current, opacity * hud, hud,
+                          time >= self.closing_start, drums, label)
 
 
 def period_label(when):
@@ -115,7 +168,7 @@ def period_label(when):
         return when["value"]
     if when["precision"] == "date":
         actual = date.fromisoformat(when["value"])
-        return f"{actual.year} Q{(actual.month - 1) // 3 + 1}"
+        return f"{actual.year:04d} Q{(actual.month - 1) // 3 + 1}"
     if when["precision"] == "unknown":
         return "日期待定"
     raise ValueError("Unsupported date precision")
@@ -188,7 +241,7 @@ def compile_wheel(project, theme):
     resolution = project["render"]["resolution"]
     return WheelPlan(
         project["title"], fps, resolution["width"], resolution["height"],
-        tuple(periods), tuple(stops), opening_end, closing_start, cursor,
+        tuple(periods), calendar_positions(periods), tuple(stops), opening_end, closing_start, cursor,
         seconds(timing["roll_seconds"]), seconds(timing["caption_delay_seconds"]),
         seconds(timing["caption_reveal_seconds"]), seconds(timing["caption_exit_seconds"]),
     )

@@ -1,66 +1,101 @@
-# 滚轮时间轴与地名字幕 v1
+# 密码锁式滚筒时间轴 v2
 
-这是 presentation 模块的第一个可执行实现。它采用已确认的纵向滚轮方向，用独立 Python 状态计算和 Blender 图文适配器替换 V12 左上角面板。照片模板、通用布局求解器和浏览器编辑界面仍待实现。
+年份和季度按数字位独立转动。用户纠正的关键行为是：**2026 Q1 → Q2 时，2026 必须完全静止，只有季度的 1 → 2 转动**。V1 把整行日期一起滚动，已由新版取代。
 
-## 行为
+## 行为与视觉
 
-- 中央刻度固定，上一季度和下一季度缩小、倾斜、淡出；跨季度的移动在到站时结束，默认用最后 0.72 秒行进时间。
-- 同季度换地点时，季度不滚动。地名在离站后淡出，下一站抵达后淡入；已到访计数也以抵达时刻为准。
-- 中文地名为主，外文地名和国家/季节为辅；季度和年份不重复塞进照片下方。
-- 替换旧左上角大面板及照片下方的深色字幕栏。V12 的完整照片、边框、入退场、地图锚点、前景雪、片尾旗子和三维画面继续作为兼容基准。
-- 年份、季度来自用户确认的 Visit。精确日期可以归到真实季度；未知日期显示“日期待定”。季节标签读取项目季节轨，不根据季度或照片擅自推断。
+- 年份四位与季度分别计算。2025 Q4 → 2026 Q1 只滚年份末位 5 → 6、季度 4 → 1；进位跨过 9 → 0 时连续转动。
+- 同季度换地点，所有数字保持静止。编辑顺序中的重访可以反向滚动；未知日期显示“日期待定”，不借用相邻地点的日期。
+- 滚动使用到站前最多 0.72 秒行进时间，抵达时归位。计数和地名按实际抵达事件更新。
+- 小型深色读数窗、暖白数字、弧面压缩及边缘遮罩取代大块浅色晕染背景。固定字母 Q 不滚动。
+- 地名与国家/季节排在日期下方；离站后面板收起空白字幕区域，下一站抵达后展开。
+- 季节标签读取项目季节轨；日期来自 Visit，不从照片或季度推断实际天气。
 
-## 代码分工
+## 验证状态
 
-| 路径 | 已实现内容 |
+纯 Python 状态测试和 CPU 画面检查已通过，包括 Q1 → Q2 期间年份区域逐像素一致、跨年只变化末位、任意顺序跳帧和空白字幕区收起。CPU 样片复用现有 Cycles 地形及照片缓存。
+
+新版 Blender 适配器已实际渲染关键帧。读数窗采用平滑透明，完全不可见的数字、字幕和计数对象退出渲染，避免叠字、字形破碎与邻位数字噪点。CPU 预览用于快速设计审阅，Blender 图层用于影片。原 V12 和已渲染的 V1 样片保留。
+
+## 模块
+
+| 路径 | 职责 |
 | --- | --- |
-| `presentation/timeline/quarter_wheel.py` | 编译输入中的镜头时长、季度章节和抵达事件；按任意时刻/帧求值 |
-| `presentation/captions/place.py` | 中文、外文及国家/季节文字内容 |
-| `adapters/blender/quarter_wheel.py` | 滚轮透视、字形、柔和底色、字幕透明度和逐帧烘焙 |
-| `presets/quarter-wheel.v1.json` | 位置、字号、颜色、弧度、淡入与滚动时长 |
-| `tools/render_quarter_wheel.py` | 读取 V12 图文场景，生成隔离的新场景和透明图文帧 |
-| `tools/assemble_quarter_wheel.py` | 复用 Cycles 地形帧、合成 MP4、检查规格与完整解码 |
+| `presentation/timeline/quarter_wheel.py` | 有理数时间、章节、抵达事件、独立数字滚筒状态；不依赖图形环境 |
+| `presentation/captions/place.py` | 中文、外文及国家/季节文字 |
+| `adapters/blender/combination_wheel.py` | 圆柱弧面、固定读数窗、折叠面板与烘焙 |
+| `adapters/preview/combination_wheel.py` | 使用同一状态及主题的 CPU 设计预览 |
+| `presets/combination-wheel.v2.json` | 新版布局、字体尺寸、颜色与运动时长 |
+| `tools/preview_combination_wheel.py` | 复用限定的 V1 缓存生成透明预览图层 |
+| `tools/render_quarter_wheel.py` | 根据主题选择 Blender 适配器，生成独立场景与图层 |
+| `tools/assemble_quarter_wheel.py` | 合成 MP4，校验规格和完整解码 |
+| `tools/check_combination_scene.py` | 检查实际烘焙场景的年份静止、季度旋转、进位、跳帧和隐藏字幕 |
 
-状态计算不依赖上一帧，输入秒数使用 Fraction，帧从 0 开始。只有 Blender 适配器转换为从 1 开始的帧号。改变字体、主题、输入项目或相关 Python 代码会得到新的渲染目录，不混用旧帧。
+旧适配器和 `presets/quarter-wheel.v1.json` 保留作对照。每次渲染目录都包含输入、字体和代码的内容指纹。状态按任意秒数或帧独立求值，公共帧号从 0 开始，Blender 帧号从 1 开始。
 
-## 本机运行
+## 本机预览
 
-先准备字体映射，例如复制 `examples/local-fonts.example.json` 到 Git 忽略的 `.local/presentation-fonts.json`，填入本机字体文件路径。三个角色分别为拉丁衬线、无衬线和中文字体。TTC 集合可能默认选中第一种字重；绑定独立 Regular 字体文件可避免意外使用 Black。字体文件留在本机。
-
-从仓库根目录运行数据与行为检查：
+字体映射放在 Git 忽略的 `.local/presentation-fonts.json`，参照 `examples/local-fonts.example.json`。`serif`、`sans`、`cjk` 为基本角色，`digits` 是可选数字字体，省略时使用 `sans`。TTC 集合可能默认选择第一种字重；可绑定独立的 Regular 字体文件。
 
 ```sh
+python3 -m pip install -r requirements-design.txt -r requirements-preview.txt
 python3 tools/check_contracts.py
 python3 -m unittest discover -s tests -v
 ```
 
-以下使用现有 `~/movie/alps-3d`，只输出影片第 21–35 秒的图文帧：
+测试包含 15 项状态检查和 4 项可选画面检查。缺少 Pillow 或本机字体映射时，画面检查明确跳过。
+
+CPU 预览命令使用已经审阅的 V1 缓存；输出影片的第 25–35 秒：
+
+```sh
+python3 tools/preview_combination_wheel.py \
+  --project examples/alps-six-stops/project.json \
+  --theme presets/combination-wheel.v2.json \
+  --fonts .local/presentation-fonts.json \
+  --cached-overlay-manifest artifacts/quarter-wheel-v1/overlay-719d5c78cc97/manifest.json \
+  --out artifacts/combination-wheel-v2 --start 25 --end 35
+```
+
+`latest.json` 中的 `manifest` 指向本次实际清单。合成时传入清单路径：
+
+```sh
+python3 tools/assemble_quarter_wheel.py \
+  --manifest artifacts/combination-wheel-v2/cpu-preview-<fingerprint>/manifest.json \
+  --output artifacts/combination-wheel-v2/alps-lock-v2-10s-1440p-preview.mp4 \
+  --start 25 --end 35
+```
+
+该预览会清除 V1 图文帧中的旧 HUD 矩形 `(24,24)-(868,424)`，叠加新版图文，矩形外的照片、字幕等缓存像素继续保留。地形帧完全复用。它仅适用于这一已知缓存，不能当作通用照片或天气合成器；最终版本应从 Blender 场景删除旧对象后生成。
+
+## Blender 验证命令
+
+在允许 Blender 使用本机图形设备的运行环境中，先检查几个关键帧：
 
 ```sh
 blender -b ~/movie/alps-3d/alps-production-v12-overlay.blend \
   --python-exit-code 1 --python tools/render_quarter_wheel.py -- \
   --project examples/alps-six-stops/project.json \
-  --theme presets/quarter-wheel.v1.json \
+  --theme presets/combination-wheel.v2.json \
   --fonts .local/presentation-fonts.json \
   --source-overlay ~/movie/alps-3d/alps-production-v12-overlay.blend \
   --source-config ~/movie/alps-3d/assets/production-v12.json \
   --base-status ~/movie/alps-3d/renders/production-v12/base-render-status.json \
-  --out artifacts/quarter-wheel-v1 --start 21 --end 35
+  --out artifacts/combination-wheel-v2 --proof-frames 304,313,608,724,776,1045
 ```
 
-`latest.json` 记录本次内容指纹及 manifest 的完整路径。把该路径传给合成命令：
+确认新场景画面后，将 `--proof-frames ...` 换为 `--start 25 --end 35` 渲染片段；省略范围则渲染完整 44 秒。只运行一个 Blender 进程。
+
+渲染任务结束后，检查实际烘焙场景：
 
 ```sh
-python3 tools/assemble_quarter_wheel.py \
-  --manifest "artifacts/quarter-wheel-v1/overlay-<fingerprint>/manifest.json" \
-  --output artifacts/quarter-wheel-v1/alps-quarter-wheel-14s.mp4 \
-  --start 21 --end 35
+blender -b artifacts/combination-wheel-v2/overlay-<fingerprint>/quarter-wheel.blend \
+  --python-exit-code 1 --python tools/check_combination_scene.py
 ```
 
-时间范围统一为 `[start, end)`。不传起止时间则处理完整影片；`--proof-frames 608,724,776,1045` 可只渲染指定的 Blender 帧。只运行一个 Blender 进程即可。
+Blender 命令应直接调用。当前本机会话的已授权前缀能运行该命令；把 shell 日志重定向附在命令后，会落入无法初始化 Metal 的受限执行环境。
 
 ## 兼容边界
 
-当前适配器复用已完成的 V12 世界帧和照片动画，因此要求原始六站的内容、镜头时间、照片摘要、帧率及尺寸一致。输入变化时明确拒绝复用；这不是可任意修改行程的通用渲染器。新的纯 Python 滚轮状态本身支持不同帧率、单站、短移动和重访。
+Blender 兼容适配器要求原始六站内容、照片摘要、镜头时间、帧率与尺寸一致，输入变化时拒绝复用旧世界帧。它保留 V12 的照片几何、照片运动、地图锚点、前景雪和片尾旗子，只删除旧 HUD 与照片下方字幕对象。通用行程编译器、照片模板、浏览器编辑界面仍待实现。
 
-每张图文帧先写临时文件，通过 PNG 头尾和尺寸检查后才发布。输出视频必须匹配分辨率、帧率和帧数，并完整解码成功，才替换目标文件。原始 V12 场景和成片不被覆盖。画面和运动仍需要实际审阅，解码成功本身不代表设计已经定稿。
+输出视频须匹配分辨率、帧率、帧数，并完整解码成功；画面和运动仍需实际审阅。原始 V12 文件不被覆盖。

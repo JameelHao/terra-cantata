@@ -17,6 +17,7 @@ import bpy
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from terra_cantata.adapters.blender.quarter_wheel import WheelOverlay
+from terra_cantata.adapters.blender.combination_wheel import CombinationWheelOverlay
 from terra_cantata.presentation.timeline.quarter_wheel import compile_wheel, plan_summary, seconds
 
 
@@ -154,7 +155,8 @@ def main():
             bpy.ops.wm.open_mainfile(filepath=str(args.source_overlay.resolve()))
         scene = bpy.context.scene
         removed = remove_legacy_graphics(scene)
-        overlay = WheelOverlay(scene, plan, theme, fonts).build().bake()
+        adapter = CombinationWheelOverlay if theme.get("layout") == "independent-drums" else WheelOverlay
+        overlay = adapter(scene, plan, theme, fonts).build().bake()
         scene.frame_set(1)
         scene.render.use_persistent_data = False
         scene.render.image_settings.color_mode = "RGBA"

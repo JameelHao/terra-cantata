@@ -1,5 +1,5 @@
 {
-  "status": "quarter_wheel_implemented_preview_verified",
+  "status": "combination_wheel_v2_preview_verified",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -11,7 +11,9 @@
     "deterministic quarter-wheel presentation compiler",
     "bilingual place captions",
     "Blender V12 overlay compatibility adapter",
-    "content-keyed overlay rendering and FFmpeg preview assembly"
+    "content-keyed overlay rendering and FFmpeg preview assembly",
+    "independent year-digit and quarter drums",
+    "CPU presentation design preview"
   ],
   "not_yet_implemented": [
     "browser editor",
@@ -23,9 +25,9 @@
     "general shared presentation layout and themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Review the rendered quarter-wheel and place captions, then design the photograph module; continue extracting the remaining general scene and application modules.",
+  "next_step": "Review the v2 independent-drum appearance, then design the photo templates and continue extracting the remaining general scene and application modules.",
   "presentation": {
-    "status": "quarter_wheel_v1_implemented",
+    "status": "combination_wheel_v2_implemented_preview_verified",
     "modules": [
       "photos",
       "captions",
@@ -34,22 +36,27 @@
     "implemented": [
       "timeline/quarter_wheel.py",
       "captions/place.py",
-      "adapters/blender/quarter_wheel.py"
+      "adapters/blender/quarter_wheel.py",
+      "adapters/blender/combination_wheel.py",
+      "adapters/preview/combination_wheel.py"
     ],
     "visual_direction": {
-      "timeline": "vertical-quarter-wheel",
+      "timeline": "independent-combination-lock-drums",
       "captions": "bilingual-place-title",
       "photos": null
     },
     "implemented_renderers": [
-      "quarter-wheel-v12-compatibility"
+      "quarter-wheel-v12-compatibility",
+      "combination-wheel-v12-compatibility",
+      "cpu-combination-preview"
     ],
     "original_legacy_overlay_modified": false,
     "derived_overlay_replaces_legacy_hud_and_photo_captions": true,
     "preview": {
-      "artifact": "alps-quarter-wheel-14s-1440p.mp4",
+      "artifact": "alps-lock-v2-10s-1440p.mp4",
+      "renderer": "Blender EEVEE overlay over cached Cycles world",
       "source_seconds": [
-        21,
+        25,
         35
       ],
       "resolution": [
@@ -57,11 +64,12 @@
         1440
       ],
       "fps": 24,
-      "frame_count": 336,
-      "sha256": "5b8a4e97c39ad59cddfeced3552371e1c46b36e2b18803b59a9c89163466b648"
+      "frame_count": 240,
+      "sha256": "8bb7b5cf80ab91b14c940cb2ab922d2c5120d8482e0d80182fbd23c99907fea6",
+      "source_fingerprint": "e75410f974457f138814e4b2767d6d1b752a60f406c542e82e54a7aa19c272e0"
     }
   },
-  "validated_at_utc": "2026-12-08T12:11:42.660479+00:00",
+  "validated_at_utc": "2026-12-08T13:56:10.754670+00:00",
   "validation": {
     "json_schema": "passed",
     "references": "passed",
@@ -70,9 +78,16 @@
     "duration_seconds": 44,
     "frame_count": 1056,
     "command": "python3 tools/check_contracts.py",
-    "quarter_wheel_behavior_tests": "10 passed",
+    "quarter_wheel_behavior_tests": "15 passed",
     "preview_full_decode": "passed",
-    "preview_black_intervals": 0
+    "preview_black_intervals": 0,
+    "cpu_pixel_tests": "4 passed",
+    "blender_baked_scene_checks": "passed: 97 frames with unchanged year; quarter motion; year carry; random seek; inactive text excluded",
+    "blender_year_pixel_check": {
+      "frames": 19,
+      "distinct_year_crops": 1,
+      "distinct_quarter_crops": 19
+    }
   },
   "project_name": "Terra Cantata",
   "project_name_zh": "大地咏歌",

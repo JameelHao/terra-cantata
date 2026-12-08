@@ -1,0 +1,46 @@
+{
+  "id": "combination-wheel-v2",
+  "layout": "independent-drums",
+  "status": "design-preview",
+  "reference_canvas": [2560, 1440],
+  "origin": [72, 64],
+  "size": [470, 310],
+  "colors": {
+    "paper": "#18292c",
+    "ink": "#f1eee5",
+    "muted": "#abb8b4",
+    "line": "#80918d",
+    "accent": "#d1b27c",
+    "reel_dark": "#1a282b",
+    "reel_light": "#3b4a4b"
+  },
+  "wheel": {
+    "centers_x": [58, 116, 174, 232, 394],
+    "center_y": 102,
+    "drum_width": 50,
+    "drum_height": 108,
+    "radius": 76,
+    "step_degrees": 48,
+    "digit_height": 51,
+    "neighbor_opacity": 0.25,
+    "fixed_q_x": 337
+  },
+  "caption": {
+    "origin": [28, 184],
+    "max_width": 414,
+    "title_size": 42,
+    "subtitle_size": 28,
+    "metadata_size": 17
+  },
+  "motion": {
+    "roll_seconds": 0.72,
+    "caption_delay_seconds": 0.06,
+    "caption_reveal_seconds": 0.3,
+    "caption_exit_seconds": 0.24
+  },
+  "panel": {
+    "opacity": 0.96,
+    "corner_radius": 12,
+    "compact_height": 174
+  }
+}
