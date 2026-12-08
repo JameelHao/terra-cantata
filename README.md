@@ -37,6 +37,7 @@ python3 tools/setup_repository.py
 - [所有天气共用的 3D、2D 多层设计要求](docs/weather-design.md)
 - [可插拔天气模块与有向转换动画集](docs/weather-composer.md)
 - [完整天气渲染、六站影片与验证](docs/weather-rendering.md)
+- [2D 与 3D 云团的聚拢、拨开和空间退场](docs/cloud-choreography.md)
 - [从现有 V12 迁移的步骤与验收标准](docs/migration.md)
 - [项目数据契约](contracts/project.schema.json)
 - [阿尔卑斯六站示例](examples/alps-six-stops/project.json)

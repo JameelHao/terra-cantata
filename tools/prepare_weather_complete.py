@@ -7,7 +7,7 @@ from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.sequence import compile_journey
 
 OUT=ROOT/'artifacts/weather-complete-v1'
-STOPS=[('clip-como','Como','sunny'),('clip-salzburg','Salzburg','overcast'),('clip-hallstatt','Hallstatt','overcast'),('clip-neuschwanstein','Neuschwanstein','snow'),('clip-turin','Turin','partly_cloudy'),('clip-lake-maggiore','Lake Maggiore','sunny')]
+STOPS=[('clip-como','Como','overcast'),('clip-salzburg','Salzburg','overcast'),('clip-hallstatt','Hallstatt','overcast'),('clip-neuschwanstein','Neuschwanstein','snow'),('clip-turin','Turin','partly_cloudy'),('clip-lake-maggiore','Lake Maggiore','sunny')]
 PAIRS=[('overcast','sunny'),('sunny','overcast'),('sunny','rain'),('sunny','snow'),('rain','sunny'),('snow','partly_cloudy'),('rain','snow'),('snow','rain')]
 
 def write(path,value):
@@ -28,7 +28,7 @@ def main():
           'source_blend':str(Path(bindings['legacy_root'])/'alps-production-v11-2.blend'),'source_blend_sha256':base['blend_sha256'],
           'base_manifest':str(base_path),'base_manifest_sha256':sha256(base_path),'stops':stops,
           'duration':float(journey.duration),'frame_count':round(journey.duration*24),'anchors':{},'visits':[],
-          'weather_basis':{'sunny':'Existing winter-soft-sun / spring-clear-lake design','overcast':'Existing winter haze / cold air design; no invented precipitation','snow':'User-confirmed snowfall in Germany','rain':'Anthology demonstration only; not added to the journey'},
+          'weather_basis':{'sunny':'Lake Maggiore spring-clear-lake design','overcast':'Como and Salzburg: user-confirmed overcast; Hallstatt: existing cold-air design, not a confirmed weather observation','snow':'User-confirmed snowfall in Germany','rain':'Anthology demonstration only; not added to the journey'},
           'gallery':{'fps':24,'native_fps':12,'segment_seconds':5.5,'trigger_seconds':.75,'pairs':PAIRS,'duration':len(PAIRS)*5.5}}
     renderer=Studies(ROOT/'.local/date-design/fonts')
     wheel=compile_wheel(project,read(ROOT/'presets/combination-wheel.v2.json'))

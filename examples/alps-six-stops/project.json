@@ -145,7 +145,13 @@
       "asset_ids": [
         "photo-como"
       ],
-      "weather_observations": []
+      "weather_observations": [
+        {
+          "condition": "overcast",
+          "basis": "user_confirmed",
+          "note": "用户在双层云动作修订中确认：科莫和萨尔茨堡均为阴天。"
+        }
+      ]
     },
     {
       "id": "visit-salzburg-2026-q1",
@@ -158,7 +164,13 @@
       "asset_ids": [
         "photo-salzburg"
       ],
-      "weather_observations": []
+      "weather_observations": [
+        {
+          "condition": "overcast",
+          "basis": "user_confirmed",
+          "note": "用户在双层云动作修订中确认：科莫和萨尔茨堡均为阴天。"
+        }
+      ]
     },
     {
       "id": "visit-hallstatt-2026-q1",
@@ -259,9 +271,9 @@
           "gap_seconds": 0.1
         },
         "weather": {
-          "profile_id": "winter-soft-sun",
+          "profile_id": "winter-overcast",
           "precipitation": "none",
-          "basis": "photo_art_direction",
+          "basis": "user_confirmed",
           "reference_asset_id": "photo-como"
         }
       },
@@ -279,9 +291,9 @@
           "gap_seconds": 0.1
         },
         "weather": {
-          "profile_id": "winter-haze",
+          "profile_id": "winter-overcast",
           "precipitation": "none",
-          "basis": "photo_art_direction",
+          "basis": "user_confirmed",
           "reference_asset_id": "photo-salzburg"
         }
       },

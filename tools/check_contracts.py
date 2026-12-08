@@ -67,6 +67,8 @@ def main():
         require(clip['weather']['profile_id'] in preset['weather_profiles'], 'Unknown weather profile')
         if clip['weather']['basis'] == 'user_confirmed':
             condition = {'snow': 'snowfall', 'rain': 'rainfall'}.get(clip['weather']['precipitation'])
+            if condition is None:
+                condition = preset['weather_profiles'][clip['weather']['profile_id']].get('condition')
             require(condition and any(o['basis'] == 'user_confirmed' and o['condition'] == condition
                                       for o in visit['weather_observations']), 'Missing confirmed weather evidence')
         timing = clip['timing']

@@ -80,8 +80,9 @@ class WorldWeatherRenderer:
             for obj in record['objects']:obj.hide_render=True
         bpy.context.view_layer.update()
 
-    def apply(self, frame):
+    def apply(self, frame, *, cloud_motion=None):
         from dataclasses import replace
+        self.cloud_motion=cloud_motion
         self.bindings.dispatch(replace(frame,effects=tuple(e for e in frame.effects if e.space=='world_3d')))
         # Objects absent from this frame remain hidden. This reconciles instances
         # removed when plans/plugins change, including arbitrary reverse seeks.
@@ -101,6 +102,7 @@ class WorldWeatherRenderer:
         origin,right,forward,up,basis,points,_=self.anchor
         p=dict(sample.parameters);coverage=p['coverage'];height=p['height'];t=sample.time_seconds
         sizes=((.155,.105,.080),(.115,.080,.057),(.14,.095,.052),(.145,.085,.048))
+        motion=self.cloud_motion.world(t) if self.cloud_motion is not None else None
         for i,(obj,(strength,noise)) in enumerate(zip(self.owned[key]['objects'],self.owned[key]['controls'])):
             weight=1 if i<2 else max(0,min(1,(coverage-.28-i*.06)/.40))
             amount=sample.strength*weight
@@ -109,7 +111,18 @@ class WorldWeatherRenderer:
             obj.scale=tuple(v*(.90+coverage*.32) for v in sizes[i])
             obj.location=points[i]+right*(.024*math.sin(t*.18+i*.9))+up*((height-.6)*.075)
             strength.default_value=amount;noise.default_value=(sample.seed%10000)*.001+i*.47+t*.028
-            if amount>0:self.current.append({'instance':key,'object':obj.name,'kind':'volume','strength':amount,'location':list(obj.location)})
+            if motion is not None:
+                pose=motion[i]
+                # The motion controller supplies a compositional path; these
+                # are actual world-space coordinates, never screen billboards.
+                if not pose.active or pose.x<-.12 or pose.x>1.18:
+                    obj.hide_render=True
+                    continue
+                obj.hide_render=amount<=.0001
+                obj.location=point_at_screen(self.scene,pose.x,pose.y,pose.altitude)
+                obj.scale=tuple(v*pose.scale*1.35 for v in obj.scale)
+                noise.default_value=pose.evolution
+            if amount>0:self.current.append({'instance':key,'object':obj.name,'kind':'volume','strength':amount,'location':list(obj.location),'scale':list(obj.scale),'evolution':noise.default_value})
 
     def sunlight(self,sample):
         p=dict(sample.parameters)

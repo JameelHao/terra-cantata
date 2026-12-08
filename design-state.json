@@ -1,5 +1,5 @@
 {
-  "status": "complete_weather_and_six_stop_film_verified",
+  "status": "cloud_choreography_study_verified_full_route_revision_pending",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -482,7 +482,7 @@
     }
   ],
   "weather_composer": {
-    "status": "renderers_and_full_route_verified",
+    "status": "native_cloud_choreography_study_verified_full_route_revision_pending",
     "guide": "docs/weather-composer.md",
     "library": "presets/weather-library.v1.json",
     "core": [
@@ -542,7 +542,7 @@
     "host": "src/terra_cantata/weather/sequence.py"
   },
   "weather_complete": {
-    "status": "rendered_verified",
+    "status": "rendered_verified_revision_required",
     "guide": "docs/weather-rendering.md",
     "full_film_seconds": 60.916666666666664,
     "gallery_seconds": 44,
@@ -586,5 +586,72 @@
       "seconds": 44,
       "preview": "http://localhost:3002/api/projects/alps-loop/preview/assets/weather-anthology-1440p.mp4"
     }
+  },
+  "cloud_choreography_revision": {
+    "status": "rendered_verified_pending_visual_review",
+    "confirmed_weather": {
+      "Como": "overcast",
+      "Salzburg": "overcast"
+    },
+    "applies_to": [
+      "screen_2d_clouds",
+      "world_3d_clouds"
+    ],
+    "required_actions": [
+      "formation",
+      "gathering",
+      "entry",
+      "parting",
+      "exit"
+    ],
+    "coordination": "2D initiates; 3D follows with its own spatial choreography, shared wind and distinct depth/speed",
+    "overcast_reveal": "Foreground cloud banks part; low world clouds remain; no sunbeams",
+    "arrival_vs_weather": "New destination can have cloud reveal while unchanged weather continues; a photo change alone is not a new arrival",
+    "previous_films": "Original weather-complete-v1 videos retained; new two-place motion study rendering",
+    "guide": "docs/cloud-choreography.md",
+    "visual_approval": false,
+    "render": {
+      "output": "artifacts/cloud-choreography-v2",
+      "seconds": 16,
+      "segments": [
+        "Como / gather",
+        "Salzburg / part"
+      ],
+      "fps": 24,
+      "resolution": [
+        2560,
+        1440
+      ],
+      "world_resolution": [
+        1280,
+        720
+      ],
+      "world_samples": 16,
+      "ground": "fresh Cycles overcast lighting",
+      "native_manifest": "artifacts/cloud-choreography-v2/cycles-bf731808931c/manifest.json",
+      "native_frame_count": 384,
+      "status": "complete",
+      "video": "artifacts/cloud-choreography-v2/cloud-motion-como-salzburg-16s-1440p.mp4",
+      "sha256": "eb50a9eff19d037f6b90b54c57114f321b41f3fb78cc2153ed3e27369d183818",
+      "preview": "http://localhost:3002/api/projects/alps-loop/preview/assets/cloud-motion-como-salzburg-16s-1440p.mp4",
+      "full_decode": "passed"
+    },
+    "startup": {
+      "observed_failure": "Metal GPU detection crashed before the script ran",
+      "current_run": "Both segments completed in one uninterrupted Blender process; normal exit after 384 frames",
+      "root_cause_confirmed": false
+    },
+    "validation": {
+      "unit_tests": 78,
+      "project_contracts": "passed",
+      "encoded_check": "artifacts/cloud-choreography-v2/verification.json",
+      "native_frames": 384,
+      "no_black_frames": true,
+      "screen_and_world_spatial_motion": true,
+      "encoded_contact_sheet": "artifacts/cloud-choreography-v2/encoded-board.jpg",
+      "preview_http_range": "206 Partial Content, 1024 bytes served from 12545219-byte video"
+    },
+    "validated_at_utc": "2026-12-08T21:12:22.982792+00:00",
+    "full_route_updated": false
   }
 }
