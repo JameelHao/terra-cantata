@@ -1,5 +1,5 @@
 {
-  "status": "complete_weather_rendering",
+  "status": "complete_weather_and_six_stop_film_verified",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -13,19 +13,25 @@
     "Blender V12 overlay compatibility adapter",
     "content-keyed overlay rendering and FFmpeg preview assembly",
     "independent year-digit and quarter drums",
-    "CPU presentation design preview"
+    "CPU presentation design preview",
+    "10 concrete weather effect handlers",
+    "explicit first-weather entry",
+    "six-stop arrival / weather / photo scheduling",
+    "Cycles weather passes with terrain depth",
+    "independent weather anthology rendering",
+    "full-film decode and temporal validation"
   ],
   "not_yet_implemented": [
     "browser editor",
     "application API",
     "general compiler",
-    "modular Blender renderer",
     "persistent render queue",
-    "new photo templates",
-    "general shared presentation layout and themes"
+    "general shared presentation layout and themes",
+    "general terrain / camera scene adapters",
+    "additional photo themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Finish the sequential Cycles passes, assemble six-stop film and eight-family weather anthology, verify encoded output and publish local preview links.",
+  "next_step": "User visual review of the full six-stop movie and eight weather transition families. Optional later work: editor UI and other terrain adapters.",
   "weather_design_requirements": {
     "recorded_on": "2026-12-08",
     "source": "explicit_user_instruction",
@@ -43,7 +49,7 @@
     "terrain_geometry_alone_counts_as_3d_weather": false,
     "validate_visible_depth_in_final_composite": true,
     "presentation_trigger": "arrive, place flag, then reveal local weather and photo",
-    "implementation_status": "10 concrete effect render handlers, explicit first entry, six-stop host and photo/calendar integration implemented; complete native weather render in progress",
+    "implementation_status": "10 concrete effect handlers and six-stop host integrated; 61-second full film and 44-second eight-family anthology rendered and verified; visual review pending",
     "transition_selection": "directed source and target weather pair",
     "target_3d_changes_after_2d_lead": true,
     "sunny_hold_requires": [
@@ -54,7 +60,7 @@
     "weather_independent_of_album": true
   },
   "presentation": {
-    "status": "almanac_selected_blender_date_rotation_preview_verified",
+    "status": "almanac_exif_calendar_and_photos_integrated_full_route",
     "modules": [
       "photos",
       "captions",
@@ -476,7 +482,7 @@
     }
   ],
   "weather_composer": {
-    "status": "concrete_renderers_and_full_route_implemented_rendering",
+    "status": "renderers_and_full_route_verified",
     "guide": "docs/weather-composer.md",
     "library": "presets/weather-library.v1.json",
     "core": [
@@ -506,7 +512,7 @@
     ],
     "validation": {
       "new_unit_tests": 14,
-      "total_unit_tests": 70,
+      "total_unit_tests": 71,
       "all_directed_and_same_state_pairs": 25,
       "stdlib_only_cli": "passed with python3 -S",
       "renderer_preflight": "missing implementations fail before any dispatch",
@@ -516,19 +522,27 @@
         "artifacts/weather-library-v1/sunny-to-rain.json",
         "artifacts/weather-library-v1/sunny-to-snow.json"
       ],
-      "new_complete_pipeline_tests": 9
+      "new_complete_pipeline_tests": 10,
+      "standalone_gallery_without_album_access": "passed",
+      "native_weather_frames": 1327,
+      "encoded_checks": "artifacts/weather-complete-v1/verification.json"
     },
     "not_implemented": [
       "component editing UI",
       "adapters for other terrain scenes"
     ],
     "visual_approval": false,
-    "new_video_rendered": false,
-    "validated_at_utc": "2026-12-08T17:28:54.013987+00:00",
-    "rendering_spec": "artifacts/weather-complete-v1/spec.json"
+    "new_video_rendered": true,
+    "validated_at_utc": "2026-12-08T18:38:02.018601+00:00",
+    "rendering_spec": "artifacts/weather-complete-v1/spec.json",
+    "renderers": [
+      "src/terra_cantata/adapters/blender/weather.py",
+      "src/terra_cantata/adapters/preview/weather.py"
+    ],
+    "host": "src/terra_cantata/weather/sequence.py"
   },
   "weather_complete": {
-    "status": "rendering",
+    "status": "rendered_verified",
     "guide": "docs/weather-rendering.md",
     "full_film_seconds": 60.916666666666664,
     "gallery_seconds": 44,
@@ -549,6 +563,28 @@
     "confirmed_precipitation": "Neuschwanstein snow only",
     "legacy_project_modified": false,
     "visual_approval": false,
-    "updated_at_utc": "2026-12-08T17:59:10.876264+00:00"
+    "updated_at_utc": "2026-12-08T17:59:10.876264+00:00",
+    "journey": {
+      "video": "artifacts/weather-complete-v1/terra-cantata-full-1440p.mp4",
+      "sha256": "fc3709bd7c914088891befd435ae68f1d2593fbd22732ed7de707e0fc0b186c3",
+      "validation": "artifacts/weather-complete-v1/verification-journey.json",
+      "preview": "http://localhost:3002/api/projects/alps-loop/preview/assets/terra-cantata-full-1440p.mp4"
+    },
+    "verification": "artifacts/weather-complete-v1/verification.json",
+    "unit_tests": 71,
+    "native_weather_frames": 1327,
+    "validated_at_utc": "2026-12-08T18:38:02.018601+00:00",
+    "all_native_passes_complete": true,
+    "all_videos_full_decode": "passed",
+    "no_black_frames": true,
+    "unchanged_year_fixed": true,
+    "all_final_flags_preserved": true,
+    "standalone_gallery_without_album_access": true,
+    "gallery": {
+      "video": "artifacts/weather-complete-v1/weather-anthology-1440p.mp4",
+      "sha256": "41f8c6d76a8b528e9f80c327b18beb2619a791c2f1669154458d18297c4d25e0",
+      "seconds": 44,
+      "preview": "http://localhost:3002/api/projects/alps-loop/preview/assets/weather-anthology-1440p.mp4"
+    }
   }
 }

@@ -79,6 +79,17 @@ class CompleteWeatherTests(unittest.TestCase):
         self.assertIsNone(renderer.render(sun.evaluate(5),sun)['in_front_of_content'].getbbox())
         self.assertFalse(any(s['role']=='rain_overlay' for s in renderer.current))
 
+    def test_content_avoidance_is_an_optional_host_input(self):
+        from PIL import ImageStat
+        renderer=ScreenWeatherRenderer(self.library.registry,(640,360))
+        plan=self.library.compile('rain','rain');frame=plan.evaluate(4)
+        standalone=renderer.render(frame,plan)['in_front_of_content'].copy()
+        protected=renderer.render(frame,plan,protected_regions=((.5,.2,.9,.8),))['in_front_of_content']
+        region=(320,72,576,288)
+        self.assertGreater(ImageStat.Stat(standalone.getchannel('A').crop(region)).mean[0],ImageStat.Stat(protected.getchannel('A').crop(region)).mean[0]*1.5)
+        self.assertEqual(standalone.crop((0,0,100,100)).tobytes(),protected.crop((0,0,100,100)).tobytes())
+        with self.assertRaises(ValueError):renderer.render(frame,plan,protected_regions=((.8,.2,.1,.9),))
+
     def test_weather_periods_cannot_make_photography_unreadable(self):
         with self.assertRaises(ValueError):compile_journey(self.baseline,self.stops,self.library,hold_seconds=2)
 

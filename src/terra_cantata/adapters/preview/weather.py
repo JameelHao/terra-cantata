@@ -21,7 +21,12 @@ class ScreenWeatherRenderer:
         self.small=(640,360);y,x=np.mgrid[0:360,0:640];self.x=x.astype(np.float32)/640;self.y=y.astype(np.float32)/360
         self.layers={};self.current=[]
 
-    def render(self,frame,plan):
+    def render(self,frame,plan, *, protected_regions=()):
+        # Optional host masks, in normalized screen coordinates. A standalone
+        # weather scene has no implicit photograph or reserved content area.
+        self.protected_regions=tuple(protected_regions)
+        if any(not 0<=x0<x1<=1 or not 0<=y0<y1<=1 for x0,y0,x1,y1 in self.protected_regions):
+            raise ValueError('Protected regions must be normalized rectangles')
         self.plan=plan;self.layers={key:Image.new('RGBA',self.size) for key in ('behind_content','in_front_of_content')};self.current=[]
         screen=replace(frame,effects=tuple(e for e in frame.effects if e.space=='screen_2d'))
         self.bindings.dispatch(screen)
@@ -104,6 +109,13 @@ class ScreenWeatherRenderer:
         if sample.strength<=0:return
         rain=sample.role=='rain_overlay';t=sample.time_seconds;speed=dict(sample.parameters)['speed'];w,h=self.size
         layers=[Image.new('RGBA',self.size) for _ in range(2)];draws=[ImageDraw.Draw(layer) for layer in layers]
+        if rain:
+            # The near rain carries a slight cool exposure veil as well as
+            # streaks, so a storm does not become brighter than the sunny shot.
+            veil=(.72+.28*(1-self.y))*sample.strength*.70
+            for x0,y0,x1,y1 in self.protected_regions:
+                veil=np.where((self.x>x0)&(self.x<x1)&(self.y>y0)&(self.y<y1),veil*.35,veil)
+            layers[0].alpha_composite(self.tint(veil,(25,43,61)))
         for index,(x,y,rate,radius,phase) in enumerate(self.particles(sample.seed,rain)):
             depth=1 if index%4==0 else 0
             fall=(.52+speed*.5) if rain else (.055+speed*.11)
@@ -111,11 +123,11 @@ class ScreenWeatherRenderer:
             xx=(x+t*(.035 if rain else .009)+.012*math.sin(t*.6+phase*8))%1.1-.05
             # The centre of the photograph remains readable; edges keep a few
             # near flakes/streaks so depth stays visible around the print.
-            protect=.35 if .59<xx<.94 and .22<yy<.78 else 1
+            protect=.35 if any(x0<xx<x1 and y0<yy<y1 for x0,y0,x1,y1 in self.protected_regions) else 1
             a=round(min(220,690*sample.strength)*protect*(.9 if depth else .65))
             px,py=xx*w,yy*h
             if rain:
-                length=h*(.012 if depth else .007)*rate
+                length=h*(.032 if depth else .016)*rate
                 draws[depth].line((px,py,px-length*.20,py+length),fill=(208,227,241,a),width=max(1,round(w/1280*(1.1 if depth else .65))))
             else:
                 r=w/1280*radius*(1.8 if depth else .7)

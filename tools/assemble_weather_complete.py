@@ -29,20 +29,27 @@ class Composition:
         self.spec_path=spec_path;self.spec=read(spec_path);self.out=spec_path.parent;self.proofs=proofs
         self.size=tuple(self.spec['resolution']);self.fps=self.spec['fps'];self.library=WeatherLibrary(read(self.spec['library']))
         if sha256(self.spec['library'])!=self.spec['library_sha256'] or sha256(self.spec['base_manifest'])!=self.spec['base_manifest_sha256']:raise ValueError('Composition inputs changed')
-        self.journey=compile_journey(read(self.spec['baseline']),self.spec['stops'],self.library,fps=self.fps)
+        self.journey=compile_journey(read(self.spec['baseline']),self.spec['stops'],self.library,fps=self.fps) if group!='gallery' else None
         self.base=read(self.spec['base_manifest']);self.world=read(read(self.out/'world/latest.json')['manifest'])
         if self.world['provenance']['spec']!=sha256(spec_path):raise ValueError('Weather pass belongs to another composition')
         required=[key for key in self.world['required_frames'] if group=='both' or key.startswith(group+'_')]
         if not proofs and any(key not in self.world['rendered'] for key in required):raise ValueError('Weather world render incomplete for '+group)
-        self.dates=read(read(Path(self.spec['date_spec']).parent/'latest.json')['manifest']);self.date_dir=Path(self.dates['scene']).parent
-        if self.dates['provenance']['spec']!=sha256(self.spec['date_spec']) or self.dates['status']!='complete':raise ValueError('Date rendering is stale or incomplete')
         self.cards=[]
-        for visit in self.spec['visits']:
-            card=read(read(Path(visit['card_spec']).parent/'card/latest.json')['manifest'])
-            if card['status']!='complete' or card['provenance']['spec']!=sha256(visit['card_spec']):raise ValueError('Photo card rendering is stale or incomplete')
-            for item in visit['art'].values():
-                if sha256(item['path'])!=item['sha256']:raise ValueError('Photo artwork changed')
-            self.cards.append(card)
+        if group!='gallery':
+            self.dates=read(read(Path(self.spec['date_spec']).parent/'latest.json')['manifest']);self.date_dir=Path(self.dates['scene']).parent
+            if self.dates['provenance']['spec']!=sha256(self.spec['date_spec']) or self.dates['status']!='complete':raise ValueError('Date rendering is stale or incomplete')
+            for name in set(self.dates['frame_map']):
+                key=str(int(Path(name).stem.split('_')[-1]))
+                if sha256(self.date_dir/name)!=self.dates['rendered'][key]['sha256']:raise ValueError('Date frame changed')
+            for visit in self.spec['visits']:
+                card=read(read(Path(visit['card_spec']).parent/'card/latest.json')['manifest'])
+                if card['status']!='complete' or card['provenance']['spec']!=sha256(visit['card_spec']):raise ValueError('Photo card rendering is stale or incomplete')
+                for name in set(card['frame_map']):
+                    key=str(int(Path(name).stem.split('_')[-1]))
+                    if sha256(Path(card['frames_directory'])/name)!=card['rendered'][key]['sha256']:raise ValueError('Photo card frame changed')
+                for item in visit['art'].values():
+                    if sha256(item['path'])!=item['sha256']:raise ValueError('Photo artwork changed')
+                self.cards.append(card)
         parts=[read(path) for path in self.spec['screen_cloud_source'].values()]
         if any(m['status']!='complete' or m['frame_count']!=parts[0]['frame_count'] for m in parts):raise ValueError('Incomplete 2D cloud texture sequence')
         clouds=[]
@@ -55,7 +62,7 @@ class Composition:
             clouds.append(tuple(paths))
         self.screen=ScreenWeatherRenderer(self.library.registry,self.size,cloud_frames=clouds)
         self.type=Studies(ROOT/'.local/date-design/fonts');self.audit=[];self.input_hashes={}
-        self.art=[{key:self.load(item['path']) for key,item in v['art'].items()} for v in self.spec['visits']]
+        self.art=[{key:self.load(item['path']) for key,item in v['art'].items()} for v in self.spec['visits']] if group!='gallery' else []
         self.wash=Image.new('RGBA',self.size,(246,242,233,24))
         self.opening=Image.new('RGBA',self.size)
         self.type.text(self.opening,'Alps',54,497,76,'fraunces-italic','#f3eee2')
@@ -73,6 +80,7 @@ class Composition:
             recipe=self.library.compile(a,b).recipe_id
             self.type.text(layer,read(self.spec['library'])['recipes'][recipe]['label'],57,204,17,'wenkai','#506357',tracking=2)
             self.type.text(layer,'天气转换演示',55,680,10,'wenkai','#4b5a53',tracking=1)
+            self.type.text(layer,'EARTH: NASA / TERRAIN: MAPZEN · AWS / © OPENSTREETMAP CONTRIBUTORS',1230,694,6,color='#4b5a53',align='right')
             self.gallery_labels.append(layer)
 
     @lru_cache(maxsize=24)
@@ -111,7 +119,7 @@ class Composition:
         t=Fraction(f,self.fps);visit=self.journey.active(t);source=round(self.journey.source_time(t)*self.fps)+1
         image=self.base_image(source);record={'frame':f,'source_frame':source,'weather':None,'photo_opacity':0,'world_roles':[],'screen_roles':[]}
         if visit and t>=visit.arrival:
-            index=self.journey.visits.index(visit);frame=visit.weather_frame(t);layers=self.screen.render(frame,visit.plan)
+            index=self.journey.visits.index(visit);frame=visit.weather_frame(t);layers=self.screen.render(frame,visit.plan,protected_regions=((.59,.22,.94,.78),))
             key=f'journey_{f:04d}'
             if any(e.space=='world_3d' and e.role!='sunlight' and e.strength>.0001 for e in frame.effects):
                 image.alpha_composite(self.world_image(key));record['world_roles']=sorted({e.role for e in frame.active_effects if e.space=='world_3d'})
@@ -154,7 +162,7 @@ class Composition:
         image.alpha_composite(world)
         layers=self.screen.render(frame,plan);image.alpha_composite(layers['behind_content']);image.alpha_composite(layers['in_front_of_content'])
         image.alpha_composite(self.gallery_labels[i])
-        phase='原天气' if frame.phase=='before' else '2D 气氛先行' if frame.phase=='lead_2d' else '3D 天气接入' if frame.phase=='handoff' else '持续天气'
+        phase='原天气' if frame.phase=='before' else '2D 气氛先行' if frame.phase=='lead_2d' else '3D 天气渐变' if frame.phase=='handoff' else '持续天气'
         self.type.text(image,phase,56,249,12,'wenkai','#4b5a53',tracking=1)
         self.type.line(image,[(56,282),(56+225*(local/(segment-1)),282)],'#8f674e',1.2)
         self.audit.append({'frame':f,'pair':[old,new],'recipe':plan.recipe_id,'phase':frame.phase,
@@ -190,8 +198,10 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--spec',type=Path,default=ROOT/'artifacts/weather-complete-v1/spec.json');p.add_argument('--kind',choices=('journey','gallery','both'),default='both');p.add_argument('--proof',action='store_true');args=p.parse_args()
     composition=Composition(args.spec,proofs=args.proof,group=args.kind)
     if args.proof:
-        for f in (216,838,1284):composition.journey_frame(f).save(composition.out/f'journey-proof-{f:04d}.jpg',quality=95)
-        for i in (0,2,3):composition.gallery_frame(i*132+100).save(composition.out/f'gallery-proof-{i:02d}.jpg',quality=95)
+        if args.kind in ('journey','both'):
+            for f in (216,838,1284):composition.journey_frame(f).save(composition.out/f'journey-proof-{f:04d}.jpg',quality=95)
+        if args.kind in ('gallery','both'):
+            for i in (0,2,3):composition.gallery_frame(i*132+100).save(composition.out/f'gallery-proof-{i:02d}.jpg',quality=95)
         print('COMPOSITION_PROOFS_READY');return
     for kind in ('journey','gallery') if args.kind=='both' else (args.kind,):composition.encode(kind)
 

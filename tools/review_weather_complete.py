@@ -8,11 +8,15 @@ from terra_cantata.presentation.timeline.date_wheel import plan_from_spec
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--spec',type=Path,default=ROOT/'artifacts/weather-complete-v1/spec.json');args=p.parse_args();spec=read(args.spec);out=args.spec.parent
-    world=read(read(out/'world/latest.json')['manifest']);dates=read(read(Path(spec['date_spec']).parent/'latest.json')['manifest']);date=plan_from_spec(read(spec['date_spec']))
-    if world['status']!='complete':raise ValueError('Incomplete native weather job')
-    results={'status':'checking','world_frames':len(world['rendered']),'tests':{},'videos':{},'weather_holds':[]}
+    p=argparse.ArgumentParser();p.add_argument('--spec',type=Path,default=ROOT/'artifacts/weather-complete-v1/spec.json');p.add_argument('--kind',choices=('journey','gallery','both'),default='both');args=p.parse_args();spec=read(args.spec);out=args.spec.parent
+    world=read(read(out/'world/latest.json')['manifest'])
+    if args.kind!='gallery':
+        dates=read(read(Path(spec['date_spec']).parent/'latest.json')['manifest']);date=plan_from_spec(read(spec['date_spec']))
+    required=[k for k in world['required_frames'] if args.kind=='both' or k.startswith(args.kind+'_')]
+    if any(k not in world['rendered'] for k in required):raise ValueError('Incomplete native weather job')
+    results={'status':'checking','scope':args.kind,'world_frames':len(world['rendered']),'tests':{},'videos':{},'weather_holds':[]}
     for kind,stem in [('journey','terra-cantata-full-1440p'),('gallery','weather-anthology-1440p')]:
+        if args.kind not in (kind,'both'):continue
         audit=read(out/(stem+'-audit.json'));video=out/(stem+'.mp4')
         if sha256(video)!=audit['sha256']:raise ValueError('Encoded video changed')
         probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=width,height,r_frame_rate,nb_read_frames:format=duration','-of','json',str(video)],text=True))
@@ -55,15 +59,16 @@ def main():
             results['tests']['eight_directed_recipe_families_in_encoded_gallery']=True
     # Once 2026 is reached, all four year digits remain mathematically and
     # pixel-identically stationary during the later day/month changes.
-    first_2026=round(read(spec['date_spec'])['cues'][1]['settled_at']*24)+1
-    pixels=set()
-    for f in range(first_2026,spec['frame_count']):
-        assert all(not x.moving for x in date.evaluate_frame(f)[:4])
-    for name in {dates['frame_map'][f] for f in range(first_2026,spec['frame_count'])}:
-        with Image.open(Path(dates['scene']).parent/name) as im:pixels.add(im.crop((0,80,170,150)).tobytes())
-    assert len(pixels)==1
-    results['tests']['2026_year_pixels_fixed']=True
-    results['tests']['arrival_then_2d_then_3d_then_photo']=True
-    results['status']='passed';(out/'verification.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n');print(json.dumps(results,ensure_ascii=False))
+    if args.kind!='gallery':
+        first_2026=round(read(spec['date_spec'])['cues'][1]['settled_at']*24)+1
+        pixels=set()
+        for f in range(first_2026,spec['frame_count']):
+            assert all(not x.moving for x in date.evaluate_frame(f)[:4])
+        for name in {dates['frame_map'][f] for f in range(first_2026,spec['frame_count'])}:
+            with Image.open(Path(dates['scene']).parent/name) as im:pixels.add(im.crop((0,80,170,150)).tobytes())
+        assert len(pixels)==1
+        results['tests']['2026_year_pixels_fixed']=True
+        results['tests']['arrival_then_2d_then_3d_then_photo']=True
+    results['status']='passed';(out/('verification.json' if args.kind=='both' else 'verification-'+args.kind+'.json')).write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n');print(json.dumps(results,ensure_ascii=False))
 
 if __name__=='__main__':main()
