@@ -1,5 +1,5 @@
 {
-  "status": "layered_weather_design_preview_verified",
+  "status": "weather_design_recorded_world_cloud_restore_pending",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -25,7 +25,26 @@
     "general shared presentation layout and themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Review the 2D/3D layered depth sample; apply the approved layering to sunny/partly-cloudy treatments and full-route integration.",
+  "next_step": "Restore the missing native V12 terrain weather in the layered sample, retain photo-depth clouds and 2D atmosphere, and verify visible world-space weather before, during and after the photo reveal. All weather variants must follow docs/weather-design.md; the current layered sample is not visually accepted.",
+  "weather_design_requirements": {
+    "recorded_on": "2026-12-08",
+    "source": "explicit_user_instruction",
+    "user_quote": "所有的天气效果都要包含3D的以及2D的叠加效果，多层次，不然没任何差异化的东西了",
+    "guide": "docs/weather-design.md",
+    "scope": "all weather presets, previews and final renders",
+    "required_layers": [
+      "native world-space weather integrated with the terrain scene",
+      "weather-appropriate spatial depth around photos with visible near, middle and far relationships",
+      "2D weather atmosphere synchronized with the 3D effect"
+    ],
+    "preserve_native_terrain_weather": true,
+    "camera_space_clouds_replace_world_clouds": false,
+    "captions_and_dates_alone_count_as_2d_weather": false,
+    "terrain_geometry_alone_counts_as_3d_weather": false,
+    "validate_visible_depth_in_final_composite": true,
+    "presentation_trigger": "arrive, place flag, then reveal local weather and photo",
+    "implementation_status": "requirements_recorded; native terrain cloud restoration and all-weather integration pending"
+  },
   "presentation": {
     "status": "almanac_selected_blender_date_rotation_preview_verified",
     "modules": [
@@ -324,7 +343,13 @@
     "visual_review": "User rejected the weak depth of small clouds/edge haze and requested 2D design combined with 3D depth."
   },
   "layered_weather": {
-    "status": "preview_ready_for_visual_feedback",
+    "status": "revision_required_missing_native_terrain_clouds",
+    "visual_review": "User reports that the floating 3D clouds over the terrain are missing; photo-depth cloud passes alone do not satisfy the required layered weather.",
+    "known_issue": {
+      "cause": "tools/prepare_layered_review.py selects the cloudless production-v11-2 world base instead of the production-v12 base containing native terrain weather",
+      "native_terrain_clouds_present_in_preview": false,
+      "fix_status": "pending"
+    },
     "guide": "docs/layered-weather.md",
     "preset": "presets/layered-arrival.v1.json",
     "reference": "presets/cloud-arrival.v2.json",
