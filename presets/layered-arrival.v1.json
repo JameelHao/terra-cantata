@@ -1,0 +1,12 @@
+{
+  "id": "layered-arrival-v1",
+  "reference_cloud_preset": "cloud-arrival.v2.json",
+  "duration": 3,
+  "cloud_time_scale": 1.25,
+  "background_banks": ["far-left", "far-right", "main-left", "main-right"],
+  "foreground_banks": ["near-left", "near-right"],
+  "trigger": {"event": "place.arrived", "delay_seconds": 0.8, "photo_reveal": [0.65, 1.15]},
+  "card": {"start_z": 8.25, "settled_z": 8.8, "start_yaw": -10, "settled_yaw": -2.4, "start_scale": 0.96, "start_drop": 0.018},
+  "daylight": {"start_seconds": 1.15, "entry_seconds": 1.05, "gain": 1.14, "glow": 0.15, "variation": 0, "cloud_shade": 0, "kind": "2D light accent behind native 3D cloud and photo layers"},
+  "composition_order": ["Cycles world", "2D light accent", "far and middle 3D clouds", "perspective photo card", "near 3D clouds", "2D captions and date"]
+}

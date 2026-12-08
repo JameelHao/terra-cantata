@@ -21,6 +21,7 @@ def corner_light(size):
 
 def daylight_state(config, time):
     """A gentle lighting change after arrival, never during geographic travel."""
+    time -= config.get("start_seconds", 0)
     if time <= 0:
         return 0.0, 1.0
     entry = smooth(time / config["entry_seconds"])

@@ -1,5 +1,5 @@
 {
-  "status": "fair_weather_design_comparison_verified",
+  "status": "layered_weather_design_preview_verified",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -25,7 +25,7 @@
     "general shared presentation layout and themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Review sunny and partly-cloudy arrival treatments; retain accepted snow clouds and almanac dates for full-route integration.",
+  "next_step": "Review the 2D/3D layered depth sample; apply the approved layering to sunny/partly-cloudy treatments and full-route integration.",
   "presentation": {
     "status": "almanac_selected_blender_date_rotation_preview_verified",
     "modules": [
@@ -117,7 +117,7 @@
       "visual_review": "accepted_by_user"
     }
   },
-  "validated_at_utc": "2026-12-08T16:04:47.305186+00:00",
+  "validated_at_utc": "2026-12-08T16:42:30.335804+00:00",
   "validation": {
     "json_schema": "passed",
     "references": "passed",
@@ -143,7 +143,9 @@
     "arrival_transparent_layout_max_channel_error": 0,
     "fair_weather_tests": "4 passed; 39 total tests passed",
     "accepted_snow_motion_preserved": "396 bank/frame states compared exactly with the accepted implementation",
-    "fair_weather_world_frame_match": "144 synchronized original source frames in both designs"
+    "fair_weather_world_frame_match": "144 synchronized original source frames in both designs",
+    "layered_weather_tests": "4 passed; 43 total tests passed",
+    "layered_weather_depth": "13 frames show clouds simultaneously behind and in front of the photo"
   },
   "project_name": "Terra Cantata",
   "project_name_zh": "大地咏歌",
@@ -236,7 +238,7 @@
     }
   ],
   "fair_weather": {
-    "status": "preview_ready_for_visual_feedback",
+    "status": "visual_direction_rejected",
     "guide": "docs/fair-weather.md",
     "place_id": "lake-maggiore",
     "scope": "6s synchronized design studies; cached Cycles world, Blender 3D clouds, screen-space daylight/cloud-shade study",
@@ -318,6 +320,50 @@
       "black_intervals": 0
     },
     "visual_approval": false,
-    "terrain_cloud_shadows_recomputed": false
+    "terrain_cloud_shadows_recomputed": false,
+    "visual_review": "User rejected the weak depth of small clouds/edge haze and requested 2D design combined with 3D depth."
+  },
+  "layered_weather": {
+    "status": "preview_ready_for_visual_feedback",
+    "guide": "docs/layered-weather.md",
+    "preset": "presets/layered-arrival.v1.json",
+    "reference": "presets/cloud-arrival.v2.json",
+    "composition_order": [
+      "Cycles world",
+      "2D light",
+      "back 3D clouds",
+      "perspective photo",
+      "front 3D clouds",
+      "2D captions/date"
+    ],
+    "proof": "artifacts/layered-weather-v1/depth-proof-comparison.jpg",
+    "visual_approval": false,
+    "artifact": "alps-layered-cloud-photo-6s-1440p.mp4",
+    "sha256": "a79f741b9fc56298588d703fdffec57d7175007d6176d8bd7731e87fb3d1e4c5",
+    "metadata": {
+      "width": 2560,
+      "height": 1440,
+      "avg_frame_rate": "24/1",
+      "duration": "6.000000",
+      "nb_frames": "144"
+    },
+    "full_decode": "passed",
+    "black_intervals": 0,
+    "preserved_travel_frames": 53,
+    "simultaneous_depth_frames": 13,
+    "photo_card_motion": {
+      "start_z": 8.25,
+      "settled_z": 8.8,
+      "start_yaw": -10,
+      "settled_yaw": -2.4,
+      "start_scale": 0.96,
+      "start_drop": 0.018
+    },
+    "source_fingerprints": {
+      "background": "71458e00e8072804437c83b43a19a3e829f5ebd6c1ef2617c29b25f834224316",
+      "foreground": "eeb6210d85472ce1a8abfc55b5645d2380aff1ac9e1dc8afd0fb12b990bf55c0",
+      "photo_card": "e4f758e7e5416ef9ef38268e3c4645cb3948d74601e044baea41b5d2cb49a47a"
+    },
+    "scope": "3D volume passes and perspective card composited over cached Cycles terrain; cross-pass cloud light transport and terrain cloud shadows are not recomputed"
   }
 }
