@@ -1,0 +1,3 @@
+-r requirements-preview.txt
+scipy==1.17.1
+shapely==2.1.2

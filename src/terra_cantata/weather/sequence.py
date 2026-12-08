@@ -83,6 +83,8 @@ class Journey:
 
 def compile_journey(baseline, stops, library, *, fps=24, hold_seconds=6.4, seed=2026, cloud_choreography=False):
     """Extend held shots; preserve every flight and the complete ending exactly."""
+    fps = seconds(fps)
+    if fps <= 0:raise ValueError('Frame rate must be positive')
     def tick(t):
         return Fraction(round(float(t) * fps), fps)
     cursor = tick(baseline['clips'][stops[0]['clip_id']]['travel_start'])

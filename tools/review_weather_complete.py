@@ -28,7 +28,7 @@ def check_route_frames(spec,frames):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--spec',type=Path,default=ROOT/'artifacts/weather-complete-v2/spec.json');p.add_argument('--kind',choices=('journey','gallery','both'),default='journey');args=p.parse_args();spec=read(args.spec);out=args.spec.parent
+    p=argparse.ArgumentParser();p.add_argument('--spec',type=Path,default=ROOT/'artifacts/weather-complete-v3/spec.json');p.add_argument('--kind',choices=('journey','gallery','both'),default='journey');args=p.parse_args();spec=read(args.spec);out=args.spec.parent
     world=read(read(out/'world/latest.json')['manifest'])
     if args.kind!='gallery':
         dates=read(read(Path(spec['date_spec']).parent/'latest.json')['manifest']);date=plan_from_spec(read(spec['date_spec']))

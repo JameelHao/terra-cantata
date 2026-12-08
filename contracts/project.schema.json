@@ -669,6 +669,14 @@
         },
         "weather": {
           "$ref": "#/$defs/weather"
+        },
+        "cloud_motion": {
+          "type": "string",
+          "enum": [
+            "gather",
+            "part"
+          ],
+          "description": "Optional spatial cloud choreography override for an arrival."
         }
       },
       "required": [

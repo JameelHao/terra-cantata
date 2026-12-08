@@ -25,7 +25,8 @@ class WorldWeatherRenderer:
         for name, definition in anchors.items():
             scene.frame_set(definition['reference_frame']); bpy.context.view_layer.update()
             self.cloud_views[name]=(scene.camera.matrix_world.copy(),tuple(v.copy() for v in scene.camera.data.view_frame(scene=scene)))
-            flag = bpy.data.objects['V11 arrived flag / ' + definition['flag']]
+            flag = next((o for o in scene.objects if o.get('tc.role')=='flag' and o.get('tc.place_id')==definition.get('place_id')),None)
+            if flag is None:flag=bpy.data.objects['V11 arrived flag / ' + definition['flag']]
             origin = flag.matrix_world.translation.copy()
             wind = flag.matrix_world.to_quaternion() @ Vector((1,0,0))
             right, forward, up, basis = tangent_basis(scene, origin, wind)
@@ -49,7 +50,8 @@ class WorldWeatherRenderer:
         for obj in self.original_geometry:
             bpy.data.objects.remove(obj,do_unlink=True)
         self.original_geometry=[]
-        self.sun=bpy.data.objects['V9 / broad seasonal key sun']
+        self.sun=next((o for o in scene.objects if o.get('tc.role')=='key_light'),None)
+        if self.sun is None:self.sun=bpy.data.objects['V9 / broad seasonal key sun']
         self.original_sun=(self.sun.data.energy, self.sun.data.angle)
         self.sun.data.animation_data_clear()
         self.owned={}; self.live=set(); self.anchor=None; self.current=[]

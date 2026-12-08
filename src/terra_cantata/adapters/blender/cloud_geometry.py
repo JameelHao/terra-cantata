@@ -55,12 +55,14 @@ def point_at_screen(scene,x,y,altitude, *, camera_matrix=None, view_frame=None):
     matrix=camera_matrix if camera_matrix is not None else cam.matrix_world
     a=min(p.x for p in corners);b=max(p.x for p in corners);c=min(p.y for p in corners);d=max(p.y for p in corners)
     direction=(matrix.to_quaternion()@Vector((a+(b-a)*x,d+(c-d)*y,corners[0].z))).normalized()
-    C=Vector((0,0,-160));origin=matrix.translation-C;q=origin.dot(direction);disc=q*q-(origin.length_squared-(160+altitude)**2)
+    radius=float(scene.get('tc.earth_radius',160));C=Vector(scene.get('tc.earth_center',(0,0,-radius)))
+    origin=matrix.translation-C;q=origin.dot(direction);disc=q*q-(origin.length_squared-(radius+altitude)**2)
     assert disc>0
     return matrix.translation+direction*(-q-math.sqrt(disc))
 
 def tangent_basis(scene,p,wind=None):
-    up=(p-Vector((0,0,-160))).normalized()
+    radius=float(scene.get('tc.earth_radius',160))
+    up=(p-Vector(scene.get('tc.earth_center',(0,0,-radius)))).normalized()
     right=wind.copy() if wind is not None else scene.camera.matrix_world.to_quaternion()@Vector((1,0,0))
     right-=up*right.dot(up);right.normalize();forward=up.cross(right)
     return right,forward,up,Matrix((right,forward,up)).transposed()

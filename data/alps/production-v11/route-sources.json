@@ -1,0 +1,35 @@
+{
+  "note": "Map routing illustrations, not the traveller's recorded GPS tracks.",
+  "sources": [
+    {
+      "from": "Como",
+      "to": "Salzburg",
+      "url": "https://router.project-osrm.org/route/v1/driving/9.0852,45.8081;13.045,47.8?overview=full&geometries=geojson&steps=false&alternatives=false",
+      "file": "road-0.json"
+    },
+    {
+      "from": "Salzburg",
+      "to": "Hallstatt",
+      "url": "https://router.project-osrm.org/route/v1/driving/13.045,47.8;13.646,47.562?overview=full&geometries=geojson&steps=false&alternatives=false",
+      "file": "road-1.json"
+    },
+    {
+      "from": "Hallstatt",
+      "to": "Neuschwanstein",
+      "url": "https://router.project-osrm.org/route/v1/driving/13.646,47.562;10.74944,47.5575?overview=full&geometries=geojson&steps=false&alternatives=false",
+      "file": "road-2.json"
+    },
+    {
+      "from": "Neuschwanstein",
+      "to": "Turin",
+      "url": "https://router.project-osrm.org/route/v1/driving/10.74944,47.5575;7.68682,45.07049?overview=full&geometries=geojson&steps=false&alternatives=false",
+      "file": "road-3.json"
+    },
+    {
+      "from": "Turin",
+      "to": "Lake Maggiore",
+      "url": "https://router.project-osrm.org/route/v1/driving/7.68682,45.07049;8.53174,45.88433?overview=full&geometries=geojson&steps=false&alternatives=false",
+      "file": "road-4.json"
+    }
+  ]
+}

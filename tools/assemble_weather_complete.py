@@ -32,6 +32,7 @@ class Composition:
         if sha256(self.spec['library'])!=self.spec['library_sha256'] or sha256(self.spec['base_manifest'])!=self.spec['base_manifest_sha256']:raise ValueError('Composition inputs changed')
         self.journey=compile_journey(read(self.spec['baseline']),self.spec['stops'],self.library,fps=self.fps,cloud_choreography=self.spec.get('cloud_choreography',False)) if group!='gallery' else None
         self.base=read(self.spec['base_manifest']);self.world=read(read(self.out/'world/latest.json')['manifest'])
+        if self.base['status']!='complete' and not proofs:raise ValueError('Complete world base required before assembling a film')
         if self.world['provenance']['spec']!=sha256(spec_path):raise ValueError('Weather pass belongs to another composition')
         required=[key for key in self.world['required_frames'] if group=='both' or key.startswith(group+'_')]
         if not proofs and any(key not in self.world['rendered'] for key in required):raise ValueError('Weather world render incomplete for '+group)
@@ -210,7 +211,7 @@ class Composition:
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--spec',type=Path,default=ROOT/'artifacts/weather-complete-v2/spec.json');p.add_argument('--kind',choices=('journey','gallery','both'),default='journey');p.add_argument('--proof',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--spec',type=Path,default=ROOT/'artifacts/weather-complete-v3/spec.json');p.add_argument('--kind',choices=('journey','gallery','both'),default='journey');p.add_argument('--proof',action='store_true');args=p.parse_args()
     composition=Composition(args.spec,proofs=args.proof,group=args.kind)
     if args.proof:
         if args.kind in ('journey','both'):

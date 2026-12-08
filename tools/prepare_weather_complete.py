@@ -6,9 +6,10 @@ from pathlib import Path
 from design_date_studies import ROOT, Studies, compile_wheel, photo_date, read, sha256
 from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.sequence import compile_journey
+from terra_cantata.presentation.timeline.glyph_assets import calendar_art
+from terra_cantata.scene.plan import compile_scene
 
-DEFAULT_OUT=ROOT/'artifacts/weather-complete-v2'
-STOPS=[('clip-como','Como','overcast'),('clip-salzburg','Salzburg','overcast'),('clip-hallstatt','Hallstatt','overcast'),('clip-neuschwanstein','Neuschwanstein','snow'),('clip-turin','Turin','partly_cloudy'),('clip-lake-maggiore','Lake Maggiore','sunny')]
+DEFAULT_OUT=ROOT/'artifacts/weather-complete-v3'
 PAIRS=[('overcast','sunny'),('sunny','overcast'),('sunny','rain'),('sunny','snow'),('rain','sunny'),('snow','partly_cloudy'),('rain','snow'),('snow','rain')]
 
 def write(path,value):
@@ -20,6 +21,10 @@ def main():
     parser.add_argument('--output',type=Path,default=DEFAULT_OUT)
     parser.add_argument('--reuse-content',type=Path,default=ROOT/'artifacts/weather-complete-v1/spec.json')
     parser.add_argument('--cloud-sprites',type=Path,default=ROOT/'artifacts/cloud-choreography-v2/sprites/manifest.json')
+    parser.add_argument('--project',type=Path,default=ROOT/'examples/alps-six-stops/project.json')
+    parser.add_argument('--base-manifest',type=Path,default=ROOT/'artifacts/world-v1/base-render-status.json')
+    parser.add_argument('--source-blend',type=Path,help='Explicit compatibility scene for an older base manifest')
+    parser.add_argument('--allow-partial-base',action='store_true',help='Prepare only for native scene checks before the full base render is available')
     args=parser.parse_args();OUT=args.output.resolve()
     if (OUT/'spec.json').exists() and read(OUT/'spec.json').get('version')==1:
         raise ValueError('Keep the historical v1 composition intact; choose another output directory')
@@ -30,34 +35,47 @@ def main():
         raise ValueError('Cloud sprite asset checksum mismatch')
     OUT.mkdir(parents=True,exist_ok=True)
     library_path=ROOT/'presets/weather-library.v1.json';library=WeatherLibrary(read(library_path))
-    baseline=read(ROOT/'examples/alps-six-stops/expected-cues.json')
-    project=read(ROOT/'examples/alps-six-stops/project.json');bindings=read(ROOT/'.local/asset-bindings.json')
-    base_path=Path(bindings['legacy_root'])/'renders/production-v11-2/base-render-status.json';base=read(base_path)
-    if base['status']!='complete':raise ValueError('Approved Cycles world render is incomplete')
-    stops=[dict(clip_id=c,place=p,weather=w,cloud_motion=k) for (c,p,w),k in zip(STOPS,('gather','part','gather','gather','part','part'))]
-    journey=compile_journey(baseline,stops,library,cloud_choreography=True)
+    project=read(args.project);bindings=read(ROOT/'.local/asset-bindings.json')
+    plan=compile_scene(project,read(ROOT/'presets/world/alps-world.v1.json'))
+    baseline={'clips':{s['clip_id']:{k:s[k] for k in ('travel_start','arrival','photo_start','photo_end','photo_exit','clip_end')} for s in plan['stops']},
+              'closing_start':plan['closing_start'],'duration_seconds':plan['duration_seconds']}
+    baseline_path=OUT/'baseline.json';write(baseline_path,baseline)
+    base_path=args.base_manifest.resolve();base=read(base_path)
+    if base['status']!='complete' and not args.allow_partial_base:raise ValueError('Approved Cycles world render is incomplete')
+    source_blend=str(args.source_blend.resolve()) if args.source_blend else base['source_blend']
+    if sha256(source_blend)!=base['blend_sha256']:raise ValueError('Base scene checksum mismatch')
+    if base.get('scene_manifest') and read(base['scene_manifest'])['plan']!=plan:
+        raise ValueError('World base belongs to a different scene plan')
+    profiles=read(ROOT/'presets/alps-relief.v1.json')['weather_profiles']
+    stops=[]
+    for clip,stop in zip(project['sequence']['clips'],plan['stops']):
+        profile=profiles[clip['weather']['profile_id']]
+        weather=profile['condition']
+        motion=clip.get('cloud_motion',profile.get('cloud_motion','part' if weather in ('sunny','partly_cloudy') else 'gather'))
+        stops.append(dict(clip_id=clip['id'],place=stop['name'],weather=weather,cloud_motion=motion))
+    journey=compile_journey(baseline,stops,library,fps=plan['fps'],cloud_choreography=True)
     previous=read(args.reuse_content) if args.reuse_content.exists() else None
     spec={'version':2,'cloud_choreography':True,'cloud_sprites_manifest':str(sprites),'cloud_sprites_sha256':sha256(sprites),
-          'fps':24,'resolution':[2560,1440],'world_pass_resolution':[1280,720],'world_pass_samples':16,
-          'library':str(library_path),'library_sha256':sha256(library_path),'baseline':str(ROOT/'examples/alps-six-stops/expected-cues.json'),
-          'source_blend':str(Path(bindings['legacy_root'])/'alps-production-v11-2.blend'),'source_blend_sha256':base['blend_sha256'],
-          'base_manifest':str(base_path),'base_manifest_sha256':sha256(base_path),'stops':stops,
-          'duration':float(journey.duration),'frame_count':round(journey.duration*24),'anchors':{},'visits':[],
+          'fps':plan['fps'],'resolution':plan['resolution'],'world_pass_resolution':[v//2 for v in plan['resolution']],'world_pass_samples':16,
+          'library':str(library_path),'library_sha256':sha256(library_path),'baseline':str(baseline_path),
+          'source_blend':source_blend,'source_blend_sha256':base['blend_sha256'],
+          'base_manifest':str(base_path),'base_manifest_sha256':sha256(base_path),'base_complete':base['status']=='complete','stops':stops,
+          'duration':float(journey.duration),'frame_count':round(journey.duration*plan['fps']),'anchors':{},'visits':[],
           'weather_basis':{'sunny':'Lake Maggiore spring-clear-lake design','overcast':'Como and Salzburg: user-confirmed overcast; Hallstatt: existing cold-air design, not a confirmed weather observation','snow':'User-confirmed snowfall in Germany','rain':'Anthology demonstration only; not added to the journey'},
           'gallery':{'fps':24,'native_fps':12,'segment_seconds':5.5,'trigger_seconds':.75,'pairs':PAIRS,'duration':len(PAIRS)*5.5}}
     renderer=Studies(ROOT/'.local/date-design/fonts')
     wheel=compile_wheel(project,read(ROOT/'presets/combination-wheel.v2.json'))
-    date=read(ROOT/'artifacts/almanac-motion-v1/spec.json');date.update(duration=spec['duration'],frame_count=spec['frame_count'],cues=[],kind='Full journey: actual EXIF dates; turn only changed digits')
+    date=calendar_art(OUT/'date',renderer);date.update(duration=spec['duration'],frame_count=spec['frame_count'],fps=spec['fps'],cues=[],kind='Full journey: actual EXIF dates; turn only changed digits')
     date.pop('unique_date_states',None)
     for i,(visit,stop) in enumerate(zip(journey.visits,wheel.stops)):
         cue=baseline['clips'][visit.id];key=visit.id.removeprefix('clip-')
-        reference=round((cue['photo_start']+.9)*24)+1
-        spec['anchors'][key]={'flag':visit.place,'reference_frame':reference}
+        reference=round((cue['photo_start']+.9)*spec['fps'])+1
+        spec['anchors'][key]={'flag':visit.place,'place_id':stop.place_id,'reference_frame':reference}
         asset=project['sequence']['clips'][i]['photo_asset_ids'][0];path=Path(bindings['assets'][asset]);capture=photo_date(path)
         expected=next(a['sha256'] for a in project['assets'] if a['id']==asset)
         if sha256(path)!=expected:raise ValueError('Photo changed: '+asset)
         place=next(p for p in project['places'] if p['id']==stop.place_id)
-        layers=renderer.almanac_layers(path,stop,i,len(STOPS),place);art={}
+        layers=renderer.almanac_layers(path,stop,i,len(stops),place);art={}
         for name,im in layers.items():
             target=OUT/'artwork'/f'{key}-{name}.png';target.parent.mkdir(exist_ok=True);im.save(target);art[name]={'path':str(target),'sha256':sha256(target)}
         crop=layers['photo'].getbbox();texture=OUT/'artwork'/f'{key}-card.png';layers['photo'].crop(crop).save(texture)
@@ -68,7 +86,9 @@ def main():
         # Reuse unchanged layers independently: translating a caption does not
         # invalidate a photo-only native card pass.
         if previous:
-            old=next(v for v in previous['visits'] if v['id']==visit.id)
+            old=next((v for v in previous['visits'] if v['id']==visit.id),None)
+        else:old=None
+        if old:
             for name,layer in art.items():
                 cached=old['art'].get(name)
                 if cached and cached['sha256']==layer['sha256'] and sha256(cached['path'])==layer['sha256']:

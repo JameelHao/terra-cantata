@@ -289,7 +289,8 @@
           "precipitation": "none",
           "basis": "user_confirmed",
           "reference_asset_id": "photo-salzburg"
-        }
+        },
+        "cloud_motion": "part"
       },
       {
         "id": "clip-hallstatt",
