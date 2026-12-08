@@ -1,6 +1,6 @@
 # Complete weather rendering and the six-stop film
 
-The latest code reconnects cloud formation, parting and spatial departure to the full six-stop route. It preserves the globe opening, original flight frames, fading terrain trail, flags, photographs and date wheel. The integration passed 85 tests, project contracts and 18 native Blender scene checks. **The revised complete MP4 has not yet been rendered.** Historical v1 films remain available.
+The latest code connects cloud formation, parting and spatial departure to the repository-built globe and six-stop route. It preserves the opening, flight timing, fading terrain trail, flags, photographs and date wheel. The suite has 101 passing tests, project contracts and native Blender integration checks. **The revised complete MP4 has not yet been rendered.** Historical v1 films remain available.
 
 All current repository copy and generated presentation text are English. Existing videos retain historical copy. Re-prepare after changing labels, fonts or presets so input fingerprints match; do not treat an old spec as the new English build.
 
@@ -10,30 +10,36 @@ All current repository copy and generated presentation text are English. Existin
 python3 tools/build_weather_film.py
 ```
 
-The default builds the journey only, sequentially: missing cloud assets → project/media preparation → dates and photo cards → native Cycles weather → composition → full decoding and checks. One Blender worker runs at a time. Original scenes, photos, the 44-second baseline and earlier MP4 files remain unchanged.
+After [geographic preparation](world-building.md), the default builds the journey sequentially: world construction from empty Blender → complete base frames → missing cloud assets → project/media preparation → dates and photo cards → native Cycles weather → composition → full decoding and checks. A verified unchanged world and complete base can be reused. One Blender worker runs at a time.
 
-Default output: `artifacts/weather-complete-v2/`.
+Default world output: `artifacts/world-v1/`. Default film output: `artifacts/weather-complete-v3/`.
 
 - `terra-cantata-full-1440p.mp4`: 2560 × 1440, 24 fps, 1462 frames, 60.917 seconds.
 - `weather-anthology-1440p.mp4`: optional historical eight-family, 44-second demonstration. Use `--kind gallery`, or `--kind both` with the journey. New bank choreography applies to the journey; the anthology retains its historical curtain treatment.
 - `verification-journey.json`: encoded format, decoding, black frames, dates, timing, persistent weather, route and ending checks. Building both outputs creates `verification.json`.
 - `spec.json`, native manifests and composition audits: input digests, frame mapping and render settings.
 
-`--prepare-only` writes a spec without starting Blender. `--dry-run` prints commands for an existing spec and runs nothing. `--skip-prepare` resumes a frozen prepared spec. `--output` selects another directory; the preparer refuses to overwrite a historical v1 spec. Native frames use content fingerprints. Identical date, artwork and photo-card inputs can reuse verified caches. A failed Blender process is not automatically restarted in a loop.
+`--prepare-only` requires a complete base and cloud assets, then writes a spec without starting Blender. `--dry-run` prints commands even before a spec exists and runs nothing. `--skip-prepare` resumes a frozen prepared spec. `--output` selects another directory; the preparer refuses to overwrite a historical v1 spec. Native frames use content fingerprints. Identical date, artwork and photo-card inputs can reuse verified caches. A failed Blender process returns a failure exit code and is not automatically restarted in a loop.
 
 ## Local prerequisites
 
-`.local/asset-bindings.json` points to original photos, the source `.blend` and complete world frames. Prepared date fonts and digit assets must also exist. Private media and generated assets are not committed.
+`.local/asset-bindings.json` maps the example's photo asset IDs to original files. The current journey preparation does not read its historical `legacy_root`. `.local/world/world-inputs.json` describes verified geography and the frozen scene plan; the built scene and base frames belong to the repository's `artifacts/` tree. `--base-manifest` can explicitly select an existing complete base, and `--source-blend` supports a historical manifest without a source path.
+
+Font files `Fraunces.ttf`, `Fraunces-Italic.ttf` and `SpaceGrotesk.ttf` must exist in `.local/date-design/fonts/`. The preparer generates its own date glyphs; an old almanac study spec is no longer required. Photographs, local bindings, font downloads and generated assets are not committed.
 
 Cloud banks default to `artifacts/cloud-choreography-v2/sprites/manifest.json`; `--cloud-sprites` can select another manifest. A complete build generates missing assets first, while `--prepare-only` requires them to exist. Only the optional historical anthology needs both `terrain-weather-v2` whole-frame curtain layers. The new journey uses independent banks instead.
 
 A native scene check without rendering images:
 
 ```sh
-blender --background --factory-startup /path/to/alps-production-v11-2.blend --python tools/render_weather_world.py -- --spec artifacts/weather-complete-v2/spec.json --group journey --check-only
+blender --background --factory-startup artifacts/world-v1/world.blend \
+  --python-exit-code 1 --python tools/render_weather_world.py -- \
+  --spec artifacts/weather-complete-v3/spec.json --group journey --check-only
 ```
 
 `scene-check.json` covers formation, photo hold and departure for all six visits, verifying native actors, world anchoring and provenance. It produces no MP4 or rendered frames and does not write the original scene.
+
+For migration diagnostics before all base frames exist, `tools/prepare_weather_complete.py --allow-partial-base --output artifacts/world-integration-check` can generate a check-only spec. It is marked incomplete; normal movie assembly refuses it. This option is not a shortcut for producing a final film.
 
 ## Modules
 
@@ -50,7 +56,7 @@ blender --background --factory-startup /path/to/alps-production-v11-2.blend --py
 
 RendererBindings associates effect types with concrete handlers. Replacement preserves role, space and layer contracts. Blender hides absent instances on every evaluation; the 2D adapter rebuilds its layers, so reverse seeks and plan changes do not leave old precipitation behind. Optional normalized `protected_regions` come from the host. Independent weather scenes have no implicit photo area.
 
-The current Blender adapter targets the existing Alps/Earth coordinates and legacy light/object names. The core and 2D effects do not depend on place names. Another terrain requires camera, surface, orientation and depth adaptation. The browser editor and persistent server queue remain unimplemented.
+The Blender adapter reads the new scene's Earth coordinates and stable `tc.role`/`tc.place_id` properties. Legacy light/object names remain compatibility fallbacks. The core and 2D effects do not depend on place names. Another terrain requires matching surface, orientation and depth coverage. The browser editor and persistent server queue remain unimplemented.
 
 ## Film behavior
 
@@ -61,11 +67,11 @@ The current Blender adapter targets the existing Alps/Earth coordinates and lega
 - Same-weather arrivals keep weather continuity while allowing a new arrival curtain. A photo change alone does not replay it.
 - Sunny holds retain shafts and small native terrain clouds. Near 2D precipitation is distinct from native distant particles.
 - Dates come from the six original EXIF records. Only changed digits rotate; 2026 stays fixed during later month/day changes.
-- Globe approach, winter/spring change, flags, terrain-following short trails and all 96 closing panorama frames come from the original animated Cycles base.
+- Globe approach, winter/spring change, flags, terrain-following short trails and all 96 closing panorama frames come from the repository-built animated Cycles base, following the independent reference cues.
 
 ## Render quality and limits
 
-Terrain, lakes, flags and camera use the existing 1440p Cycles world imagery. New native weather uses 1280 × 720 RGBA, 16 samples, Cycles/Metal and GPU denoising at 24 fps for the journey. Historical v1 used eight samples. The anthology uses 12 fps native weather with premultiplied-alpha interpolation; 2D treatment and encoding remain 24 fps.
+Terrain, lakes, flags and camera use the repository's 1440p, 32-sample Cycles base. New native weather uses 1280 × 720 RGBA, 16 samples, Cycles/Metal and GPU denoising at 24 fps for the journey. World construction discovers available Cycles devices, but the current weather adapter is still Metal-specific. Historical v1 used eight weather samples. The anthology uses 12 fps native weather with premultiplied-alpha interpolation; 2D treatment and encoding remain 24 fps.
 
 Cloud paths project through the fixed arrival reference camera into real Earth coordinates. Later camera movement produces parallax rather than pinning clouds to screen pixels. Six independently moving foreground banks can cross photo edges; the old whole-frame curtain is suppressed in the new journey.
 

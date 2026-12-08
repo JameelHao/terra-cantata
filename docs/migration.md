@@ -1,5 +1,13 @@
 # Migration from Alps V12
 
+## Current migration result
+
+The complete globe and terrain construction chain now lives in this repository. Public DEM/atlas acquisition, lake preparation, six terrain LODs, four detailed patches, shared seasons, Cycles lights, camera, surface-following route tails and animated flags can be regenerated without opening an old `.blend` or importing old scripts. Weather, photo cards and date glyphs connect to that new scene. [World building](world-building.md) documents the modules and commands.
+
+Validation includes 101 unit tests, the independent 44-second cue contract, raw geographic rebuilding, saved-scene texture persistence and four Cycles proof images. All 15 compared mesh/route archives match the former prepared arrays exactly; the seasonal-field archive differs by at most `1.1920928955078125e-07`, with identical normals. Native weather integration checks cover 18 times across six visits. A fresh complete MP4 and continuous-motion visual approval remain pending; historical film results are not presented as results of this migration.
+
+Source-code migration is complete for this Alps world. Generalized worldwide input acquisition, arbitrary presentation sizes, the application API, persistent job queue and browser editor remain separate future work. The stages below retain those broader acceptance criteria.
+
 ## Baseline
 
 The original implementation is at `~/movie/alps-3d`, accessed through local bindings rather than a required directory relationship. Its README describes early V7 work; `research/session-state.json` and `renders/production-v12/render-status.json` record the later state.
@@ -49,7 +57,7 @@ Acceptance covers one or six stops, revisits, quarter-only and exact dates, rati
 
 ### 2. Blender adapters and visual alignment
 
-Import the baseline through read-only bindings and declare its versioned dependencies. Extract surface sampling, camera, flags, routes, seasons and weather incrementally. Move the agreed presentation design into its module while preserving full photos, event coordination and alpha fixes. The eventual scene builder should not require replaying every historical V7→V9→V11→V12 patch.
+Implemented for the Alps baseline: independent surface sampling, camera, flags, routes, seasons, water, lighting and weather adapters. The scene builder starts empty and does not replay historical V7→V9→V11→V12 patches. Geographic data can be copied from the old cache once, verified against pinned hashes, or rebuilt from public sources. Old `.blend` bindings are optional compatibility inputs for historical studies.
 
 Review representative stills, a five-second German snow passage, lake-region cloud transitions, the six-flag ending, then the complete film. Keep native 1440p as the quality baseline and retain references before editing presets.
 

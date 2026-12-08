@@ -4,7 +4,7 @@ Cinematic journeys through terrain, seasons, weather and photographs.
 
 Terra Cantata turns travel locations, personal photos and capture dates into Blender films. The current six-stop Alps workflow includes a globe opening, terrain-following fading route trails, arrival flags, seasonal change, photographs and an independently rotating date display.
 
-The latest code integrates layered cloud formation, parting and spatial exits into the complete journey. It preserves every original flight frame and all 96 closing panorama frames. **85 tests and 18 native Blender scene checks passed; the revised complete film has not yet been rendered.** The existing 61-second film and 44-second weather anthology remain historical outputs. The 16-second fixed-camera cloud study is a motion reference, not a replacement for the journey.
+The complete world-generation pipeline now lives in this repository: it builds the globe, terrain, lakes, seasons, lighting, camera, routes and flags from an empty Blender scene. Layered clouds, photographs and date drums connect to that scene. **101 tests pass; geographic rebuilding, saved-scene proofs and native weather integration have been checked. The revised complete film has not yet been rendered.** Existing films remain historical outputs.
 
 The selected presentation is **The Traveller's Almanac**, with Fraunces and Space Grotesk. All current copy, captions, presets and documentation are in English. Only changed date digits rotate. Existing videos keep their original typography until regenerated.
 
@@ -29,32 +29,45 @@ python3 tools/setup_repository.py
 
 The setup script defaults to `~/codes/terra-cantata` and the private `JameelHao/terra-cantata` repository. It does not overwrite a checkout or remote with different content. Existing checkouts should be synchronized through Git rather than initialized again. Private asset bindings stay local.
 
-Install the validation and preview dependencies:
+Install the validation, preview and geographic-preparation dependencies:
 
 ```sh
-python3 -m pip install -r requirements-design.txt -r requirements-preview.txt
+python3 -m pip install -r requirements-design.txt -r requirements-geography.txt
 python3 tools/check_contracts.py
 python3 -m unittest discover -s tests -q
 ```
 
 ## Build the film
 
-After binding the local media and preparing the required assets:
+Prepare public geographic inputs, then build a saved scene and four small proof images:
 
 ```sh
-python3 tools/build_weather_film.py --prepare-only
+python3 tools/prepare_world_data.py --download --rebuild
+blender --background --factory-startup --python-exit-code 1 \
+  --python tools/build_world.py -- --proof
+```
+
+An existing verified cache can instead be copied once with `--import-from /path/to/alps-3d`. Subsequent world builds require no old checkout or historical Blender file. See [world building](docs/world-building.md) for data, modules, checkpoints and native render commands.
+
+After binding the local photographs and fonts:
+
+```sh
 python3 tools/build_weather_film.py --dry-run
-# Start the sequential render pipeline when ready:
+# Build/render the world, then weather, photos, dates and the complete film:
+python3 tools/build_weather_film.py
+# Resume a previously prepared film:
 python3 tools/build_weather_film.py --skip-prepare
 ```
 
-The default output is `artifacts/weather-complete-v2/`. Historical `weather-complete-v1/` files are retained. `--prepare-only` and `--dry-run` do not start Blender. See the [rendering guide](docs/weather-rendering.md) for prerequisites, resumable rendering and the optional weather anthology.
+The default outputs are `artifacts/world-v1/` and `artifacts/weather-complete-v3/`. Historical outputs are retained. `--prepare-only` requires an already complete base and cloud assets; it and `--dry-run` never start Blender. See the [rendering guide](docs/weather-rendering.md) for media prerequisites, resuming and the optional weather anthology.
 
 The independent V12 timing baseline remains 44 seconds, 24 fps and 1056 frames: Como → Salzburg → Hallstatt → Neuschwanstein → Turin → Lake Maggiore. The complete weather host extends only the held shots, producing 1462 frames and approximately 61 seconds.
 
 ## Guides
 
 - [Application architecture and module boundaries](docs/architecture.md)
+- [Globe, terrain, seasons, routes and flags](docs/world-building.md)
+- [Public geographic data and attribution](data/alps/README.md)
 - [Photos, captions and the film timeline](src/terra_cantata/presentation/README.md)
 - [Independent combination-lock date drums](docs/quarter-wheel.md)
 - [Photo dates, typography and presentation studies](design/date-design-v3/README.md)
@@ -83,4 +96,4 @@ flowchart LR
 
 Actual travel dates and film time are separate. A place can have multiple visits; a visit can reference multiple candidate photographs; a sequence selects which visits appear. The current schema supports one displayed photograph per clip. Season state is shared by the globe and regional terrain, while local weather is tied to visits and arrival events.
 
-The repository stores code, contracts, presets and asset metadata. Photographs, terrain data, Blender scenes, rendered frames and videos stay outside Git. Machine-specific bindings are in `.local/asset-bindings.json`.
+The repository stores code, contracts, presets, small public vector snapshots and asset manifests. Photographs, binary terrain tiles, prepared meshes, Blender scenes, rendered frames and videos stay outside Git. Machine-specific media bindings are in `.local/asset-bindings.json`; geographic inputs live in `.local/world/`.

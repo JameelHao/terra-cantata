@@ -1,6 +1,6 @@
 # Application architecture
 
-Status: design v0.1 with implemented date wheels, place captions, photo cards, a six-stop host and composable weather adapters. The local visual editor and generalized application services remain planned.
+Status: implemented Alps world construction, geographic preparation, shared seasons, date wheels, place captions, photo cards, a six-stop host and composable weather adapters. The local visual editor and generalized application services remain planned.
 
 ## Product and scope
 
@@ -47,6 +47,24 @@ Input seconds are decimal rational values. Frame rates use numerator/denominator
 
 ## Module boundaries
 
+The implemented source tree is:
+
+```text
+src/terra_cantata/
+  geography/             # Public inputs, DEM, lakes, coordinates, LODs and route sampling
+  scene/                 # Project-to-world timing and geography plan
+  atmosphere/            # Shared four-endpoint seasonal state
+  weather/               # Effects, directed transitions and arrival choreography
+  presentation/          # Photos, captions, date wheels, layout and theme foundations
+  adapters/blender/      # Native world construction, Cycles weather and presentation
+  adapters/preview/      # 2D atmosphere and presentation previews
+tools/                   # Preparation, sequential build/render, assembly and checks
+presets/world/           # World style and verified geographic asset manifest
+data/alps/               # Public vector and route snapshots
+```
+
+The following table describes the broader target architecture. `domain`, `media`, `director`, `pipeline` and `review` are not all separate packages yet: their implemented behavior is currently distributed across schema validation, `scene/plan.py`, photo metadata, weather sequencing and the tools. The [world-building guide](world-building.md) maps actual files to their responsibilities.
+
 | Module | Responsibility | Input → output | Migration source |
 | --- | --- | --- | --- |
 | domain | Contracts, entities, references and precision | Project → validated project | Production configuration and travel timeline |
@@ -85,11 +103,11 @@ SurfaceSample must provide real elevation, displayed position and normal. Routes
 
 The v0.1 region contract assumes a rectangular area that does not cross the antimeridian. Crossing regions need an extended bounds and tile model. Layout uses reference canvases, normalized anchors, safe areas and original aspect ratios; a different output size requires renewed layout validation.
 
-Scene objects and materials should use stable registry IDs such as `place_id + role`. The current Alps compatibility adapter still depends on legacy object names; the generalized scene builder must replace those lookups.
+New world objects carry stable properties including `tc.role`, `tc.place_id` and `tc.region_id`. The scene records its Earth radius and center. Weather uses those properties; legacy V9/V11 object names are a fallback only for explicitly selected historical scenes.
 
 ## Seasons, weather and photographs
 
-A global SeasonState drives the globe texture, regional terrain, snow line, vegetation, water and base light. Four seasons can be represented by endpoints and weights; only winter to spring is currently validated. Summer and autumn need separate reference frames and checks.
+A global SeasonState drives the globe texture, regional terrain palette, snow line and base light. Four seasonal parameter endpoints and interpolation are implemented; only winter to spring is visually checked. The current imagery blends January/May NASA atlases. Summer and autumn need separate reference frames and imagery checks; vegetation and water-specific season responses are future extensions.
 
 Local WeatherState describes clouds, fog, precipitation and local light. The weather core separates sustained states, effect instances, directed recipes and renderers. Evaluate from explicit source/target states and absolute time, never by multiplying yesterday's light value into the next frame.
 

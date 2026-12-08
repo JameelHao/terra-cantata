@@ -1,5 +1,5 @@
 {
-  "status": "full_route_cloud_code_verified_render_pending",
+  "status": "world_migration_verified_full_v3_film_render_pending",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -9,7 +9,7 @@
     "independent V12 cue baseline",
     "design-data validator",
     "deterministic quarter-wheel presentation compiler",
-    "bilingual place captions",
+    "English place captions",
     "Blender V12 overlay compatibility adapter",
     "content-keyed overlay rendering and FFmpeg preview assembly",
     "independent year-digit and quarter drums",
@@ -19,19 +19,26 @@
     "six-stop arrival / weather / photo scheduling",
     "Cycles weather passes with terrain depth",
     "independent weather anthology rendering",
-    "full-film decode and temporal validation"
+    "full-film decode and temporal validation",
+    "public geographic source acquisition and verified cache import",
+    "DEM, lake and nested terrain preparation",
+    "scene plan compiled from project itinerary and timing",
+    "blank-scene globe, terrain, water, camera, route and flag construction",
+    "shared seasonal state and Cycles lighting",
+    "packed float-texture round-trip validation",
+    "repository-owned resumable base rendering"
   ],
   "not_yet_implemented": [
     "browser editor",
     "application API",
-    "general compiler",
+    "general application compiler beyond the implemented scene and weather plans",
     "persistent render queue",
     "general shared presentation layout and themes",
-    "general terrain / camera scene adapters",
+    "worldwide geographic input acquisition and non-Alps scene presets",
     "additional photo themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "User visual review of the full six-stop movie and eight weather transition families. Optional later work: editor UI and other terrain adapters.",
+  "next_step": "Render and review the complete v3 film when requested. World migration has passed geographic rebuild, saved-scene, native-frame and weather integration checks.",
   "weather_design_requirements": {
     "recorded_on": "2026-12-08",
     "source": "explicit_user_instruction",
@@ -706,5 +713,94 @@
     "full_film_spec": "artifacts/weather-complete-v2/spec.json",
     "photo_card_passes_reused": 6,
     "full_film_rendered": false
+  },
+  "world_migration": {
+    "status": "code_and_native_checks_complete",
+    "guide": "docs/world-building.md",
+    "updated_at_utc": "2026-12-08T22:42:04.858279+00:00",
+    "code_commit": "243a60490c7e0eeb30a7ce388a04929bb114dbab",
+    "requires_legacy_checkout": false,
+    "source_blend_files_loaded": 0,
+    "asset_manifest": "presets/world/assets.v1.json",
+    "world_preset": "presets/world/alps-world.v1.json",
+    "geographic_assets": 807,
+    "public_source_assets": 779,
+    "geographic_preparation": "completed from raw inputs using repository modules",
+    "geographic_comparison": {
+      "report": "artifacts/world-v1/geography-rebuild-check.json",
+      "archives": 16,
+      "numeric_fields": 66,
+      "exact_numeric_fields": 65,
+      "maximum_season_mask_difference": 1.1920928955078125e-07,
+      "all_mesh_and_route_arrays_equal": true
+    },
+    "scene_manifest": "artifacts/world-rebuilt-v1/scene-manifest.json",
+    "scene_manifest_sha256": "8e766746635ff507cd0c7e48c280942cbfc6c0b8403bd548ca99d126542d8786",
+    "scene_blend_sha256": "21bc8e027b4901bcf980c3749059d0b160b63f8308446b008d3a82c70945f18c",
+    "blender": "5.2.2 LTS",
+    "device": "METAL",
+    "base_seconds": 44.0,
+    "base_frame_count": 1056,
+    "resolution": [
+      2560,
+      1440
+    ],
+    "native_boundary_checks": 21,
+    "ending_flags": [
+      {
+        "place_id": "como",
+        "width_px": 54.000091552734375
+      },
+      {
+        "place_id": "salzburg",
+        "width_px": 54.000244140625
+      },
+      {
+        "place_id": "hallstatt",
+        "width_px": 54.000091552734375
+      },
+      {
+        "place_id": "neuschwanstein",
+        "width_px": 54.000091552734375
+      },
+      {
+        "place_id": "turin",
+        "width_px": 53.999977111816406
+      },
+      {
+        "place_id": "lake-maggiore",
+        "width_px": 54.000091552734375
+      }
+    ],
+    "saved_scene_image_roundtrip": {
+      "status": "passed",
+      "sha256": {
+        "Shared geographic fields": "afc997cd19cdf9769701059aa058d2a365512bc549399c523badb1f40ac8b7bb",
+        "LOD independent terrain normals": "c3d13f3b8001d4b07c975298689a13a38bcc7f81b8a5be8b3bc5cd04947d8998"
+      }
+    },
+    "proofs": "artifacts/world-rebuilt-v1/proofs.json",
+    "proof_images": 4,
+    "native_rendered_frames": [
+      529
+    ],
+    "native_route_frame_mean_luma": 163.3900613064236,
+    "base_render_status": "partial",
+    "weather_scene_check": "artifacts/world-rebuilt-integration-check/scene-check.json",
+    "weather_scene_times": 18,
+    "photo_and_date_preparation": "artifacts/world-rebuilt-integration-check/spec.json",
+    "unit_tests": 101,
+    "contracts": "passed",
+    "full_film_rendered": false,
+    "visual_approval": false,
+    "texture_fix": "Explicitly pack generated float geographic textures; reopen saved Blender file and compare pixel hashes before proof rendering.",
+    "default_film_output": "artifacts/weather-complete-v3",
+    "local_validation_output": "artifacts/world-rebuilt-v1",
+    "canonical_build_command": "python3 tools/build_weather_film.py",
+    "known_limits": [
+      "Current imagery is a January/May atlas pair; summer/autumn parameter endpoints are not separately visually approved.",
+      "Weather renderer remains Cycles/Metal; base-world device discovery is implemented.",
+      "Film presentation and encoded checks target the six-stop 24 fps 1440p example."
+    ]
   }
 }
