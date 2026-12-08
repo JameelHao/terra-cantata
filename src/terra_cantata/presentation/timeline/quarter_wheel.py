@@ -1,0 +1,208 @@
+"""Deterministic quarter-wheel and arrival state, independent of Blender.
+
+This is a presentation compiler for the existing Project contract, not the
+general scene compiler. Time is kept rational until continuous easing is sampled.
+"""
+from dataclasses import asdict, dataclass
+from datetime import date
+from fractions import Fraction
+import math
+
+
+def seconds(value):
+    return Fraction(str(value))
+
+
+def smooth(value):
+    value = max(0.0, min(1.0, float(value)))
+    return value ** 3 * (value * (value * 6 - 15) + 10)
+
+
+@dataclass(frozen=True)
+class Stop:
+    clip_id: str
+    visit_id: str
+    place_id: str
+    name: str
+    name_zh: str
+    country: str
+    period: str
+    chapter: int
+    season: str
+    travel_start: Fraction
+    arrival: Fraction
+    photo_start: Fraction
+    photo_end: Fraction
+    photo_exit: Fraction
+    clip_end: Fraction
+
+
+@dataclass(frozen=True)
+class WheelState:
+    position: float
+    visited_count: int
+    current_stop: int | None
+    caption_opacity: float
+    hud_opacity: float
+    outro: bool
+
+
+@dataclass(frozen=True)
+class WheelPlan:
+    title: str
+    fps: Fraction
+    width: int
+    height: int
+    periods: tuple[str, ...]
+    stops: tuple[Stop, ...]
+    opening_end: Fraction
+    closing_start: Fraction
+    duration: Fraction
+    roll_seconds: Fraction
+    caption_delay: Fraction
+    caption_reveal: Fraction
+    caption_exit: Fraction
+
+    @property
+    def frame_count(self):
+        return math.ceil(self.duration * self.fps)
+
+    def evaluate_frame(self, frame):
+        """The public frame is zero-based; Blender converts its frame minus one."""
+        if not isinstance(frame, int) or frame < 0 or frame >= self.frame_count:
+            raise ValueError("Frame outside the presentation plan")
+        return self.evaluate(Fraction(frame, 1) / self.fps)
+
+    def evaluate(self, time):
+        time = seconds(time)
+        if time < 0 or time >= self.duration:
+            raise ValueError("Time outside the presentation plan")
+        position = 0.0
+        previous_chapter = 0
+        for stop in self.stops:
+            if stop.chapter != previous_chapter:
+                start = max(stop.travel_start, stop.arrival - self.roll_seconds)
+                if time >= stop.arrival:
+                    position = float(stop.chapter)
+                elif time >= start:
+                    span = stop.arrival - start
+                    progress = smooth((time - start) / span) if span else 1.0
+                    position = previous_chapter + (stop.chapter - previous_chapter) * progress
+                else:
+                    break
+            previous_chapter = stop.chapter
+        visited = sum(stop.arrival <= time for stop in self.stops)
+        current = visited - 1 if visited else None
+        opacity = 0.0
+        if current is not None:
+            stop = self.stops[current]
+            opacity = smooth((time - stop.arrival - self.caption_delay) / self.caption_reveal)
+            if current + 1 < len(self.stops):
+                upcoming = self.stops[current + 1]
+                exit_duration = min(self.caption_exit, upcoming.arrival - upcoming.travel_start)
+                if time >= upcoming.travel_start:
+                    opacity *= 1 - smooth((time - upcoming.travel_start) / exit_duration) if exit_duration else 0
+            else:
+                opacity *= 1 - smooth((time - self.closing_start) / self.caption_exit)
+        hud_start = max(Fraction(0), self.opening_end - Fraction(3, 5))
+        hud = smooth((time - hud_start) / Fraction(3, 5))
+        return WheelState(position, visited, current, opacity * hud, hud, time >= self.closing_start)
+
+
+def period_label(when):
+    if when["precision"] == "quarter":
+        # Date precision is validated by the existing project schema.
+        return when["value"]
+    if when["precision"] == "date":
+        actual = date.fromisoformat(when["value"])
+        return f"{actual.year} Q{(actual.month - 1) // 3 + 1}"
+    if when["precision"] == "unknown":
+        return "日期待定"
+    raise ValueError("Unsupported date precision")
+
+
+def compile_wheel(project, theme):
+    places = {p["id"]: p for p in project["places"]}
+    visits = {v["id"]: v for v in project["visits"]}
+    if len(places) != len(project["places"]) or len(visits) != len(project["visits"]):
+        raise ValueError("Duplicate place or visit ID")
+    sequence = project["sequence"]
+    timing = theme["motion"]
+    for key in ("roll_seconds", "caption_reveal_seconds", "caption_exit_seconds"):
+        if seconds(timing[key]) <= 0:
+            raise ValueError(f"Expected a positive {key}")
+    if seconds(timing["caption_delay_seconds"]) < 0:
+        raise ValueError("Caption delay cannot be negative")
+    opening_end = sum((seconds(s["seconds"]) for s in sequence["opening"]), Fraction(0))
+    cursor = opening_end
+    temporary = []
+    periods = []
+    seen = set()
+    for clip in sequence["clips"]:
+        if clip["id"] in seen:
+            raise ValueError("Duplicate clip ID")
+        seen.add(clip["id"])
+        visit = visits[clip["visit_id"]]
+        place = places[visit["place_id"]]
+        period = period_label(visit["when"])
+        # Consecutive chapters preserve editorial order, including a revisit.
+        if not periods or period != periods[-1]:
+            periods.append(period)
+        cues = {"travel_start": cursor}
+        for cue, duration in (
+            ("arrival", "travel_seconds"), ("photo_start", "settle_seconds"),
+            ("photo_end", "photo_seconds"), ("photo_exit", "exit_seconds"),
+            ("clip_end", "gap_seconds"),
+        ):
+            span = seconds(clip["timing"][duration])
+            if span < 0:
+                raise ValueError("Negative clip duration")
+            cursor += span
+            cues[cue] = cursor
+        temporary.append((clip, visit, place, period, len(periods) - 1, cues))
+    if not temporary:
+        raise ValueError("A wheel needs at least one clip")
+    cue_index = {item[0]["id"]: item[-1] for item in temporary}
+    transitions = []
+    for transition in sequence["season_track"]["transitions"]:
+        anchor = transition["end"]
+        end = cue_index[anchor["clip_id"]][anchor["cue"]] + seconds(anchor["offset_seconds"])
+        transitions.append((end, transition["to"]))
+    transitions.sort()
+    stops = []
+    for clip, visit, place, period, chapter, cues in temporary:
+        season = sequence["season_track"]["initial"]
+        for end, target in transitions:
+            if end <= cues["arrival"]:
+                season = target
+        stops.append(Stop(
+            clip["id"], visit["id"], place["id"], place["name"], place["name_zh"],
+            place["country"], period, chapter, season, **cues,
+        ))
+    closing_start = cursor
+    cursor += sum((seconds(s["seconds"]) for s in sequence["closing"]), Fraction(0))
+    fps_data = project["render"]["fps"]
+    fps = Fraction(fps_data["numerator"], fps_data["denominator"])
+    if fps <= 0 or cursor <= 0:
+        raise ValueError("Expected positive frame rate and duration")
+    resolution = project["render"]["resolution"]
+    return WheelPlan(
+        project["title"], fps, resolution["width"], resolution["height"],
+        tuple(periods), tuple(stops), opening_end, closing_start, cursor,
+        seconds(timing["roll_seconds"]), seconds(timing["caption_delay_seconds"]),
+        seconds(timing["caption_reveal_seconds"]), seconds(timing["caption_exit_seconds"]),
+    )
+
+
+def plan_summary(plan):
+    result = asdict(plan)
+    result["stops"] = [
+        {key: str(value) if isinstance(value, Fraction) else value for key, value in asdict(stop).items()}
+        for stop in plan.stops
+    ]
+    for key, value in list(result.items()):
+        if isinstance(value, Fraction):
+            result[key] = str(value)
+    result["frame_count"] = plan.frame_count
+    result["frame_convention"] = "zero-based; time = frame / fps"
+    return result

@@ -1,6 +1,5 @@
-"""The journey timeline displayed in the exported film.
+"""The in-film journey timeline, independent of the editor's playback ruler."""
 
-Consumes confirmed visit dates, film order and arrival cues. This is distinct
-from the editor's playback timeline and must not infer precise travel dates.
-Visual design and rendering are pending.
-"""
+from .quarter_wheel import WheelPlan, WheelState, compile_wheel
+
+__all__ = ["WheelPlan", "WheelState", "compile_wheel"]

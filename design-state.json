@@ -1,5 +1,5 @@
 {
-  "status": "presentation_scaffold_ready_pending_visual_design",
+  "status": "quarter_wheel_implemented_preview_verified",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -8,7 +8,10 @@
     "V12 six-stop metadata example",
     "independent V12 cue baseline",
     "design-data validator",
-    "presentation module scaffold: photos, captions, timeline, shared layout and themes"
+    "deterministic quarter-wheel presentation compiler",
+    "bilingual place captions",
+    "Blender V12 overlay compatibility adapter",
+    "content-keyed overlay rendering and FFmpeg preview assembly"
   ],
   "not_yet_implemented": [
     "browser editor",
@@ -16,19 +19,49 @@
     "general compiler",
     "modular Blender renderer",
     "persistent render queue",
-    "presentation visual theme, layout algorithms and rendering"
+    "new photo templates",
+    "general shared presentation layout and themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Design photo presentation, captions and the in-film journey timeline with the user before producing visual mockups. Then implement the project model, cue compiler and Blender adapters.",
+  "next_step": "Review the rendered quarter-wheel and place captions, then design the photograph module; continue extracting the remaining general scene and application modules.",
   "presentation": {
-    "status": "module_scaffold_only",
-    "modules": ["photos", "captions", "timeline"],
-    "shared_boundaries": ["layout", "themes"],
-    "visual_direction": null,
-    "rendering_implemented": false,
-    "legacy_overlay_replaced": false
+    "status": "quarter_wheel_v1_implemented",
+    "modules": [
+      "photos",
+      "captions",
+      "timeline"
+    ],
+    "implemented": [
+      "timeline/quarter_wheel.py",
+      "captions/place.py",
+      "adapters/blender/quarter_wheel.py"
+    ],
+    "visual_direction": {
+      "timeline": "vertical-quarter-wheel",
+      "captions": "bilingual-place-title",
+      "photos": null
+    },
+    "implemented_renderers": [
+      "quarter-wheel-v12-compatibility"
+    ],
+    "original_legacy_overlay_modified": false,
+    "derived_overlay_replaces_legacy_hud_and_photo_captions": true,
+    "preview": {
+      "artifact": "alps-quarter-wheel-14s-1440p.mp4",
+      "source_seconds": [
+        21,
+        35
+      ],
+      "resolution": [
+        2560,
+        1440
+      ],
+      "fps": 24,
+      "frame_count": 336,
+      "sha256": "5b8a4e97c39ad59cddfeced3552371e1c46b36e2b18803b59a9c89163466b648"
+    }
   },
-  "validated_at_utc": "2026-12-07T19:32:43.007147+00:00",
+  "validated_at_utc": "2026-12-08T12:11:42.660479+00:00",
   "validation": {
     "json_schema": "passed",
     "references": "passed",
@@ -36,7 +69,10 @@
     "v12_cues": "matched",
     "duration_seconds": 44,
     "frame_count": 1056,
-    "command": "python3 tools/check_contracts.py"
+    "command": "python3 tools/check_contracts.py",
+    "quarter_wheel_behavior_tests": "10 passed",
+    "preview_full_decode": "passed",
+    "preview_black_intervals": 0
   },
   "project_name": "Terra Cantata",
   "project_name_zh": "大地咏歌",

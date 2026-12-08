@@ -1,0 +1,39 @@
+{
+  "id": "quarter-wheel-v1",
+  "status": "first-blender-implementation",
+  "reference_canvas": [2560, 1440],
+  "origin": [64, 56],
+  "size": [760, 332],
+  "colors": {
+    "paper": "#f5f2eb",
+    "ink": "#283a3c",
+    "muted": "#526461",
+    "line": "#9fa9a3",
+    "accent": "#a16b35"
+  },
+  "wheel": {
+    "center": [152, 190],
+    "row_spacing": 76,
+    "curvature_degrees": 28,
+    "neighbor_opacity": 0.38,
+    "year_size": 53,
+    "quarter_size": 39
+  },
+  "caption": {
+    "origin": [302, 112],
+    "max_width": 418,
+    "title_size": 52,
+    "subtitle_size": 30,
+    "metadata_size": 19
+  },
+  "motion": {
+    "roll_seconds": 0.72,
+    "caption_delay_seconds": 0.06,
+    "caption_reveal_seconds": 0.3,
+    "caption_exit_seconds": 0.24
+  },
+  "scrim": {
+    "opacity": 0.84,
+    "soft_border": 0.19
+  }
+}

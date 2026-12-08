@@ -1,5 +1,5 @@
-"""Photo, caption and journey-timeline presentation module scaffold.
+"""Presentation modules with an implemented quarter-wheel and place captions.
 
-Responsibilities and proposed interfaces are documented in the adjacent README.
-Visual styles, layout algorithms and rendering adapters are not implemented yet.
+Photo-template redesign and general shared layout remain future work. The
+Blender compatibility adapter preserves the approved V12 photographs and world.
 """

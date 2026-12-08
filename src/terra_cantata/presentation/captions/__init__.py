@@ -1,6 +1,5 @@
-"""Caption presentation: place titles, photo captions and optional narration text.
+"""Bilingual place titles for the wheel layout; narration subtitles are future work."""
 
-Consumes explicit text, locale and cue references; shares typography and safe
-areas with photos and the journey timeline. The current scope is place/photo
-captions, not automatic transcription. Rendering is not implemented yet.
-"""
+from .place import PlaceCaption, caption_for_stop
+
+__all__ = ["PlaceCaption", "caption_for_stop"]

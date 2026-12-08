@@ -1,0 +1,20 @@
+"""Text content for the approved wheel layout; no fonts or Blender dependencies."""
+from dataclasses import dataclass
+
+
+COUNTRIES = {"IT": "ITALY", "AT": "AUSTRIA", "DE": "GERMANY",
+             "FR": "FRANCE", "CH": "SWITZERLAND", "SI": "SLOVENIA"}
+
+
+@dataclass(frozen=True)
+class PlaceCaption:
+    title: str
+    subtitle: str
+    metadata: str
+
+
+def caption_for_stop(stop):
+    return PlaceCaption(
+        stop.name_zh, stop.name,
+        f"{COUNTRIES.get(stop.country, stop.country)} · {stop.season.upper()}",
+    )
