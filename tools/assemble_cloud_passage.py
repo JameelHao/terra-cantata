@@ -1,87 +1,192 @@
-"""Composite the weather pass over the accepted almanac motion study."""
+"""Compose arrival weather over every original world frame, never over place stills."""
 import argparse
-import hashlib
+from fractions import Fraction
 import json
 from pathlib import Path
 import subprocess
 
 from PIL import Image, ImageStat
 
-ROOT = Path(__file__).resolve().parents[1]
+from design_date_studies import ROOT, SIZE, Studies, read, sha256, compile_wheel, photo_date
+from terra_cantata.weather.arrival import ArrivalWeatherCue
+from terra_cantata.presentation.timeline.quarter_wheel import smooth
 
 
-def digest(path):
-    with Path(path).open("rb") as file:
-        return hashlib.file_digest(file, "sha256").hexdigest()
+def checked_image(path, expected_hash, size):
+    if sha256(path) != expected_hash:
+        raise ValueError(f"Changed rendered input: {path}")
+    with Image.open(path) as source:
+        if source.size != tuple(size):
+            raise ValueError(f"Wrong image dimensions: {path}")
+        return source.convert("RGBA")
+
+
+def composite_opacity(base, layer, opacity):
+    if opacity <= 0:
+        return
+    if opacity >= 1:
+        base.alpha_composite(layer)
+    else:
+        faded = layer.copy()
+        faded.putalpha(layer.getchannel("A").point([round(v * opacity) for v in range(256)]))
+        base.alpha_composite(faded)
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--manifest", type=Path, required=True)
-    parser.add_argument("--background", type=Path, default=ROOT / "artifacts/almanac-motion-v1/alps-almanac-date-roll-8s-1440p.mp4")
-    parser.add_argument("--output", type=Path, default=ROOT / "artifacts/cloud-passage-v1/alps-cloud-passage-6s.mp4")
+    parser.add_argument("--review", type=Path, default=ROOT / "artifacts/cloud-arrival-v2/review-spec.json")
+    parser.add_argument("--manifest", type=Path, help="Cloud render manifest; default: arrival weather/latest.json")
+    parser.add_argument("--date-manifest", type=Path)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    report = json.loads(args.manifest.read_text()); spec = report["spec"]
-    if report["status"] != "complete":
-        raise ValueError("Weather frames are incomplete")
-    if spec["duration"] != 6 or spec["fps"] != 24 or spec["date_transition"] != [2.2, 3.0]:
-        raise ValueError("This assembly is the six-second Hallstatt/Germany design study")
-    background_receipt = json.loads(args.background.with_suffix(".json").read_text())
-    if digest(args.background) != background_receipt["sha256"]:
-        raise ValueError("Accepted almanac source has changed")
-    directory = Path(report["frames_directory"])
+    directory = args.review.resolve().parent
+    args.manifest = args.manifest or Path(read(directory / "weather/latest.json")["manifest"])
+    args.date_manifest = args.date_manifest or Path(read(directory / "latest.json")["manifest"])
+    args.output = args.output or directory / "alps-arrival-cloud-8s-1440p.mp4"
+    review, weather, dates = read(args.review), read(args.manifest), read(args.date_manifest)
+    preset = read(review["cloud_preset"])
+    if weather["status"] != "complete" or dates["status"] != "complete":
+        raise ValueError("Native weather/date renders are incomplete")
+    if weather["provenance"]["preset"] != sha256(review["cloud_preset"]):
+        raise ValueError("Cloud render has the wrong preset")
+    if dates["provenance"]["spec"] != sha256(review["date_spec"]) or Path(dates["spec"]).resolve() != Path(review["date_spec"]).resolve():
+        raise ValueError("Date render has the wrong timing")
+    project = read(ROOT / "examples/alps-six-stops/project.json")
+    bindings = read(ROOT / ".local/asset-bindings.json")
+    baseline = read(ROOT / "examples/alps-six-stops/expected-cues.json")
+    clip = baseline["clips"]["clip-neuschwanstein"]
+    cue = ArrivalWeatherCue.from_clip("neuschwanstein", clip, preset)
+    date_spec = read(review["date_spec"])
+    fps = Fraction(review["fps"])
+    start = Fraction(str(review["source_start"]))
+    end = Fraction(str(review["source_end"]))
+    count = int((end - start) * fps)
+    if (end - start) * fps != count or start * fps != int(start * fps):
+        raise ValueError("Excerpt boundaries must fall on original frames")
+    if preset["fps"] != fps or date_spec["fps"] != fps or dates["frame_count"] != count:
+        raise ValueError("Frame rates or counts disagree")
+    if end != cue.departure or not start < Fraction(str(clip["travel_start"])) < cue.arrival:
+        raise ValueError("Include the complete journey and stop before the next departure")
+    source_manifest = read(review["base_manifest"])
+    if source_manifest["status"] != "complete" or tuple(source_manifest["resolution"]) != SIZE:
+        raise ValueError("Incomplete original world render")
+    base_directory = Path(source_manifest["frames_directory"])
+    places = {p["id"]: p for p in project["places"]}
+    assets = {a["id"]: a for a in project["assets"]}
+    old, new = compile_wheel(project, read(ROOT / "presets/combination-wheel.v2.json")).stops[2:4]
+    renderer = Studies(ROOT / ".local/date-design/fonts")
+    layers = {}
+    captures = {}
+    for index, stop in ((2, old), (3, new)):
+        asset_id = project["sequence"]["clips"][index]["photo_asset_ids"][0]
+        photo = Path(bindings["assets"][asset_id])
+        if sha256(photo) != assets[asset_id]["sha256"]:
+            raise ValueError("Original photograph changed")
+        captures[asset_id] = photo_date(photo)
+        layers[stop.place_id] = renderer.almanac_layers(photo, stop, index, 6, places[stop.place_id])
+    for c in date_spec["cues"]:
+        if captures[c["asset_id"]]["date"] != c["date"]:
+            raise ValueError("Date does not belong to its photo")
+    if date_spec["cues"][1]["settled_at"] != float(cue.arrival - start) + date_spec["turn_seconds"]:
+        raise ValueError("Calendar must turn at arrival, before photo reveal")
+    crop = date_spec["crop"]
+    date_images = {}
+    for name in set(dates["frame_map"]):
+        frame = str(int(Path(name).stem.split("_")[-1]))
+        date_images[name] = checked_image(args.date_manifest.parent / name, dates["rendered"][frame]["sha256"],
+                                          (crop[2] - crop[0], crop[3] - crop[1]))
+    year_pixels = {im.crop((0, 80, 170, 150)).tobytes() for im in date_images.values()}
+    if len(year_pixels) != 1:
+        raise ValueError("Unchanged year moves during the date turn")
+    weather_directory = Path(weather["frames_directory"])
+    weather_paths = []
     coverage = []
-    for frame in range(report["frame_count"]):
-        path = directory / f"cloud_{frame:04d}.png"
-        if digest(path) != report["rendered"][str(frame)]["sha256"]:
-            raise ValueError(f"Weather frame changed: {frame}")
-        with Image.open(path) as source:
-            if source.size != tuple(spec["preview_resolution"]):
-                raise ValueError("Wrong weather frame dimensions")
-            alpha = source.convert("RGBA").getchannel("A")
-            histogram = alpha.histogram(); pixels = source.width * source.height
-            coverage.append({"frame": frame, "mean_alpha": round(ImageStat.Stat(alpha).mean[0] / 255, 6),
-                             "opaque_fraction": round(sum(histogram[250:]) / pixels, 6)})
-    if coverage[0]["mean_alpha"] != 0 or max(c["mean_alpha"] for c in coverage) < .96:
-        raise ValueError("Clouds must enter from outside and fill the screen at the transition")
-    if coverage[-1]["mean_alpha"] > .025:
-        raise ValueError("Cloud passage has not cleared the final photograph")
+    for f in range(weather["frame_count"]):
+        path = weather_directory / f"cloud_{f:04d}.png"
+        image = checked_image(path, weather["rendered"][str(f)]["sha256"], preset["preview_resolution"])
+        coverage.append(ImageStat.Stat(image.getchannel("A")).mean[0] / 255)
+        weather_paths.append(path)
+    if coverage[0] != 0 or max(coverage) < .96 or coverage[-1] > .025:
+        raise ValueError("Cloud entry, full coverage or exit failed")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temporary = args.output.with_name(args.output.stem + ".encoding.mp4")
-    width, height = spec["output_resolution"]
-    # Accepted source seconds 3–8 contain Hallstatt → Germany. Hold its final
-    # frame for one more second so the new snowfall has time to become readable.
-    filters = (f"[0:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=1[base];"
-               f"[1:v]scale={width}:{height}:flags=lanczos,format=rgba[weather];"
-               "[base][weather]overlay=shortest=1:format=auto:alpha=straight,"
-               "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[video]")
-    command = ["ffmpeg", "-v", "error", "-y", "-ss", "3", "-i", str(args.background),
-               "-framerate", str(spec["fps"]), "-start_number", "0", "-i", str(directory / "cloud_%04d.png"),
-               "-filter_complex", filters, "-map", "[video]", "-an", "-frames:v", str(report["frame_count"]),
-               "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-color_primaries", "bt709",
-               "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", "-movflags", "+faststart", str(temporary)]
-    subprocess.run(command, check=True)
+    command = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pixel_format", "rgb24", "-video_size",
+               f"{SIZE[0]}x{SIZE[1]}", "-framerate", str(fps), "-i", "-", "-an", "-vf",
+               "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium",
+               "-crf", "15", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+               "-color_range", "tv", "-movflags", "+faststart", "-frames:v", str(count), str(temporary)]
+    process = subprocess.Popen(command, stdin=subprocess.PIPE)
+    frames = []
+    wash = Image.new("RGBA", SIZE, (246, 242, 233, 34))
+    old_layers, new_layers = layers[old.place_id], layers[new.place_id]
+    try:
+        for frame in range(count):
+            time = start + Fraction(frame, 1) / fps
+            source_frame = int(start * fps) + frame + 1
+            path = base_directory / f"frame_{source_frame:04d}.png"
+            with Image.open(path) as source:
+                image = source.convert("RGBA")
+            if image.size != SIZE:
+                raise ValueError("Original world frame has incorrect dimensions")
+            image.alpha_composite(wash)
+            state = cue.evaluate(time)
+            old_opacity = 1 - smooth((time - old.photo_end) / (old.photo_exit - old.photo_end))
+            caption_opacity = smooth((time - cue.arrival) / Fraction(2, 5))
+            for key in ("photo", "caption"):
+                composite_opacity(image, old_layers[key], old_opacity)
+            composite_opacity(image, new_layers["photo"], state.photo_opacity)
+            composite_opacity(image, new_layers["caption"], caption_opacity)
+            image.alpha_composite(new_layers["chrome"])
+            image.alpha_composite(date_images[dates["frame_map"][frame]], tuple(crop[:2]))
+            weather_frame = None
+            if state.weather_time is not None:
+                weather_frame = int(state.weather_time * fps)
+                with Image.open(weather_paths[weather_frame]) as weather_source:
+                    cloud = weather_source.convert("RGBA").resize(SIZE, Image.Resampling.LANCZOS)
+                image.alpha_composite(cloud)
+            frames.append({"frame": frame, "source_frame": source_frame, "source_sha256": sha256(path),
+                           "source_seconds": float(time), "weather_frame": weather_frame,
+                           "photo_opacity": round(state.photo_opacity, 6), "old_photo_opacity": round(old_opacity, 6),
+                           "weather_place_id": state.place_id if weather_frame is not None else None})
+            process.stdin.write(image.convert("RGB").tobytes())
+            if (frame + 1) % 24 == 0:
+                print("ARRIVAL_ASSEMBLY_PROGRESS", frame + 1, count, flush=True)
+    except BaseException:
+        process.kill(); process.wait()
+        raise
+    finally:
+        process.stdin.close()
+    if process.wait() != 0:
+        raise RuntimeError("FFmpeg failed to encode arrival review")
+    travel = [f for f in frames if clip["travel_start"] <= f["source_seconds"] < float(cue.arrival)]
+    if any(f["weather_frame"] is not None or f["photo_opacity"] or f["old_photo_opacity"] for f in travel):
+        raise ValueError("The original flight is obscured by weather or photos")
+    expected = list(range(round(clip["travel_start"] * fps) + 1, round(cue.arrival * fps) + 1))
+    if [f["source_frame"] for f in travel] != expected:
+        raise ValueError("Original travel frames were skipped or reordered")
     decode = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(temporary), "-vf",
         "blackdetect=d=0.04:pix_th=0.10:pic_th=0.98", "-an", "-f", "null", "-"], check=True, capture_output=True, text=True)
     if "black_start:" in decode.stderr:
-        raise ValueError("Unexpected black interval in the cloud study")
+        raise ValueError("Unexpected black interval")
     metadata = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0",
         "-show_entries", "stream=width,height,avg_frame_rate,nb_frames,duration", "-of", "json", str(temporary)], text=True))["streams"][0]
-    if (metadata["width"], metadata["height"]) != (width, height) or metadata["avg_frame_rate"] != "24/1" or int(metadata["nb_frames"]) != report["frame_count"]:
-        raise ValueError("Wrong output dimensions, frame rate, or frame count")
+    if (metadata["width"], metadata["height"]) != SIZE or Fraction(metadata["avg_frame_rate"]) != fps or int(metadata["nb_frames"]) != count:
+        raise ValueError("Encoded output does not match the review")
     temporary.replace(args.output)
-    receipt = {"status": "complete", "video": str(args.output.resolve()), "sha256": digest(args.output),
-        "kind": "3D volumetric cloud passage design study over accepted almanac footage", "metadata": metadata,
-        "cloud_native_resolution": spec["preview_resolution"], "source_fingerprint": report["fingerprint"],
-        "source_manifest": str(args.manifest.resolve()), "background_sha256": background_receipt["sha256"],
-        "background_source_seconds": [3, 8], "background_end_hold_seconds": 1,
-        "full_decode": "passed", "black_intervals": 0,
-        "coverage_start": coverage[0], "coverage_peak": max(coverage, key=lambda c:c["mean_alpha"]),
-        "coverage_end": coverage[-1], "coverage_per_frame": coverage,
-        "weather_basis": spec["snow"]["basis"],
-        "scope": "New foreground volume and snowfall pass; no full-route rerender or new terrain cloud-shadow pass."}
+    receipt = {"status": "complete", "video": str(args.output.resolve()), "sha256": sha256(args.output), "metadata": metadata,
+        "kind": "Continuous original route, arrival flag, destination cloud/photo reveal",
+        "source_seconds": [float(start), float(end)], "source_frames": [frames[0]["source_frame"], frames[-1]["source_frame"]],
+        "world_policy": review["world_policy"], "review_spec_sha256": sha256(args.review),
+        "cloud_native_resolution": preset["preview_resolution"], "weather_fingerprint": weather["fingerprint"],
+        "date_fingerprint": dates["fingerprint"], "source_base_manifest_sha256": sha256(review["base_manifest"]),
+        "cloud_start_after_arrival": float(cue.cloud_start - cue.arrival), "weather_place_id": cue.place_id,
+        "preserved_travel_frames": len(travel), "weather_frames_during_travel": 0,
+        "unique_year_crops": len(year_pixels), "full_decode": "passed", "black_intervals": 0,
+        "cloud_coverage_peak": max(coverage), "cloud_coverage_end": coverage[-1],
+        "scope": "Eight-second excerpt; original camera, route and flag animation preserved at original speed. Full movie not replaced.",
+        "frame_map": frames}
     args.output.with_suffix(".json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
-    print(json.dumps({k:v for k,v in receipt.items() if k != "coverage_per_frame"}, ensure_ascii=False, indent=2))
+    print(json.dumps({k: v for k, v in receipt.items() if k != "frame_map"}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

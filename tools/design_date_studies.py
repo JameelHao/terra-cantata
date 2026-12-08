@@ -122,6 +122,24 @@ class Studies:
                                                     (x - 6, y + height + 6, 1, -1), (x + width + 6, y + height + 6, -1, -1)):
                 self.line(image, [(xx + direction_x * 13, yy), (xx, yy), (xx, yy + direction_y * 13)], "#b4472d", .8)
 
+    def almanac_layers(self, photo, stop, index, total, place):
+        """Transparent presentation only: the moving world stays a separate input."""
+        layers = {key: Image.new("RGBA", SIZE) for key in ("chrome", "caption", "photo")}
+        ink, muted, accent = "#253531", "#4b5a53", "#996447"
+        chrome, caption = layers["chrome"], layers["caption"]
+        self.text(chrome, "ALPS / A TRAVEL ALMANAC", 53, 38, 10, color=muted, tracking=2)
+        self.text(chrome, "/", 137, 99, 31, "fraunces-italic", accent)
+        self.text(chrome, "/", 219, 99, 31, "fraunces-italic", accent)
+        self.line(chrome, [(53, 156), (360, 156)], "#738379", .5)
+        self.text(chrome, "TERRA CANTATA", 54, 680, 9, color=muted, tracking=2)
+        self.text(chrome, "EARTH: NASA / TERRAIN: MAPZEN · AWS / © OPENSTREETMAP CONTRIBUTORS", 1230, 694, 6, color=muted, align="right")
+        self.text(caption, stop.name, 50, 182, 57, "fraunces-italic", ink, max_width=560)
+        self.text(caption, stop.name_zh, 55, 252, 25, "wenkai", ink, tracking=2)
+        self.text(caption, f"{COUNTRIES.get(stop.country, stop.country)}  /  {stop.season.upper()}", 54, 297, 11, color=muted, tracking=1.6)
+        self.line(caption, [(54, 331), (77, 331)], accent, 1)
+        self.photograph(layers["photo"], photo, "almanac", stop, index, total, place)
+        return layers
+
     def render(self, background, photo, style, stop, recorded, index, total, place, draw_date=True):
         self.bounds = []
         image = Image.open(background).convert("RGBA").resize(SIZE, Image.Resampling.LANCZOS)

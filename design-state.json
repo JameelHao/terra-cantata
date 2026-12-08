@@ -1,5 +1,5 @@
 {
-  "status": "cloud_passage_design_preview_verified",
+  "status": "arrival_weather_route_preview_verified",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -25,7 +25,7 @@
     "general shared presentation layout and themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Review the six-second full-screen cloud/snow design, then integrate accepted almanac dates/photos and weather cues into the full route.",
+  "next_step": "Review corrected arrival cloud/photo choreography, then integrate it with the accepted almanac layout throughout the full route.",
   "presentation": {
     "status": "almanac_selected_blender_date_rotation_preview_verified",
     "modules": [
@@ -117,7 +117,7 @@
       "visual_review": "accepted_by_user"
     }
   },
-  "validated_at_utc": "2026-12-08T13:56:10.754670+00:00",
+  "validated_at_utc": "2026-12-08T15:44:19.171382+00:00",
   "validation": {
     "json_schema": "passed",
     "references": "passed",
@@ -137,7 +137,10 @@
       "distinct_quarter_crops": 19
     },
     "date_behavior_tests": "8 passed; 27 total tests passed",
-    "weather_motion_tests": "4 passed; 31 total tests passed"
+    "weather_motion_tests": "4 passed; 31 total tests passed",
+    "arrival_weather_tests": "4 passed; 35 total tests passed",
+    "arrival_route_preserved": "60 original travel frames; no retime, freeze or place crossfade",
+    "arrival_transparent_layout_max_channel_error": 0
   },
   "project_name": "Terra Cantata",
   "project_name_zh": "大地咏歌",
@@ -146,38 +149,86 @@
   "github_owner": "JameelHao",
   "project_named_at_utc": "2026-12-08T09:08:47.512339+00:00",
   "weather": {
-    "status": "cloud_passage_preview_ready_for_visual_feedback",
-    "guide": "docs/cloud-passage.md",
-    "preset": "presets/cloud-passage.v1.json",
-    "scope": "Six-second foreground weather study; full route unchanged",
-    "artifact": "alps-cloud-passage-6s.mp4",
-    "sha256": "052ae6e183c5ee8733d05839fededcdd73ffb425e6a36cb5bfc510228c4330f0",
+    "status": "arrival_weather_preview_ready_for_visual_feedback",
+    "sha256": "027a73d355f0519a7976c361b020a399061c8c7185c45db0edfc457568fff60e",
     "metadata": {
       "width": 2560,
       "height": 1440,
       "avg_frame_rate": "24/1",
-      "duration": "6.000000",
-      "nb_frames": "144"
+      "duration": "8.000000",
+      "nb_frames": "192"
     },
+    "kind": "Continuous original route, arrival flag, destination cloud/photo reveal",
+    "source_seconds": [
+      19.5,
+      27.5
+    ],
+    "source_frames": [
+      469,
+      660
+    ],
+    "world_policy": "One original source frame per output frame; no retime, freeze, or place crossfade",
+    "review_spec_sha256": "5c9ef6223fb68f485b5c9ae80169ac143b9b0726871dd63cdee37e5e4d2179d4",
     "cloud_native_resolution": [
       1280,
       720
     ],
-    "source_fingerprint": "23f6de88abbf5f3dbefbc9e54ae7da16a2ca67879f59ed93800c791b3b0a1b1c",
-    "peak_coverage": {
-      "frame": 56,
-      "mean_alpha": 0.993951,
-      "opaque_fraction": 0.913549
-    },
-    "ending_coverage": {
-      "frame": 143,
-      "mean_alpha": 0.000546,
-      "opaque_fraction": 0.00017
-    },
-    "snow_basis": "User explicitly confirmed snowfall at Neuschwanstein",
+    "weather_fingerprint": "4ddfa360dfcfff0fb406bc51e1eadf0d8755e6a43421712f415c7f58b8179f3e",
+    "date_fingerprint": "8994c7e190638a12d65d5587d22ee45d2441d4d1dad5a004e120777f8cdbfe5a",
+    "source_base_manifest_sha256": "039ba2c778aabd8b2754270f1fa59932af1903909c498f8ba5a1dd4ec96ada99",
+    "cloud_start_after_arrival": 0.75,
+    "weather_place_id": "neuschwanstein",
+    "preserved_travel_frames": 60,
+    "weather_frames_during_travel": 0,
+    "unique_year_crops": 1,
     "full_decode": "passed",
     "black_intervals": 0,
+    "cloud_coverage_peak": 0.9924867961941721,
+    "cloud_coverage_end": 0.0005802398216230936,
+    "scope": "Eight-second excerpt; original camera, route and flag animation preserved at original speed. Full movie not replaced.",
+    "guide": "docs/cloud-passage.md",
+    "preset": "presets/cloud-arrival.v2.json",
+    "artifact": "alps-arrival-cloud-8s-1440p.mp4",
     "visual_approval": false,
-    "validated_at_utc": "2026-12-08T15:31:13.164705+00:00"
-  }
+    "snow_basis": "User explicitly confirmed snowfall at Neuschwanstein",
+    "validated_at_utc": "2026-12-08T15:44:19.171382+00:00"
+  },
+  "weather_history": [
+    {
+      "status": "cloud_passage_preview_ready_for_visual_feedback",
+      "guide": "docs/cloud-passage.md",
+      "preset": "presets/cloud-passage.v1.json",
+      "scope": "Six-second foreground weather study; full route unchanged",
+      "artifact": "alps-cloud-passage-6s.mp4",
+      "sha256": "052ae6e183c5ee8733d05839fededcdd73ffb425e6a36cb5bfc510228c4330f0",
+      "metadata": {
+        "width": 2560,
+        "height": 1440,
+        "avg_frame_rate": "24/1",
+        "duration": "6.000000",
+        "nb_frames": "144"
+      },
+      "cloud_native_resolution": [
+        1280,
+        720
+      ],
+      "source_fingerprint": "23f6de88abbf5f3dbefbc9e54ae7da16a2ca67879f59ed93800c791b3b0a1b1c",
+      "peak_coverage": {
+        "frame": 56,
+        "mean_alpha": 0.993951,
+        "opaque_fraction": 0.913549
+      },
+      "ending_coverage": {
+        "frame": 143,
+        "mean_alpha": 0.000546,
+        "opaque_fraction": 0.00017
+      },
+      "snow_basis": "User explicitly confirmed snowfall at Neuschwanstein",
+      "full_decode": "passed",
+      "black_intervals": 0,
+      "visual_approval": false,
+      "validated_at_utc": "2026-12-08T15:31:13.164705+00:00",
+      "visual_review": "Sequence rejected: removed the original geographic travel; superseded by destination arrival effect"
+    }
+  ]
 }
