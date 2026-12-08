@@ -1,0 +1,93 @@
+{
+  "id": "sunny-arrival-v1",
+  "duration": 3,
+  "fps": 24,
+  "preview_resolution": [
+    1280,
+    720
+  ],
+  "output_resolution": [
+    2560,
+    1440
+  ],
+  "camera_z": 20,
+  "lens_mm": 50,
+  "sensor_width_mm": 36,
+  "background": "Lake Maggiore: weather design comparison, not a record of historical conditions",
+  "snow": {
+    "start": 1.05,
+    "full": 1.3333333333333333,
+    "count": 0,
+    "seed": 2591,
+    "basis": "No precipitation in either fair-weather design"
+  },
+  "banks": [
+    {
+      "id": "clear-left-veil",
+      "side": -1,
+      "start": 0,
+      "end": 1.3,
+      "z": 4,
+      "approach": 0.25,
+      "y": 0.1,
+      "size": [
+        4.5,
+        2.5,
+        1
+      ],
+      "density": 0.16,
+      "seed": 211,
+      "screen_path": [
+        0.04,
+        0.1,
+        -0.35,
+        0.02
+      ]
+    },
+    {
+      "id": "clear-right-veil",
+      "side": -1,
+      "start": 0.1,
+      "end": 1.4,
+      "z": 3,
+      "approach": 0.25,
+      "y": 0.86,
+      "size": [
+        3.5,
+        2.8,
+        1
+      ],
+      "density": 0.12,
+      "seed": 227,
+      "screen_path": [
+        0.98,
+        0.86,
+        1.35,
+        0.92
+      ]
+    }
+  ],
+  "trigger": {
+    "event": "place.arrived",
+    "delay_seconds": 0.8,
+    "photo_reveal": [
+      0.45,
+      0.95
+    ]
+  },
+  "profile": "sunny",
+  "daylight": {
+    "entry_seconds": 1.05,
+    "gain": 1.17,
+    "glow": 0.25,
+    "variation": 0,
+    "cloud_shade": 0,
+    "kind": "screen-space lighting design over cached Cycles terrain"
+  },
+  "coverage": {
+    "peak_min": 0.001,
+    "peak_max": 0.12,
+    "end_max": 0.002,
+    "center_max": 0.015
+  }
+}

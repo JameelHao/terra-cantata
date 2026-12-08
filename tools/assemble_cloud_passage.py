@@ -10,6 +10,7 @@ from PIL import Image, ImageStat
 from design_date_studies import ROOT, SIZE, Studies, read, sha256, compile_wheel, photo_date
 from terra_cantata.weather.arrival import ArrivalWeatherCue
 from terra_cantata.presentation.timeline.quarter_wheel import smooth
+from terra_cantata.adapters.preview.daylight import apply_daylight
 
 
 def checked_image(path, expected_hash, size):
@@ -54,8 +55,9 @@ def main():
     project = read(ROOT / "examples/alps-six-stops/project.json")
     bindings = read(ROOT / ".local/asset-bindings.json")
     baseline = read(ROOT / "examples/alps-six-stops/expected-cues.json")
-    clip = baseline["clips"]["clip-neuschwanstein"]
-    cue = ArrivalWeatherCue.from_clip("neuschwanstein", clip, preset)
+    clip_id = review.get("destination_clip_id", "clip-neuschwanstein")
+    clip = baseline["clips"][clip_id]
+    cue = ArrivalWeatherCue.from_clip(review.get("destination_place_id", "neuschwanstein"), clip, preset)
     date_spec = read(review["date_spec"])
     fps = Fraction(review["fps"])
     start = Fraction(str(review["source_start"]))
@@ -65,7 +67,7 @@ def main():
         raise ValueError("Excerpt boundaries must fall on original frames")
     if preset["fps"] != fps or date_spec["fps"] != fps or dates["frame_count"] != count:
         raise ValueError("Frame rates or counts disagree")
-    if end != cue.departure or not start < Fraction(str(clip["travel_start"])) < cue.arrival:
+    if end != cue.departure or not start <= Fraction(str(clip["travel_start"])) < cue.arrival:
         raise ValueError("Include the complete journey and stop before the next departure")
     source_manifest = read(review["base_manifest"])
     if source_manifest["status"] != "complete" or tuple(source_manifest["resolution"]) != SIZE:
@@ -73,11 +75,12 @@ def main():
     base_directory = Path(source_manifest["frames_directory"])
     places = {p["id"]: p for p in project["places"]}
     assets = {a["id"]: a for a in project["assets"]}
-    old, new = compile_wheel(project, read(ROOT / "presets/combination-wheel.v2.json")).stops[2:4]
+    destination_index = next(i for i, c in enumerate(project["sequence"]["clips"]) if c["id"] == clip_id)
+    old, new = compile_wheel(project, read(ROOT / "presets/combination-wheel.v2.json")).stops[destination_index - 1:destination_index + 1]
     renderer = Studies(ROOT / ".local/date-design/fonts")
     layers = {}
     captures = {}
-    for index, stop in ((2, old), (3, new)):
+    for index, stop in ((destination_index - 1, old), (destination_index, new)):
         asset_id = project["sequence"]["clips"][index]["photo_asset_ids"][0]
         photo = Path(bindings["assets"][asset_id])
         if sha256(photo) != assets[asset_id]["sha256"]:
@@ -101,12 +104,16 @@ def main():
     weather_directory = Path(weather["frames_directory"])
     weather_paths = []
     coverage = []
+    center_coverage = []
     for f in range(weather["frame_count"]):
         path = weather_directory / f"cloud_{f:04d}.png"
         image = checked_image(path, weather["rendered"][str(f)]["sha256"], preset["preview_resolution"])
         coverage.append(ImageStat.Stat(image.getchannel("A")).mean[0] / 255)
+        w, h = image.size
+        center_coverage.append(ImageStat.Stat(image.getchannel("A").crop((w // 4, h // 4, 3 * w // 4, 3 * h // 4))).mean[0] / 255)
         weather_paths.append(path)
-    if coverage[0] != 0 or max(coverage) < .96 or coverage[-1] > .025:
+    limits = preset.get("coverage", {"peak_min": .96, "peak_max": 1, "end_max": .025, "center_max": 1})
+    if coverage[0] != 0 or not limits["peak_min"] <= max(coverage) <= limits["peak_max"] or coverage[-1] > limits["end_max"] or max(center_coverage) > limits["center_max"]:
         raise ValueError("Cloud entry, full coverage or exit failed")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temporary = args.output.with_name(args.output.stem + ".encoding.mp4")
@@ -128,8 +135,15 @@ def main():
                 image = source.convert("RGBA")
             if image.size != SIZE:
                 raise ValueError("Original world frame has incorrect dimensions")
-            image.alpha_composite(wash)
             state = cue.evaluate(time)
+            weather_frame, cloud = None, None
+            if state.weather_time is not None:
+                weather_frame = int(state.weather_time * fps)
+                with Image.open(weather_paths[weather_frame]) as weather_source:
+                    cloud = weather_source.convert("RGBA").resize(SIZE, Image.Resampling.LANCZOS)
+                if "daylight" in preset:
+                    image = apply_daylight(image, cloud, preset["daylight"], float(state.weather_time))
+            image.alpha_composite(wash)
             old_opacity = 1 - smooth((time - old.photo_end) / (old.photo_exit - old.photo_end))
             caption_opacity = smooth((time - cue.arrival) / Fraction(2, 5))
             for key in ("photo", "caption"):
@@ -138,11 +152,7 @@ def main():
             composite_opacity(image, new_layers["caption"], caption_opacity)
             image.alpha_composite(new_layers["chrome"])
             image.alpha_composite(date_images[dates["frame_map"][frame]], tuple(crop[:2]))
-            weather_frame = None
-            if state.weather_time is not None:
-                weather_frame = int(state.weather_time * fps)
-                with Image.open(weather_paths[weather_frame]) as weather_source:
-                    cloud = weather_source.convert("RGBA").resize(SIZE, Image.Resampling.LANCZOS)
+            if cloud is not None:
                 image.alpha_composite(cloud)
             frames.append({"frame": frame, "source_frame": source_frame, "source_sha256": sha256(path),
                            "source_seconds": float(time), "weather_frame": weather_frame,
@@ -161,7 +171,8 @@ def main():
     travel = [f for f in frames if clip["travel_start"] <= f["source_seconds"] < float(cue.arrival)]
     if any(f["weather_frame"] is not None or f["photo_opacity"] or f["old_photo_opacity"] for f in travel):
         raise ValueError("The original flight is obscured by weather or photos")
-    expected = list(range(round(clip["travel_start"] * fps) + 1, round(cue.arrival * fps) + 1))
+    import math
+    expected = list(range(math.ceil(Fraction(str(clip["travel_start"])) * fps) + 1, math.ceil(cue.arrival * fps) + 1))
     if [f["source_frame"] for f in travel] != expected:
         raise ValueError("Original travel frames were skipped or reordered")
     decode = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(temporary), "-vf",
@@ -182,8 +193,9 @@ def main():
         "cloud_start_after_arrival": float(cue.cloud_start - cue.arrival), "weather_place_id": cue.place_id,
         "preserved_travel_frames": len(travel), "weather_frames_during_travel": 0,
         "unique_year_crops": len(year_pixels), "full_decode": "passed", "black_intervals": 0,
-        "cloud_coverage_peak": max(coverage), "cloud_coverage_end": coverage[-1],
-        "scope": "Eight-second excerpt; original camera, route and flag animation preserved at original speed. Full movie not replaced.",
+        "cloud_coverage_peak": max(coverage), "cloud_coverage_end": coverage[-1], "center_coverage_peak": max(center_coverage),
+        "daylight": preset.get("daylight"),
+        "scope": "Original camera, route and flag animation preserved at original speed. Cached Cycles world plus new 3D foreground and optional screen-space light study. Full movie not replaced.",
         "frame_map": frames}
     args.output.with_suffix(".json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({k: v for k, v in receipt.items() if k != "frame_map"}, ensure_ascii=False, indent=2))

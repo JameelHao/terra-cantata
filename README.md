@@ -8,6 +8,8 @@
 
 天气模块已有[保留地图飞行的 8 秒到站效果样片](docs/cloud-passage.md)：先沿路线飞到地点并落旗，再进入左右体积云，露出当地照片与细雪。日期按到站事件独立转动，云幕下保持同一地点。
 
+到站云幕已获认可，另有[晴天与晴间多云的同镜头对照](docs/fair-weather.md)：日光渐亮、边缘小云和轻微云影，中央留给照片。
+
 第一版按本机运行设计：浏览器负责编辑，Python 管理项目与任务，Blender 负责三维画面，FFmpeg 负责成片。默认同一时间只运行一个 Blender 渲染任务。
 
 项目目录名为 `terra-cantata`，Python 包骨架位于 `src/terra_cantata`。Terra Cantata 的寓意是把大地上的旅行编成乐章。

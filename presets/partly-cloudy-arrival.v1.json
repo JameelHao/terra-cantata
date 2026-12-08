@@ -1,0 +1,115 @@
+{
+  "id": "partly-cloudy-arrival-v1",
+  "duration": 3,
+  "fps": 24,
+  "preview_resolution": [
+    1280,
+    720
+  ],
+  "output_resolution": [
+    2560,
+    1440
+  ],
+  "camera_z": 20,
+  "lens_mm": 50,
+  "sensor_width_mm": 36,
+  "background": "Lake Maggiore: weather design comparison, not a record of historical conditions",
+  "snow": {
+    "start": 1.05,
+    "full": 1.3333333333333333,
+    "count": 0,
+    "seed": 2591,
+    "basis": "No precipitation in either fair-weather design"
+  },
+  "banks": [
+    {
+      "id": "near-lower-left",
+      "side": -1,
+      "start": 0,
+      "end": 2.9,
+      "z": 6,
+      "approach": 0.25,
+      "y": 0.7,
+      "size": [
+        3.6,
+        2.2,
+        1.5
+      ],
+      "density": 1.25,
+      "seed": 241,
+      "screen_path": [
+        -0.25,
+        0.7,
+        0.25,
+        0.66
+      ]
+    },
+    {
+      "id": "far-sunlit-cloud",
+      "side": -1,
+      "start": 0.2,
+      "end": 3,
+      "z": 2.8,
+      "approach": 0.25,
+      "y": 0.12,
+      "size": [
+        2.6,
+        1.3,
+        1.1
+      ],
+      "density": 1.25,
+      "seed": 263,
+      "screen_path": [
+        0.4,
+        0.12,
+        0.82,
+        0.1
+      ]
+    },
+    {
+      "id": "lower-right-edge",
+      "side": -1,
+      "start": 0.15,
+      "end": 2.8,
+      "z": 4.8,
+      "approach": 0.25,
+      "y": 0.98,
+      "size": [
+        4.0,
+        3.2,
+        1.6
+      ],
+      "density": 1.1,
+      "seed": 281,
+      "screen_path": [
+        0.84,
+        0.98,
+        1.35,
+        0.85
+      ]
+    }
+  ],
+  "trigger": {
+    "event": "place.arrived",
+    "delay_seconds": 0.8,
+    "photo_reveal": [
+      0.45,
+      0.95
+    ]
+  },
+  "profile": "partly_cloudy",
+  "daylight": {
+    "entry_seconds": 1.05,
+    "gain": 1.1,
+    "glow": 0.17,
+    "variation": 0.025,
+    "cloud_shade": 0.34,
+    "kind": "screen-space light/cloud-shade design over cached Cycles terrain"
+  },
+  "coverage": {
+    "peak_min": 0.02,
+    "peak_max": 0.28,
+    "end_max": 0.002,
+    "center_max": 0.07
+  }
+}

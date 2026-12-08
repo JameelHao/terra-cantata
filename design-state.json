@@ -1,5 +1,5 @@
 {
-  "status": "arrival_weather_route_preview_verified",
+  "status": "fair_weather_design_comparison_verified",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -25,7 +25,7 @@
     "general shared presentation layout and themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Review corrected arrival cloud/photo choreography, then integrate it with the accepted almanac layout throughout the full route.",
+  "next_step": "Review sunny and partly-cloudy arrival treatments; retain accepted snow clouds and almanac dates for full-route integration.",
   "presentation": {
     "status": "almanac_selected_blender_date_rotation_preview_verified",
     "modules": [
@@ -117,7 +117,7 @@
       "visual_review": "accepted_by_user"
     }
   },
-  "validated_at_utc": "2026-12-08T15:44:19.171382+00:00",
+  "validated_at_utc": "2026-12-08T16:04:47.305186+00:00",
   "validation": {
     "json_schema": "passed",
     "references": "passed",
@@ -140,7 +140,10 @@
     "weather_motion_tests": "4 passed; 31 total tests passed",
     "arrival_weather_tests": "4 passed; 35 total tests passed",
     "arrival_route_preserved": "60 original travel frames; no retime, freeze or place crossfade",
-    "arrival_transparent_layout_max_channel_error": 0
+    "arrival_transparent_layout_max_channel_error": 0,
+    "fair_weather_tests": "4 passed; 39 total tests passed",
+    "accepted_snow_motion_preserved": "396 bank/frame states compared exactly with the accepted implementation",
+    "fair_weather_world_frame_match": "144 synchronized original source frames in both designs"
   },
   "project_name": "Terra Cantata",
   "project_name_zh": "大地咏歌",
@@ -149,7 +152,7 @@
   "github_owner": "JameelHao",
   "project_named_at_utc": "2026-12-08T09:08:47.512339+00:00",
   "weather": {
-    "status": "arrival_weather_preview_ready_for_visual_feedback",
+    "status": "arrival_cloud_accepted",
     "sha256": "027a73d355f0519a7976c361b020a399061c8c7185c45db0edfc457568fff60e",
     "metadata": {
       "width": 2560,
@@ -189,9 +192,10 @@
     "guide": "docs/cloud-passage.md",
     "preset": "presets/cloud-arrival.v2.json",
     "artifact": "alps-arrival-cloud-8s-1440p.mp4",
-    "visual_approval": false,
+    "visual_approval": true,
     "snow_basis": "User explicitly confirmed snowfall at Neuschwanstein",
-    "validated_at_utc": "2026-12-08T15:44:19.171382+00:00"
+    "validated_at_utc": "2026-12-08T15:44:19.171382+00:00",
+    "visual_review": "accepted_by_user: 可以，云的这个不错"
   },
   "weather_history": [
     {
@@ -230,5 +234,90 @@
       "validated_at_utc": "2026-12-08T15:31:13.164705+00:00",
       "visual_review": "Sequence rejected: removed the original geographic travel; superseded by destination arrival effect"
     }
-  ]
+  ],
+  "fair_weather": {
+    "status": "preview_ready_for_visual_feedback",
+    "guide": "docs/fair-weather.md",
+    "place_id": "lake-maggiore",
+    "scope": "6s synchronized design studies; cached Cycles world, Blender 3D clouds, screen-space daylight/cloud-shade study",
+    "source_seconds": [
+      34,
+      40
+    ],
+    "arrival_before_weather_seconds": 0.8,
+    "variants": [
+      {
+        "sha256": "c9198bd90654998cb460067b44153c8099bde0575124b2951c7fc09727bfe54e",
+        "metadata": {
+          "width": 2560,
+          "height": 1440,
+          "avg_frame_rate": "24/1",
+          "duration": "6.000000",
+          "nb_frames": "144"
+        },
+        "weather_fingerprint": "015cb0de236b19b13e747ec2ddf7b38f6793708637a8fdaad033db57576606e5",
+        "date_fingerprint": "8c98011f6abf19012289a1be31ac32ed14968582744cdff9c32c60e308fd837c",
+        "cloud_coverage_peak": 0.004506621051198257,
+        "center_coverage_peak": 0.0,
+        "full_decode": "passed",
+        "black_intervals": 0,
+        "preserved_travel_frames": 53,
+        "daylight": {
+          "entry_seconds": 1.05,
+          "gain": 1.17,
+          "glow": 0.25,
+          "variation": 0,
+          "cloud_shade": 0,
+          "kind": "screen-space lighting design over cached Cycles terrain"
+        },
+        "artifact": "alps-sunny-arrival-6s-1440p.mp4"
+      },
+      {
+        "sha256": "2470fad10d6a05131eff2fd80d563f1dda10b193542ee774eba5f32f4d0e4e34",
+        "metadata": {
+          "width": 2560,
+          "height": 1440,
+          "avg_frame_rate": "24/1",
+          "duration": "6.000000",
+          "nb_frames": "144"
+        },
+        "weather_fingerprint": "90eb950137307b2cc11fa2af41709afcc255b787ec667692688bfd75a7688506",
+        "date_fingerprint": "8c98011f6abf19012289a1be31ac32ed14968582744cdff9c32c60e308fd837c",
+        "cloud_coverage_peak": 0.05210503897739652,
+        "center_coverage_peak": 0.055994059776688455,
+        "full_decode": "passed",
+        "black_intervals": 0,
+        "preserved_travel_frames": 53,
+        "daylight": {
+          "entry_seconds": 1.05,
+          "gain": 1.1,
+          "glow": 0.17,
+          "variation": 0.025,
+          "cloud_shade": 0.34,
+          "kind": "screen-space light/cloud-shade design over cached Cycles terrain"
+        },
+        "artifact": "alps-partly-cloudy-arrival-6s-1440p.mp4"
+      }
+    ],
+    "comparison": {
+      "artifact": "alps-fair-weather-comparison-6s.mp4",
+      "sha256": "07da1765167175ada08d49a27ccd852d89a4914e15ec066f24e6959a7acad58f",
+      "metadata": {
+        "width": 2560,
+        "height": 800,
+        "avg_frame_rate": "24/1",
+        "duration": "6.000000",
+        "nb_frames": "144"
+      },
+      "synchronized_source_frames": 144,
+      "sources": [
+        "c9198bd90654998cb460067b44153c8099bde0575124b2951c7fc09727bfe54e",
+        "2470fad10d6a05131eff2fd80d563f1dda10b193542ee774eba5f32f4d0e4e34"
+      ],
+      "full_decode": "passed",
+      "black_intervals": 0
+    },
+    "visual_approval": false,
+    "terrain_cloud_shadows_recomputed": false
+  }
 }

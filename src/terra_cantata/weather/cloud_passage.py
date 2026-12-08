@@ -26,8 +26,12 @@ def bank_pose(bank, time):
     x = -.6 + 2.2 * travel
     if bank["side"] > 0:
         x = 1 - x
+    y = bank["y"] + .025 * math.sin(progress * math.pi) * bank["side"]
+    if "screen_path" in bank:
+        x0, y0, x1, y1 = bank["screen_path"]
+        x, y = x0 + (x1 - x0) * travel, y0 + (y1 - y0) * travel
     strength = 0.0 if progress <= 0 or progress >= 1 else smooth(progress / .10) * (1 - smooth((progress - .90) / .10))
-    return CloudPose(x, bank["y"] + .025 * math.sin(progress * math.pi) * bank["side"],
+    return CloudPose(x, y,
                      bank["z"] + bank["approach"] * travel, strength,
                      bank["seed"] * .17 + max(0, time) * .025)
 
