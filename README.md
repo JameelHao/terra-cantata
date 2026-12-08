@@ -4,11 +4,11 @@
 
 把旅行地点、照片和时间线，制作成有地形、季节、天气和镜头运动的 Blender 旅行影片。
 
-当前是**仓库与架构设计阶段**。已建立数据契约、六站真实示例、模块边界和迁移计划；浏览器界面、服务端与通用渲染器尚未实现。
+当前是**仓库与架构设计阶段**。已建立数据契约、六站真实示例、模块边界、迁移计划，以及照片、字幕和成片时间轴模块骨架；视觉方案待共同设计，浏览器界面、服务端与通用渲染器尚未实现。
 
 第一版按本机运行设计：浏览器负责编辑，Python 管理项目与任务，Blender 负责三维画面，FFmpeg 负责成片。默认同一时间只运行一个 Blender 渲染任务。
 
-项目目录名为 `terra-cantata`，计划中的 Python 包名为 `terra_cantata`。Terra Cantata 的寓意是把大地上的旅行编成乐章。
+项目目录名为 `terra-cantata`，Python 包骨架位于 `src/terra_cantata`。Terra Cantata 的寓意是把大地上的旅行编成乐章。
 
 ## 建立本机与 GitHub 项目
 
@@ -24,6 +24,7 @@ python3 tools/setup_repository.py
 ## 从哪里看
 
 - [应用架构与模块边界](docs/architecture.md)
+- [照片、字幕与成片时间轴模块](src/terra_cantata/presentation/README.md)
 - [从现有 V12 迁移的步骤与验收标准](docs/migration.md)
 - [项目数据契约](contracts/project.schema.json)
 - [阿尔卑斯六站示例](examples/alps-six-stops/project.json)
@@ -63,4 +64,4 @@ python3 tools/check_contracts.py
 
 ## 实现顺序
 
-先完成数据模型和镜头编排，再以 V12 为基准提取 Blender 模块；接入可恢复的渲染任务后，增加本机可视化编辑界面。每一步的验收都使用现有六站项目，最后再扩展完整 19 站行程。
+下一步先共同设计照片、字幕和成片时间轴的视觉方案。工程实现仍先完成数据模型和镜头编排，再以 V12 为基准提取 Blender 模块；接入可恢复的渲染任务后，增加本机可视化编辑界面。每一步的验收都使用现有六站项目，最后再扩展完整 19 站行程。

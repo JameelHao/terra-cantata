@@ -59,13 +59,21 @@ travel_start
 | geography | 坐标转换、高程、湖岸、地域网格、路线来源 | 地理数据 → 地表与路径数据 | prepare_production_v11.py、globe_cinematic.py |
 | scene | 地球、地形 LOD、相机、路线与旗子 | RenderPlan / 地表数据 → Blender 场景 | create_production_v11.py、V11.2 片尾修正 |
 | atmosphere | 共享季节、天气、风与灯光组合 | 季节状态 / WeatherCue → 场景参数 | weather_v12_common.py、create_production_v12.py |
-| presentation | 原图适配、字幕、季度时间轴、标注与前景雪 | 帧状态 / 相机投影 / 素材 → RGBA 图层 | create_production_v12_overlay.py |
+| presentation | 独立的 photos、captions、timeline 子模块，共享布局与主题；地图标注与前景颗粒由适配器整合 | 帧状态 / 相机投影 / 素材 → 呈现计划 → RGBA 图层 | create_production_v12_overlay.py |
 | pipeline | 作业状态、缓存、进度、恢复与产物注册 | RenderRequest → VerifiedArtifacts | render_production_v12.py、assemble_production_v11.py |
 | review | 帧完整性、视频解码、图文与运动审阅素材 | 渲染结果 → ValidationReport | validate_production_v11_video.py、review_production_v12.py |
 
 `domain` 和 `director` 使用普通 Python，不导入 `bpy`。Blender 适配器在独立进程里读取 RenderPlan。界面只操作应用服务，不直接修改 Blender 对象。
 
 第一版只维护 Blender 适配器。模块接口采用小而明确的函数和数据结构，外部插件机制留待存在第二种实际实现时再提取。
+
+### 照片、字幕与成片时间轴模块
+
+`presentation` 已建立独立模块骨架，下分 `photos`、`captions` 和 `timeline`，由 `layout` 与 `themes` 共享布局、字体、配色和动画参数。三者与素材导入、镜头编排、三维场景解耦，具体职责及接口草案见[模块说明](../src/terra_cantata/presentation/README.md)。
+
+这次只建立结构和边界。用户提出当前照片、字幕和时间轴的观感需要重新设计，因此 V12 的相关外观仅保留作对照，不预先沿用其深色面板、字形或排版。新视觉方案将在后续共同确定，再进入样稿与渲染实现。
+
+`timeline` 专指成片中显示旅行年份、季度和地点的时间轴。它与编辑器的剪辑时间线使用相同事件来源，但承担不同职责。照片内容和字幕文本也与各自的展示样式分开，替换主题不修改旅行事实。
 
 ## 关键共享接口
 
@@ -186,7 +194,12 @@ src/terra_cantata/
   geography/                        # 地理数据、地表、路径
   director/                         # 镜头计划与影响范围
   atmosphere/                       # 季节、天气与风状态
-  presentation/                     # 布局与样式规则
+  presentation/                     # 已建立模块骨架，视觉与渲染待实现
+    photos/                         # 照片展示、排布与切换
+    captions/                       # 地名、照片说明和字幕
+    timeline/                       # 成片旅行时间轴
+    layout.py                       # 共享布局与避让规则，待实现
+    themes.py                       # 共享视觉主题，待共同设计
   adapters/blender/                 # bpy 对象、材质与渲染
   adapters/ffmpeg/                  # 合成与视频检查
   pipeline/                         # 队列、缓存、恢复与事件
