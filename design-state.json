@@ -1,5 +1,5 @@
 {
-  "status": "cloud_choreography_study_verified_full_route_revision_pending",
+  "status": "full_route_cloud_code_verified_render_pending",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -542,7 +542,7 @@
     "host": "src/terra_cantata/weather/sequence.py"
   },
   "weather_complete": {
-    "status": "rendered_verified_revision_required",
+    "status": "v1_rendered_v2_code_verified_render_pending",
     "guide": "docs/weather-rendering.md",
     "full_film_seconds": 60.916666666666664,
     "gallery_seconds": 44,
@@ -588,7 +588,7 @@
     }
   },
   "cloud_choreography_revision": {
-    "status": "rendered_verified_pending_visual_review",
+    "status": "integrated_into_full_route_code_render_pending",
     "confirmed_weather": {
       "Como": "overcast",
       "Salzburg": "overcast"
@@ -607,7 +607,7 @@
     "coordination": "2D initiates; 3D follows with its own spatial choreography, shared wind and distinct depth/speed",
     "overcast_reveal": "Foreground cloud banks part; low world clouds remain; no sunbeams",
     "arrival_vs_weather": "New destination can have cloud reveal while unchanged weather continues; a photo change alone is not a new arrival",
-    "previous_films": "Original weather-complete-v1 videos retained; new two-place motion study rendering",
+    "previous_films": "Historical v1 full film and 16-second fixed-camera motion study retained; full v2 code connected, video not rendered",
     "guide": "docs/cloud-choreography.md",
     "visual_approval": false,
     "render": {
@@ -652,6 +652,44 @@
       "preview_http_range": "206 Partial Content, 1024 bytes served from 12545219-byte video"
     },
     "validated_at_utc": "2026-12-08T21:12:22.982792+00:00",
-    "full_route_updated": false
+    "full_route_updated": false,
+    "full_route_code_integrated": true
+  },
+  "full_route_cloud_integration": {
+    "status": "code_verified_render_pending",
+    "user_instruction": "Finish and commit code before rendering the complete film",
+    "spec": "artifacts/weather-complete-v2/spec.json",
+    "duration_seconds": 60.916666666666664,
+    "frame_count": 1462,
+    "preserved": [
+      "globe opening",
+      "every original geographic flight frame",
+      "terrain-following fading route trail",
+      "arrival flags",
+      "EXIF date wheel",
+      "photo cards",
+      "all 96 closing panorama frames"
+    ],
+    "cloud_motion": "Arrival-local 2D gather/part then native 3D formation and spatial exit; fixed arrival projection preserves camera parallax",
+    "confirmed_weather": {
+      "Como": "overcast",
+      "Salzburg": "overcast",
+      "Neuschwanstein": "snow"
+    },
+    "validation": {
+      "unit_tests": 85,
+      "contracts": "passed",
+      "build_prepare_only": "passed",
+      "build_dry_run": "passed",
+      "blender_scene_check": "passed",
+      "blender_version": "5.2.2 LTS",
+      "scene_times_checked": 18,
+      "render_invocations": 0,
+      "report": "artifacts/weather-complete-v2/scene-check.json"
+    },
+    "full_render_started": false,
+    "visual_approval": false,
+    "resume_command": "python3 tools/build_weather_film.py --skip-prepare",
+    "updated_at_utc": "2026-12-08T21:28:15.282387+00:00"
   }
 }

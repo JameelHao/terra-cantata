@@ -19,10 +19,12 @@ class WorldWeatherRenderer:
         self.scene = scene
         self.original_geometry = [o for o in scene.objects if o.type in ('MESH','CURVE','FONT')]
         self.anchors = {}
+        self.cloud_views = {}
         # Sample the original terrain BEFORE hiding it. Subsequent weather
         # renders use these local depth surfaces, not millions of triangles.
         for name, definition in anchors.items():
             scene.frame_set(definition['reference_frame']); bpy.context.view_layer.update()
+            self.cloud_views[name]=(scene.camera.matrix_world.copy(),tuple(v.copy() for v in scene.camera.data.view_frame(scene=scene)))
             flag = bpy.data.objects['V11 arrived flag / ' + definition['flag']]
             origin = flag.matrix_world.translation.copy()
             wind = flag.matrix_world.to_quaternion() @ Vector((1,0,0))
@@ -74,6 +76,7 @@ class WorldWeatherRenderer:
         for record in self.anchors.values():
             record[-1].hide_render=True;record[-1].hide_viewport=True
         self.anchor=self.anchors[anchor];self.anchor[-1].hide_render=False;self.anchor[-1].hide_viewport=False
+        self.cloud_view=self.cloud_views[anchor]
         self.live=set();self.current=[]
         self.sun.data.energy,self.sun.data.angle=self.original_sun
         for record in self.owned.values():
@@ -119,7 +122,10 @@ class WorldWeatherRenderer:
                     obj.hide_render=True
                     continue
                 obj.hide_render=amount<=.0001
-                obj.location=point_at_screen(self.scene,pose.x,pose.y,pose.altitude)
+                # Freeze the arrival projection, so later camera motion sees
+                # parallax instead of clouds being locked to screen pixels.
+                obj.location=point_at_screen(self.scene,pose.x,pose.y,pose.altitude,
+                    camera_matrix=self.cloud_view[0],view_frame=self.cloud_view[1])
                 obj.scale=tuple(v*pose.scale*1.35 for v in obj.scale)
                 noise.default_value=pose.evolution
             if amount>0:self.current.append({'instance':key,'object':obj.name,'kind':'volume','strength':amount,'location':list(obj.location),'scale':list(obj.scale),'evolution':noise.default_value})

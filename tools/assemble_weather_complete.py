@@ -11,6 +11,7 @@ from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.sequence import compile_journey
 from terra_cantata.weather.cloud_passage import smooth
 from terra_cantata.adapters.preview.weather import ScreenWeatherRenderer
+from terra_cantata.adapters.preview.cloud_choreography import ScreenCloudRenderer
 
 LABELS={'sunny':'晴天','partly_cloudy':'晴间多云','overcast':'阴天','rain':'雨天','snow':'雪天'}
 
@@ -29,7 +30,7 @@ class Composition:
         self.spec_path=spec_path;self.spec=read(spec_path);self.out=spec_path.parent;self.proofs=proofs
         self.size=tuple(self.spec['resolution']);self.fps=self.spec['fps'];self.library=WeatherLibrary(read(self.spec['library']))
         if sha256(self.spec['library'])!=self.spec['library_sha256'] or sha256(self.spec['base_manifest'])!=self.spec['base_manifest_sha256']:raise ValueError('Composition inputs changed')
-        self.journey=compile_journey(read(self.spec['baseline']),self.spec['stops'],self.library,fps=self.fps) if group!='gallery' else None
+        self.journey=compile_journey(read(self.spec['baseline']),self.spec['stops'],self.library,fps=self.fps,cloud_choreography=self.spec.get('cloud_choreography',False)) if group!='gallery' else None
         self.base=read(self.spec['base_manifest']);self.world=read(read(self.out/'world/latest.json')['manifest'])
         if self.world['provenance']['spec']!=sha256(spec_path):raise ValueError('Weather pass belongs to another composition')
         required=[key for key in self.world['required_frames'] if group=='both' or key.startswith(group+'_')]
@@ -50,10 +51,12 @@ class Composition:
                 for item in visit['art'].values():
                     if sha256(item['path'])!=item['sha256']:raise ValueError('Photo artwork changed')
                 self.cards.append(card)
-        parts=[read(path) for path in self.spec['screen_cloud_source'].values()]
+        legacy_veils=group!='journey' or not self.spec.get('cloud_choreography')
+        parts=[read(path) for path in self.spec.get('screen_cloud_source',{}).values()] if legacy_veils else []
+        if legacy_veils and len(parts)!=2:raise ValueError('The optional legacy anthology requires both terrain-weather-v2 cloud layers')
         if any(m['status']!='complete' or m['frame_count']!=parts[0]['frame_count'] for m in parts):raise ValueError('Incomplete 2D cloud texture sequence')
         clouds=[]
-        for f in range(parts[0]['frame_count']):
+        for f in range(parts[0]['frame_count'] if parts else 0):
             paths=[]
             for part in parts:
                 path=Path(part['frames_directory'])/f'cloud_{f:04d}.png'
@@ -61,6 +64,13 @@ class Composition:
                 paths.append(str(path))
             clouds.append(tuple(paths))
         self.screen=ScreenWeatherRenderer(self.library.registry,self.size,cloud_frames=clouds)
+        self.cloud_screen=None
+        if self.spec.get('cloud_choreography'):
+            path=self.spec['cloud_sprites_manifest']
+            if sha256(path)!=self.spec['cloud_sprites_sha256']:raise ValueError('Cloud bank manifest changed')
+            sprites=read(path)['sprites']
+            if any(sha256(s['path'])!=s['sha256'] for s in sprites):raise ValueError('Cloud bank asset changed')
+            self.cloud_screen=ScreenCloudRenderer(self.size,[s['path'] for s in sprites])
         self.type=Studies(ROOT/'.local/date-design/fonts');self.audit=[];self.input_hashes={}
         self.art=[{key:self.load(item['path']) for key,item in v['art'].items()} for v in self.spec['visits']] if group!='gallery' else []
         self.wash=Image.new('RGBA',self.size,(246,242,233,24))
@@ -117,7 +127,8 @@ class Composition:
 
     def journey_frame(self,f):
         t=Fraction(f,self.fps);visit=self.journey.active(t);source=round(self.journey.source_time(t)*self.fps)+1
-        image=self.base_image(source);record={'frame':f,'source_frame':source,'weather':None,'photo_opacity':0,'world_roles':[],'screen_roles':[]}
+        image=self.base_image(source);record={'frame':f,'source_frame':source,'weather':None,'photo_opacity':0,'world_roles':[],'screen_roles':[],
+            'geographic_flight':bool(visit and t<visit.arrival),'cloud_banks_2d':0}
         if visit and t>=visit.arrival:
             index=self.journey.visits.index(visit);frame=visit.weather_frame(t);layers=self.screen.render(frame,visit.plan,protected_regions=((.59,.22,.94,.78),))
             key=f'journey_{f:04d}'
@@ -134,6 +145,9 @@ class Composition:
             caption=smooth(float((t-visit.arrival)/Fraction(2,5)))*(1-smooth(float((t-visit.photo_fade)/(visit.photo_end-visit.photo_fade))))
             opacity(image,self.art[index]['caption'],caption)
             image.alpha_composite(layers['in_front_of_content'])
+            if visit.cloud_motion is not None:
+                image.alpha_composite(self.cloud_screen.render(visit.cloud_motion,float(t)))
+                record.update(cloud_banks_2d=len(visit.cloud_motion.screen(float(t))),cloud_phase=visit.cloud_motion.phase(float(t)))
             record.update(weather=visit.weather,phase=frame.phase,content_ready=frame.content_ready,photo_opacity=photo_opacity,
                           screen_roles=sorted({e.role for e in frame.active_effects if e.space=='screen_2d'}),visit=visit.id)
         elif t>=self.journey.visits[0].travel:image.alpha_composite(self.wash)
@@ -190,12 +204,13 @@ class Composition:
         audit={'status':'complete','video':str(output),'sha256':sha256(output),'frame_count':count,'fps':self.fps,'resolution':list(self.size),
                'spec_sha256':sha256(self.spec_path),'world_fingerprint':self.world['fingerprint'],'silent':True,
                'composition':'cached Cycles terrain -> native Cycles depth weather -> 2D atmosphere -> native photo card -> foreground weather -> calendar',
+               'route_contract':self.spec.get('route_contract'),
                'source_inputs':self.input_hashes,'frames':self.audit}
         write(self.out/(stem+'-audit.json'),audit);print('VIDEO_READY',output,flush=True)
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--spec',type=Path,default=ROOT/'artifacts/weather-complete-v1/spec.json');p.add_argument('--kind',choices=('journey','gallery','both'),default='both');p.add_argument('--proof',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--spec',type=Path,default=ROOT/'artifacts/weather-complete-v2/spec.json');p.add_argument('--kind',choices=('journey','gallery','both'),default='journey');p.add_argument('--proof',action='store_true');args=p.parse_args()
     composition=Composition(args.spec,proofs=args.proof,group=args.kind)
     if args.proof:
         if args.kind in ('journey','both'):

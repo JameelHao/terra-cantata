@@ -1,14 +1,34 @@
 """Audit the encoded films and the layers that made them."""
 import argparse,json,re,subprocess
+from fractions import Fraction
 from pathlib import Path
 from statistics import mean
 from PIL import Image,ImageStat
 from design_date_studies import ROOT,read,sha256
 from terra_cantata.presentation.timeline.date_wheel import plan_from_spec
+from terra_cantata.weather.library import WeatherLibrary
+from terra_cantata.weather.sequence import compile_journey
+
+
+def check_route_frames(spec,frames):
+    """Reject fixed-ground replacements or weather covering geographic travel."""
+    journey=compile_journey(read(spec['baseline']),spec['stops'],WeatherLibrary(read(spec['library'])),
+        fps=spec['fps'],cloud_choreography=spec.get('cloud_choreography',False))
+    assert len(frames)==spec['frame_count']
+    flights=0
+    for f,record in enumerate(frames):
+        t=Fraction(f,spec['fps']);visit=journey.active(t)
+        assert record['frame']==f
+        assert record['source_frame']==round(journey.source_time(t)*spec['fps'])+1, 'Animated route source frame replaced'
+        if visit and t<visit.arrival:
+            flights+=1
+            assert not record['world_roles'] and not record['screen_roles']
+            assert record['photo_opacity']==0 and record.get('cloud_banks_2d',0)==0
+    return flights
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--spec',type=Path,default=ROOT/'artifacts/weather-complete-v1/spec.json');p.add_argument('--kind',choices=('journey','gallery','both'),default='both');args=p.parse_args();spec=read(args.spec);out=args.spec.parent
+    p=argparse.ArgumentParser();p.add_argument('--spec',type=Path,default=ROOT/'artifacts/weather-complete-v2/spec.json');p.add_argument('--kind',choices=('journey','gallery','both'),default='journey');args=p.parse_args();spec=read(args.spec);out=args.spec.parent
     world=read(read(out/'world/latest.json')['manifest'])
     if args.kind!='gallery':
         dates=read(read(Path(spec['date_spec']).parent/'latest.json')['manifest']);date=plan_from_spec(read(spec['date_spec']))
@@ -32,6 +52,7 @@ def main():
         results['videos'][kind]={'path':str(video),'sha256':audit['sha256'],'frames':audit['frame_count'],'duration':float(probe['format']['duration']),'minimum_luma':min(averages),'full_decode':'passed'}
         if kind=='journey':
             frames=audit['frames'];closing=round(spec['closing']*24)
+            results['tests']['original_flight_frames_without_weather']=check_route_frames(spec,frames)
             assert [r['source_frame'] for r in frames[closing:]]==list(range(961,1057))
             results['tests']['full_panorama_all_original_96_frames']=True
             for v in spec['visits']:
@@ -46,6 +67,13 @@ def main():
                 if v['weather'] in ('sunny','partly_cloudy'):assert all('sunbeams' in r['screen_roles'] for r in held)
                 if v['weather']=='snow':assert all('snow_volume' in r['world_roles'] and 'snow_overlay' in r['screen_roles'] for r in held)
                 assert not any('rain_volume' in r['world_roles'] for r in local)
+                if v['weather']=='overcast':assert not any('sunbeams' in r['screen_roles'] for r in held)
+                if spec.get('cloud_choreography'):
+                    motion=v['cloud_motion'];start=motion['start'];world_start=start+motion['world_delay']
+                    assert all(not r['world_roles'] for r in local if r['frame']/24<world_start)
+                    assert all(not r['cloud_banks_2d'] for r in local if r['frame']/24<=start)
+                    assert any(r['cloud_banks_2d'] for r in local if start<r['frame']/24<world_start)
+                    assert not any('cloud_veil' in r['screen_roles'] for r in local)
                 # Cloud passes must contain cloud-sized regions, not any leaked
                 # original LOD mesh. Animated hide_render cannot be trusted.
                 sample=held[len(held)//2]['frame'];png=Path(world['frames_directory'])/f'journey_{sample:04d}.png'

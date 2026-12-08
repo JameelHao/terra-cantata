@@ -50,13 +50,14 @@ def cloud_material(name,density,phase=0):
     out=n.new('ShaderNodeOutputMaterial');l.new(vol.outputs['Volume'],out.inputs['Volume'])
     return m,strength.outputs[0],noise.inputs['W']
 
-def point_at_screen(scene,x,y,altitude):
-    cam=scene.camera;corners=cam.data.view_frame(scene=scene)
+def point_at_screen(scene,x,y,altitude, *, camera_matrix=None, view_frame=None):
+    cam=scene.camera;corners=view_frame if view_frame is not None else cam.data.view_frame(scene=scene)
+    matrix=camera_matrix if camera_matrix is not None else cam.matrix_world
     a=min(p.x for p in corners);b=max(p.x for p in corners);c=min(p.y for p in corners);d=max(p.y for p in corners)
-    direction=(cam.matrix_world.to_quaternion()@Vector((a+(b-a)*x,d+(c-d)*y,corners[0].z))).normalized()
-    C=Vector((0,0,-160));origin=cam.location-C;q=origin.dot(direction);disc=q*q-(origin.length_squared-(160+altitude)**2)
+    direction=(matrix.to_quaternion()@Vector((a+(b-a)*x,d+(c-d)*y,corners[0].z))).normalized()
+    C=Vector((0,0,-160));origin=matrix.translation-C;q=origin.dot(direction);disc=q*q-(origin.length_squared-(160+altitude)**2)
     assert disc>0
-    return cam.location+direction*(-q-math.sqrt(disc))
+    return matrix.translation+direction*(-q-math.sqrt(disc))
 
 def tangent_basis(scene,p,wind=None):
     up=(p-Vector((0,0,-160))).normalized()

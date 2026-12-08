@@ -6,6 +6,10 @@
 
 当前已建立架构与数据契约，并实现**独立数字滚筒时间轴与中外文地名字幕**。用户已选择 A「山行年鉴」排版，并完成[基于照片 EXIF 年月日的 8 秒转动样片](design/date-design-v3/MOTION.md)：仅改变的数字在 Blender 中转动，年份、月份与其他未变数字保持固定。六站完整线路已输出约 61 秒的 1440p 影片，并完成 44 秒独立天气转换合集。浏览器编辑器、服务端与其他场景的通用适配仍待实现。
 
+**最新代码已将聚云、拨云与空间退场接回完整六站行程**：保留逐帧飞行、沿地形移动的短尾路线、到站旗子、照片、日期和结尾全景。85 项测试及六站 Blender 场景检查通过；本次按要求先提交代码，**新版完整 MP4 尚未重渲染**。16 秒固定机位云研究仅用于动作设计，不是完整线路影片。
+
+代码仓库：[JameelHao/terra-cantata](https://github.com/JameelHao/terra-cantata)。已有工作副本通过 Git 同步，初始化脚本不覆盖旧副本中的不同提交。
+
 天气模块已有[保留地图飞行的 8 秒到站效果样片](docs/cloud-passage.md)：先沿路线飞到地点并落旗，再进入左右体积云，露出当地照片与细雪。日期按到站事件独立转动，云幕下保持同一地点。
 
 天气已抽成独立的[可插拔编排模块](docs/weather-composer.md)：10 类效果、5 种持续天气、8 类有向转换动作，覆盖 20 个天气转换方向。核心按“2D 先导 → 3D 变化 → 持续天气”输出逐帧计划；照片是可选的展示信号接收方。注册、替换、禁用与编排，以及 10 类效果的 Blender/Cycles、2D 处理器已接入。[完整影片与天气合集的运行说明](docs/weather-rendering.md)包含模块边界、渲染命令和质量说明。
@@ -72,6 +76,18 @@ python3 tools/check_contracts.py
 ```
 
 此命令只检查数据契约、引用关系、天气依据及六站的镜头时刻，不启动 Blender，也不生成视频。示例按当前 V12 对齐：44 秒、24 fps、1056 帧；科莫 → 萨尔茨堡 → 哈尔施塔特 → 新天鹅堡 → 都灵 → 马焦雷湖。
+
+本机素材已绑定后，新版流水线命令：
+
+```sh
+python3 -m unittest discover -s tests -q
+python3 tools/build_weather_film.py --prepare-only
+python3 tools/build_weather_film.py --dry-run
+# 实际渲染时运行；按顺序使用单个 Blender worker
+python3 tools/build_weather_film.py --skip-prepare
+```
+
+默认输出 `artifacts/weather-complete-v2/`；旧 `weather-complete-v1/` 保留。`--prepare-only` 和 `--dry-run` 不启动 Blender。素材前置条件和可选天气合集见[渲染说明](docs/weather-rendering.md)。
 
 仓库保存代码、契约、预设和素材元信息。个人照片、地形数据、Blender 文件、渲染帧和成片位于独立工作目录；本机素材映射放在 Git 忽略的 `.local/asset-bindings.json`。
 
