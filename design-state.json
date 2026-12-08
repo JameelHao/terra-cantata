@@ -1,5 +1,5 @@
 {
-  "status": "photo_date_v3_static_design_review",
+  "status": "almanac_selected_date_rotation_preview_verified",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -25,9 +25,9 @@
     "general shared presentation layout and themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Review three visual studies using EXIF year/month/day, then implement the chosen photo/date/caption style with independent changed digits in Blender. V2 visuals were rejected; its motion checks remain valid.",
+  "next_step": "Integrate the selected almanac date/photo layout and verified independent date rotation into the full route after motion review.",
   "presentation": {
-    "status": "v2_behavior_verified_visual_rejected_v3_static_studies_ready",
+    "status": "almanac_selected_blender_date_rotation_preview_verified",
     "modules": [
       "photos",
       "captions",
@@ -41,9 +41,9 @@
       "adapters/preview/combination_wheel.py"
     ],
     "visual_direction": {
-      "timeline": "photo-exif-year-month-day-independent-changed-digits",
-      "captions": "three-editorial-typography-studies-pending-selection",
-      "photos": "three-photo-layout-studies-pending-selection"
+      "timeline": "almanac-exif-date-independent-rotors",
+      "captions": "fraunces-italic-and-lxgw-wenkai",
+      "photos": "almanac-ivory-mat"
     },
     "implemented_renderers": [
       "quarter-wheel-v12-compatibility",
@@ -53,19 +53,28 @@
     "original_legacy_overlay_modified": false,
     "derived_overlay_replaces_legacy_hud_and_photo_captions": true,
     "design_review": {
-      "status": "awaiting_visual_feedback",
+      "status": "style_almanac_selected_motion_preview_ready",
       "kind": "static proofs over existing Blender base frames",
       "guide": "design/date-design-v3/README.md",
       "date_evidence": "design/date-design-v3/photo-dates.json",
       "generator": "tools/design_date_studies.py",
       "gallery": "artifacts/date-design-v3/date-design-v3.html",
-      "styles": ["almanac", "swiss", "cinema"],
+      "styles": [
+        "almanac",
+        "swiss",
+        "cinema"
+      ],
       "recommended_style": "almanac",
       "photos_with_exif_dates": 6,
       "design_stills": 18,
-      "resolution": [2560, 1440],
-      "new_blender_animation_implemented": false,
-      "production_video_replaced": false
+      "resolution": [
+        2560,
+        1440
+      ],
+      "new_blender_animation_implemented": true,
+      "production_video_replaced": false,
+      "selected_style": "almanac",
+      "motion_guide": "design/date-design-v3/MOTION.md"
     },
     "preview": {
       "visual_review": "rejected_by_user; retained as behavior verification only",
@@ -83,6 +92,28 @@
       "frame_count": 240,
       "sha256": "8bb7b5cf80ab91b14c940cb2ab922d2c5120d8482e0d80182fbd23c99907fea6",
       "source_fingerprint": "e75410f974457f138814e4b2767d6d1b752a60f406c542e82e54a7aa19c272e0"
+    },
+    "date_motion_preview": {
+      "renderer": "Blender EEVEE independent glyph rotors",
+      "sha256": "6ea9927a68ba688e71082674315387ca01d280f933494e88569dcf468cee0783",
+      "metadata": {
+        "width": 2560,
+        "height": 1440,
+        "avg_frame_rate": "24/1",
+        "duration": "8.000000",
+        "nb_frames": "192"
+      },
+      "source_fingerprint": "68a8e77b66acff6c2b9ba47d7dc38b416d4b018c6d5ef57366f9795a57434d48",
+      "full_decode": "passed",
+      "black_intervals": 0,
+      "pixel_checks": {
+        "unique_year_crops": 1,
+        "unique_month_crops_during_day_turn": 1,
+        "unique_day_tens_crops_during_day_turn": 1,
+        "distinct_day_turn_poses": 19
+      },
+      "artifact": "alps-almanac-date-roll-8s-1440p.mp4",
+      "scope": "8-second date animation study over three cached world stills; full-route integration pending"
     }
   },
   "validated_at_utc": "2026-12-08T13:56:10.754670+00:00",
@@ -103,7 +134,8 @@
       "frames": 19,
       "distinct_year_crops": 1,
       "distinct_quarter_crops": 19
-    }
+    },
+    "date_behavior_tests": "8 passed; 27 total tests passed"
   },
   "project_name": "Terra Cantata",
   "project_name_zh": "大地咏歌",

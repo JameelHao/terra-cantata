@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from terra_cantata.presentation.timeline.quarter_wheel import compile_wheel
+from terra_cantata.presentation.photos.metadata import photo_date
 
 SCALE = 2
 SIZE = (2560, 1440)
@@ -41,29 +42,6 @@ def read(path):
 def sha256(path):
     with Path(path).open("rb") as file:
         return hashlib.file_digest(file, "sha256").hexdigest()
-
-
-def photo_date(path):
-    with Image.open(path) as image:
-        exif = image.getexif()
-        try:
-            detail = exif.get_ifd(34665)
-        except (KeyError, TypeError, ValueError):
-            detail = {}
-        raw = detail.get(36867, exif.get(36867))
-        offset = detail.get(36881, exif.get(36881))
-        result = {
-            "date": None, "recorded_datetime": str(raw) if raw else None,
-            "offset_time_original": str(offset) if offset else None,
-            "basis": "missing", "camera_make": exif.get(271), "camera_model": exif.get(272),
-        }
-        if raw:
-            try:
-                result["date"] = datetime.strptime(str(raw).strip("\x00 "), "%Y:%m:%d %H:%M:%S").date().isoformat()
-                result["basis"] = "EXIF.DateTimeOriginal"
-            except ValueError:
-                result["basis"] = "unparseable_EXIF.DateTimeOriginal"
-        return result
 
 
 class Studies:
@@ -144,7 +122,7 @@ class Studies:
                                                     (x - 6, y + height + 6, 1, -1), (x + width + 6, y + height + 6, -1, -1)):
                 self.line(image, [(xx + direction_x * 13, yy), (xx, yy), (xx, yy + direction_y * 13)], "#b4472d", .8)
 
-    def render(self, background, photo, style, stop, recorded, index, total, place):
+    def render(self, background, photo, style, stop, recorded, index, total, place, draw_date=True):
         self.bounds = []
         image = Image.open(background).convert("RGBA").resize(SIZE, Image.Resampling.LANCZOS)
         if style == "almanac":
@@ -158,11 +136,14 @@ class Studies:
         if style == "almanac":
             ink, muted, accent = "#253531", "#4b5a53", "#996447"
             self.text(image, "ALPS / A TRAVEL ALMANAC", 53, 38, 10, color=muted, tracking=2)
-            self.text(image, year, 52, 101, 29, "fraunces", ink)
+            if draw_date:
+                self.text(image, year, 52, 101, 29, "fraunces", ink)
             self.text(image, "/", 137, 99, 31, "fraunces-italic", accent)
-            self.text(image, month, 165, 101, 29, "fraunces", ink)
+            if draw_date:
+                self.text(image, month, 165, 101, 29, "fraunces", ink)
             self.text(image, "/", 219, 99, 31, "fraunces-italic", accent)
-            self.text(image, day, 250, 65, 92, "fraunces", ink)
+            if draw_date:
+                self.text(image, day, 250, 65, 92, "fraunces", ink)
             self.line(image, [(53, 156), (360, 156)], "#738379", .5)
             self.text(image, stop.name, 50, 182, 57, "fraunces-italic", ink, max_width=560)
             self.text(image, stop.name_zh, 55, 252, 25, "wenkai", ink, tracking=2)
