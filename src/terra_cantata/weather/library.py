@@ -60,13 +60,24 @@ class WeatherLibrary:
     def compile(self, source, target, *, at=0, seed=1, replacements=None, disabled=()):
         if source not in self.states or target not in self.states:
             raise ValueError("Source and target must be explicit known weather states")
+        return self._compile(source, target, at=at, seed=seed, replacements=replacements, disabled=disabled)
+
+    def compile_entry(self, target, *, at=0, seed=1, replacements=None, disabled=()):
+        """Enter the first scene without inventing a previous weather observation."""
+        if target not in self.states:
+            raise ValueError("Target must be an explicit known weather state")
+        return self._compile(None, target, at=at, seed=seed, replacements=replacements, disabled=disabled)
+
+    def _compile(self, source, target, *, at, seed, replacements, disabled):
         start = seconds(at)
         if start < 0 or not isinstance(seed, int):
             raise ValueError("Start must be nonnegative and seed an integer")
         replacements, disabled = dict(replacements or {}), frozenset(disabled)
-        old = self._components(source, replacements, disabled)
+        old = self._components(source, replacements, disabled) if source else {}
         new = self._components(target, replacements, disabled)
-        recipe_id = "continue" if source == target else self._routes[(source, target)]
+        entry_recipes = {"sunny": "break_clouds", "partly_cloudy": "gather_clouds", "overcast": "gather_clouds",
+                         "rain": "rain_entry", "snow": "snow_entry"}
+        recipe_id = entry_recipes[target] if source is None else "continue" if source == target else self._routes[(source, target)]
         recipe = self._spec["recipes"][recipe_id]
         lead, duration, content_open = (seconds(recipe[key]) for key in ("lead_seconds", "duration_seconds", "content_open_seconds"))
         if not 0 <= lead <= content_open <= duration or (source != target and lead <= 0):
@@ -107,7 +118,9 @@ class WeatherLibrary:
             if not 0 <= begin < peak <= release < end <= duration:
                 raise ValueError("Invalid transition pulse envelope")
             pulses.append(Pulse(component, begin, peak, release, end))
-        available = set(self._spec["states"][source]["components"]) | set(self._spec["states"][target]["components"]) | {x["instance_id"] for x in recipe.get("pulses", [])}
+        available = set(old) | set(self._spec["states"][target]["components"]) | {x["instance_id"] for x in recipe.get("pulses", [])}
+        if source:
+            available |= set(self._spec["states"][source]["components"])
         if (set(replacements) | disabled) - available or set(replacements) & disabled:
             raise ValueError("Overrides must refer to enabled, known component instances")
         if source != target:
@@ -117,5 +130,5 @@ class WeatherLibrary:
         payload = {"library": self._spec, "source": source, "target": target, "start": str(start), "seed": seed,
                    "tracks": [asdict(track) for track in tracks], "pulses": [asdict(pulse) for pulse in pulses]}
         fingerprint = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
-        return WeatherPlan(source, target, recipe_id, start, lead, duration, content_open,
+        return WeatherPlan(source or "entry", target, recipe_id, start, lead, duration, content_open,
                            seed, tuple(tracks), tuple(pulses), fingerprint)

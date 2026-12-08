@@ -1,5 +1,5 @@
 {
-  "status": "weather_composer_contract_implemented_renderers_pending",
+  "status": "complete_weather_rendering",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -25,7 +25,7 @@
     "general shared presentation layout and themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Migrate 2D cloud/light effects and native Blender terrain weather into explicit renderer bindings; validate overcast-to-sunny, sunny-to-rain and sunny-to-snow samples without album dependencies, then attach optional content reveal signals. Full-route integration remains pending.",
+  "next_step": "Finish the sequential Cycles passes, assemble six-stop film and eight-family weather anthology, verify encoded output and publish local preview links.",
   "weather_design_requirements": {
     "recorded_on": "2026-12-08",
     "source": "explicit_user_instruction",
@@ -43,7 +43,7 @@
     "terrain_geometry_alone_counts_as_3d_weather": false,
     "validate_visible_depth_in_final_composite": true,
     "presentation_trigger": "arrive, place flag, then reveal local weather and photo",
-    "implementation_status": "album-independent composer, effect registry, replacement/disable contracts and directed recipe library implemented; concrete render bindings and visual animation set pending",
+    "implementation_status": "10 concrete effect render handlers, explicit first entry, six-stop host and photo/calendar integration implemented; complete native weather render in progress",
     "transition_selection": "directed source and target weather pair",
     "target_3d_changes_after_2d_lead": true,
     "sunny_hold_requires": [
@@ -476,7 +476,7 @@
     }
   ],
   "weather_composer": {
-    "status": "control_plans_and_plugin_contract_implemented",
+    "status": "concrete_renderers_and_full_route_implemented_rendering",
     "guide": "docs/weather-composer.md",
     "library": "presets/weather-library.v1.json",
     "core": [
@@ -506,7 +506,7 @@
     ],
     "validation": {
       "new_unit_tests": 14,
-      "total_unit_tests": 61,
+      "total_unit_tests": 70,
       "all_directed_and_same_state_pairs": 25,
       "stdlib_only_cli": "passed with python3 -S",
       "renderer_preflight": "missing implementations fail before any dispatch",
@@ -515,16 +515,40 @@
         "artifacts/weather-library-v1/clouds-to-sun.json",
         "artifacts/weather-library-v1/sunny-to-rain.json",
         "artifacts/weather-library-v1/sunny-to-snow.json"
-      ]
+      ],
+      "new_complete_pipeline_tests": 9
     },
     "not_implemented": [
-      "concrete effect render handlers migrated from legacy scenes",
-      "new visual weather-transition samples",
-      "initial entry and full-route weather track integration",
-      "component editing UI"
+      "component editing UI",
+      "adapters for other terrain scenes"
     ],
     "visual_approval": false,
     "new_video_rendered": false,
-    "validated_at_utc": "2026-12-08T17:28:54.013987+00:00"
+    "validated_at_utc": "2026-12-08T17:28:54.013987+00:00",
+    "rendering_spec": "artifacts/weather-complete-v1/spec.json"
+  },
+  "weather_complete": {
+    "status": "rendering",
+    "guide": "docs/weather-rendering.md",
+    "full_film_seconds": 60.916666666666664,
+    "gallery_seconds": 44,
+    "blender_workers": 1,
+    "film_native_weather_fps": 24,
+    "gallery_native_weather_fps": 12,
+    "resolution": [
+      2560,
+      1440
+    ],
+    "world_pass_resolution": [
+      1280,
+      720
+    ],
+    "world_pass_engine": "CYCLES",
+    "ground_beauty": "approved cached Cycles world",
+    "cloud_occlusion": "sampled original terrain holdout",
+    "confirmed_precipitation": "Neuschwanstein snow only",
+    "legacy_project_modified": false,
+    "visual_approval": false,
+    "updated_at_utc": "2026-12-08T17:59:10.876264+00:00"
   }
 }
