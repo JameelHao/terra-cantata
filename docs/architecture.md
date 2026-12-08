@@ -180,7 +180,7 @@ UI 展示阶段、完成帧数、复用帧数和基于近期实际速度的剩�
 
 ```text
 apps/editor/                         # 浏览器编辑器，后续实现
-src/journey_studio/
+src/terra_cantata/
   domain/                           # 模型、契约、引用和精度
   media/                            # 素材与来源
   geography/                        # 地理数据、地表、路径

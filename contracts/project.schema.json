@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Journey Studio project design contract v0.1",
+  "title": "Terra Cantata project design contract v0.1",
   "description": "Design-stage input contract. Cross references, temporal relationships and evidence are checked separately.",
   "type": "object",
   "additionalProperties": false,

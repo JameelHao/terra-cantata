@@ -1,10 +1,25 @@
-# Journey Studio
+# Terra Cantata · 大地咏歌
+
+让山川成为舞台，让旅途成为乐章。
 
 把旅行地点、照片和时间线，制作成有地形、季节、天气和镜头运动的 Blender 旅行影片。
 
 当前是**仓库与架构设计阶段**。已建立数据契约、六站真实示例、模块边界和迁移计划；浏览器界面、服务端与通用渲染器尚未实现。
 
 第一版按本机运行设计：浏览器负责编辑，Python 管理项目与任务，Blender 负责三维画面，FFmpeg 负责成片。默认同一时间只运行一个 Blender 渲染任务。
+
+项目目录名为 `terra-cantata`，计划中的 Python 包名为 `terra_cantata`。Terra Cantata 的寓意是把大地上的旅行编成乐章。
+
+## 建立本机与 GitHub 项目
+
+在已登录 GitHub CLI 的终端中运行：
+
+```sh
+python3 tools/setup_repository.py --dry-run
+python3 tools/setup_repository.py
+```
+
+脚本默认把当前已提交项目复制到 `~/codes/terra-cantata`，创建私有仓库 `JameelHao/terra-cantata`，推送 `main` 并核对远程提交。已有目录或远程仓库包含不同内容时会停止，不覆盖。个人素材映射只复制到本机，不进入 Git。
 
 ## 从哪里看
 

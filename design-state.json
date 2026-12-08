@@ -17,7 +17,6 @@
     "persistent render queue"
   ],
   "legacy_project_modified": false,
-  "remote": null,
   "next_step": "Implement the pure-Python project model and cue compiler, then extract Blender modules against the V12 reference.",
   "validated_at_utc": "2026-12-07T19:32:43.007147+00:00",
   "validation": {
@@ -28,5 +27,11 @@
     "duration_seconds": 44,
     "frame_count": 1056,
     "command": "python3 tools/check_contracts.py"
-  }
+  },
+  "project_name": "Terra Cantata",
+  "project_name_zh": "大地咏歌",
+  "repository_slug": "terra-cantata",
+  "desired_checkout": "~/codes/terra-cantata",
+  "github_owner": "JameelHao",
+  "project_named_at_utc": "2026-12-08T09:08:47.512339+00:00"
 }

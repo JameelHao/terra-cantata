@@ -2,7 +2,7 @@
 
 ## 现状与保留基准
 
-现有实现位于相邻的 `alps-3d`。其 README 主要记录早期 V7；当前有效进度以 `research/session-state.json` 和 `renders/production-v12/render-status.json` 为准。
+现有实现位于本机 `~/movie/alps-3d`；通过本机素材映射连接，不依赖它与本仓库相邻。其 README 主要记录早期 V7；当前有效进度以 `research/session-state.json` 和 `renders/production-v12/render-status.json` 为准。
 
 视觉基准是已交付 V12：44 秒、2560×1440、24 fps、1056 帧；完整照片、冬到春、渐隐路线、到站旗子、小云及用户确认的新天鹅堡降雪。片尾保留六面旗子。
 
