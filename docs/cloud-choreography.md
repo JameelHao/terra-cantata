@@ -1,48 +1,53 @@
-# 双层云动作修订
+# Cloud formation, parting and departure
 
-这次修订针对用户指出的缺陷：2D 云幕与 3D 山间云都要有形成、聚拢、拨开和退场动作；不能只做透明度变化。科莫、萨尔茨堡由用户确认均为阴天。两种拨云动作揭示内容之后仍保留山间低云，不产生晴天光束。
+Both the 2D curtain and native 3D terrain clouds need authored formation, gathering, parting and spatial exits. Opacity changes alone are insufficient. Como and Salzburg are user-confirmed overcast: revealing content retains low terrain clouds and does not introduce sunny light shafts.
 
-样片为两段各 8 秒的独立动作研究。科莫展示聚云形成，萨尔茨堡展示错层拨开；两段末尾分别展示近云沿风掠过、山间云在真实空间中离开。样片使用到站后的固定相机、真实照片和原来的年月日版式；不替换既有 61 秒完整行程。
+The motion study has two eight-second fixed-camera segments. Como gathers a bank; Salzburg parts staggered layers. Near clouds sweep with the wind on departure while native clouds leave through real space. The study uses real photos and the selected date treatment, but does not replace the complete route.
 
-## 动作与渲染
+## Implementation
 
-| 部分 | 实现 |
+| Part | Implementation |
 | --- | --- |
-| 共同时间与动作 | `weather/cloud_choreography.py` 的不可变 `CloudChoreography`；独立于照片和 Blender，任意跳帧可复现 |
-| 2D 云团 | 六组独立的云团，远、中、近有不同起步时间、曲线、尺寸、旋转与清晰度；主要入场和退出由位移完成 |
-| 3D 山间云 | `WorldWeatherRenderer.apply(..., cloud_motion=cue)` 让四组实际体积云沿空间路径汇聚、错层展开；同步改变高度、体积尺寸及噪声形态 |
-| 深度 | 云的合成坐标按到站参考相机投射到地球上方的真实三维位置；后续镜头移动不会拖着云走，保留地形遮挡与视差，3D 云不替换成贴片 |
-| 阴天光照 | 在原 Blender 场景内给两张地形底片重新设置宽角度低强度日光及柔和环境光，再渲染云体积；没有晴天光束 |
-| 照片 | 等云幕开始拨开后出现；近景云能遮住照片边缘，沙盘云保持在地图里 |
+| Shared motion | Immutable `CloudChoreography` in `weather/cloud_choreography.py`; independent of photos and Blender, deterministic under seeking |
+| 2D banks | Six independently moving far/middle/near banks with stagger, curves, size, rotation and focus; position drives entry and exit |
+| Terrain clouds | `WorldWeatherRenderer.apply(..., cloud_motion=cue)` moves four native volume groups while changing altitude, scale and noise evolution |
+| Depth | Project motion using the arrival reference camera into elevated Earth coordinates. Later camera motion produces parallax instead of dragging clouds along the screen. Retain terrain holdout occlusion. |
+| Study lighting | Two cached terrain stills were freshly rendered with broad low-intensity sunlight and diffuse overcast environment light |
+| Photos | Reveal after the curtain starts opening; near clouds can cross photo edges while native clouds remain in the map |
 
-原生天气按 24 fps 渲染，1280 × 720、16 samples、Cycles/Metal；地形底片和最终合成为 2560 × 1440。2D 云团来自四张单独渲染的 Cycles 体积云资产，48 samples，透明边缘在预乘透明度空间平滑。
+The native study is 24 fps, 1280 × 720, 16 samples with Cycles/Metal. Ground and final composition are 2560 × 1440. Four separate Cycles cloud-bank assets use 48 samples and premultiplied-alpha edge cleanup.
 
-地形与云层都按阴天布光，云由地形遮挡；分层渲染仍不计算新云对地形的动态投影。这是当前样片的边界，不宣称已完成整片共享光照求解。
+The study terrain and clouds share overcast direction, and terrain occludes clouds. The layered approach does not compute new dynamic cloud shadows on the original terrain. It is not a complete shared-lighting solve for the full film.
 
-## 运行
+## Run the independent study
 
 ```sh
 python3 tools/build_cloud_motion_study.py
 ```
 
-每次只启动一个 Blender 渲染任务，统一使用 `--factory-startup`。素材、原生帧均保留；帧文件带 SHA-256 校验和渲染输入摘要。重跑优先使用完整且校验通过的结果。正常阶段结束时 Blender 会退出，不是逐帧重启。
+Use one Blender task at a time with `--factory-startup`. Assets and native frames retain SHA-256 manifests and input provenance. Valid caches are reused. Blender exits normally at the end of a stage; it is not restarted for each frame.
 
-输出目录：`artifacts/cloud-choreography-v2/`。主输出为 `cloud-motion-como-salzburg-16s-1440p.mp4`。
+Output: `artifacts/cloud-choreography-v2/cloud-motion-como-salzburg-16s-1440p.mp4`.
 
-## 验证与状态
+## Historical study verification
 
-新动作的七项测试覆盖 2D 先导、真实位置和形态变化、云幕清空后低云常驻、空间退场、无透明度替代主动作、两个方向的区别、随机跳帧及无效时序拒绝。
+Seven motion tests cover the 2D lead, spatial and shape changes, native clouds persisting after the curtain clears, spatial exit, non-opacity-led motion, distinct directions, deterministic seeking and invalid timing rejection.
 
-渲染中断不代表代码测试通过就可以交付；必须继续核对最终 MP4 中的动作、照片可读性、地形遮挡、无黑帧及字幕位置。视觉认可仍由用户评看片确认。
+The historical study completed 384 native frames and a 16-second MP4. At that point 78 tests and project contracts passed. Full decoding, frame count, no black frames, overcast without beams, measured native movement, persistence and exit were verified. Encoded frames were inspected; `verification.json` records the checks. Technical validation does not replace the user's visual review.
 
-本次已完成 384 张原生帧和 16 秒 MP4；78 项测试及项目契约校验通过。视频完整解码、帧数、无黑帧、阴天无光束、原生体积云实际位移、常驻与空间退场检查均通过。最终 MP4 已抽帧检查；报告保存在输出目录的 `verification.json`。
+Historical SHA-256: `eb50a9eff19d037f6b90b54c57114f321b41f3fb78cc2153ed3e27369d183818`. [Local playback](http://localhost:3002/api/projects/alps-loop/preview/assets/cloud-motion-como-salzburg-16s-1440p.mp4). This fixed-camera study cannot substitute for a film containing geographic travel.
 
-视频 SHA-256：`eb50a9eff19d037f6b90b54c57114f321b41f3fb78cc2153ed3e27369d183818`。本机预览：[16 秒双层云动作](http://localhost:3002/api/projects/alps-loop/preview/assets/cloud-motion-como-salzburg-16s-1440p.mp4)。这是固定机位研究，不能替代有路线的正式影片。
+## Complete-route integration
 
-## 接回完整路线
+`compile_journey(..., cloud_choreography=True)` attaches a cloud presentation cue to arrival without fabricating weather changes. Como gathers clouds, Salzburg parts them, Hallstatt gathers, Neuschwanstein gathers into snow, and Turin/Lake Maggiore part the banks.
 
-`compile_journey(..., cloud_choreography=True)` 为到站事件附加独立云动作，天气状态本身仍按真实来源延续。科莫聚云、萨尔茨堡拨云、哈尔施塔特聚云、新天鹅堡聚云接雪、都灵及马焦雷湖拨云；同天气到站不虚构天气转换。
+The compositor reads the original animated world frame for every output frame. Flights, speed and route trails remain intact. About 0.35 seconds after arrival, 2D clouds lead; native 3D formation follows. Photos wait for both weather and curtain gates. Spatial exits finish before the next flight. All 96 closing panorama frames and visited flags remain. Unchanged date and photo passes can be reused after hash verification.
 
-合成器逐帧读取原来的动画世界画面，飞行速度及路线尾迹保持不变。到站约 0.35 秒后 2D 云先行，3D 云随后形成；照片同时等待天气与云幕的展示条件。退出以空间移动完成，下一段飞行不叠天气，最后保留全部 96 帧插旗全景。原来的日期和照片卡经摘要核对后复用。
+Seven integration regressions brought the suite to 85 tests. Native Blender setup was checked at 18 states across six stops, including cloud presence, snow and reference-camera anchoring, without rendering images or writing the original `.blend`. Full integration code is complete; the new MP4 and visual acceptance remain pending.
 
-本次新增 7 项集成回归检查，总计 85 项测试通过。真实 Blender 场景检查覆盖六站共 18 个时刻，验证体积云、雪粒与参考相机定位；没有调用出图渲染，也没有修改源 `.blend`。新版完整影片的代码已接通，MP4 重渲染及最终视觉验收待进行。运行 `python3 tools/build_weather_film.py --skip-prepare` 可继续本机已准备好的新版构建。
+Current source uses English captions. Prepare again after a language or preset change so the spec and cache fingerprints match, then render:
+
+```sh
+python3 tools/build_weather_film.py --prepare-only
+python3 tools/build_weather_film.py --skip-prepare
+```

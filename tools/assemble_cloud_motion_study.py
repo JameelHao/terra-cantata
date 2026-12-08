@@ -37,8 +37,8 @@ class CloudStudy:
             self.type.text(label,'/',219,99,31,'fraunces-italic','#996447')
             self.type.line(label,[(53,156),(360,156)],'#738379',.5)
             self.type.text(label,visit['name'],50,182,57,'fraunces-italic','#263d40')
-            self.type.text(label,visit['label']+' · 阴天',55,252,22,'wenkai','#3c5358',tracking=2)
-            self.type.text(label,'聚云 · 云层形成' if scene['kind']=='gather' else '拨云 · 错层展开',55,301,15,'wenkai','#3c5358')
+            self.type.text(label,'OVERCAST',55,252,22,'grotesk','#3c5358',tracking=2)
+            self.type.text(label,'Clouds gather' if scene['kind']=='gather' else 'Clouds part',55,301,15,'grotesk','#3c5358')
             self.type.text(label,'TERRA CANTATA / CLOUD MOTION STUDY',57,688,9,'grotesk','#4c6267',tracking=1)
             self.type.text(label,'EARTH: NASA / TERRAIN: MAPZEN · AWS / © OPENSTREETMAP CONTRIBUTORS',1224,694,6,color='#4c6267',align='right')
             self.labels[key]=label

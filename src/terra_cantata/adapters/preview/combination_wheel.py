@@ -44,7 +44,7 @@ class CombinationPreview:
             left, top, right, bottom = font.getbbox(text)
             image = Image.new("RGBA", (max(1, right - left), max(1, bottom - top)))
             ImageDraw.Draw(image).text((-left, -top), text, font=font, fill=self.color(color))
-            target_height = height if height is not None else size * .88 if role == "cjk" else None
+            target_height = height
             if target_height:
                 ratio = self.px(target_height) / image.height
                 image = image.resize((max(1, round(image.width * ratio)), self.px(target_height)), Image.Resampling.LANCZOS)
@@ -129,7 +129,7 @@ class CombinationPreview:
         if state.drums:
             self.text(image, "Q", wheel["fixed_q_x"], wheel["center_y"] - 12, 31, color="muted", align="CENTER")
         else:
-            self.text(image, state.date_label, self.theme["size"][0] / 2, wheel["center_y"] - 18, 38, "cjk", align="CENTER")
+            self.text(image, state.date_label, self.theme["size"][0] / 2, wheel["center_y"] - 18, 38, "sans", align="CENTER")
         self.text(image, f"{state.visited_count:02d} / {len(self.plan.stops):02d}", self.theme["size"][0] - 28,
                   22, 19, color="muted", align="RIGHT")
         x, y = caption["origin"]
@@ -138,14 +138,14 @@ class CombinationPreview:
             content = caption_for_stop(self.plan.stops[state.current_stop])
             for text, yy, size, role, color in (
                 (content.metadata, y, caption["metadata_size"], "sans", "muted"),
-                (content.title, y + 29, caption["title_size"], "cjk", "ink"),
+                (content.title, y + 29, caption["title_size"], "serif", "ink"),
                 (content.subtitle, y + 81, caption["subtitle_size"], "serif", "muted"),
             ):
                 alpha = state.caption_opacity / state.hud_opacity if state.hud_opacity else 0
                 self.text(captions, text, x, yy, size, role, color, alpha, max_width=caption["max_width"])
         if outro:
-            title = "阿尔卑斯环线" if self.plan.title == "ALPS LOOP" else self.plan.title
-            self.text(captions, title, x, y + 29, caption["title_size"], "cjk", alpha=outro, max_width=caption["max_width"])
+            title = self.plan.title
+            self.text(captions, title, x, y + 29, caption["title_size"], "serif", alpha=outro, max_width=caption["max_width"])
             self.text(captions, f"{len(self.plan.stops)} places, one journey", x, y + 81,
                       caption["subtitle_size"], "serif", "muted", outro, max_width=caption["max_width"])
         clip = Image.new("L", image.size)

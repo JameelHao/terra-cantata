@@ -198,8 +198,8 @@ class CombinationWheelOverlay(WheelOverlay):
         self.text("quarter-prefix", "Q", wheel["fixed_q_x"], cy - 12, 31,
                   self.material("quarter-prefix", "muted"), align="CENTER")
         self.numeric_static.append("quarter-prefix")
-        self.text("unknown-date", "日期待定", width / 2, cy - 18, 38,
-                  self.material("unknown-date", "ink"), "cjk", "CENTER")
+        self.text("unknown-date", "Date pending", width / 2, cy - 18, 38,
+                  self.material("unknown-date", "ink"), "sans", "CENTER")
 
         caption = self.theme["caption"]
         x, y = caption["origin"]
@@ -208,7 +208,7 @@ class CombinationWheelOverlay(WheelOverlay):
             group = []
             for role, body, yy, size, font, color in (
                 ("meta", content.metadata, y, caption["metadata_size"], "sans", "muted"),
-                ("title", content.title, y + 29, caption["title_size"], "cjk", "ink"),
+                ("title", content.title, y + 29, caption["title_size"], "serif", "ink"),
                 ("subtitle", content.subtitle, y + 81, caption["subtitle_size"], "serif", "muted"),
             ):
                 key = f"caption-{index}-{role}"
@@ -221,8 +221,8 @@ class CombinationWheelOverlay(WheelOverlay):
             self.text(key, f"{count:02d} / {len(self.plan.stops):02d}", width - 28, 22, 19,
                       self.material(key, "muted"), align="RIGHT")
             self.count_groups.append(key)
-        self.text("outro-title", "阿尔卑斯环线" if self.plan.title == "ALPS LOOP" else self.plan.title,
-                  x, y + 29, caption["title_size"], self.caption_material("outro-title", "ink"), "cjk",
+        self.text("outro-title", self.plan.title,
+                  x, y + 29, caption["title_size"], self.caption_material("outro-title", "ink"), "serif",
                   max_width=caption["max_width"])
         self.text("outro-subtitle", f"{len(self.plan.stops)} places, one journey", x, y + 81,
                   caption["subtitle_size"], self.caption_material("outro-subtitle", "muted"), "serif",

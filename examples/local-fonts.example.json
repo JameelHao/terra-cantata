@@ -1,6 +1,5 @@
 {
   "serif": "/absolute/path/to/RegularLatinSerif.ttf",
   "sans": "/absolute/path/to/RegularSans.ttf",
-  "cjk": "/absolute/path/to/RegularCJK.ttf",
   "digits": "/absolute/path/to/TabularNumerals.ttf"
 }

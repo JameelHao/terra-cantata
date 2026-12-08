@@ -1,41 +1,38 @@
-# 密码锁式滚筒时间轴 v2
+# Independent date drums
 
-年份和季度按数字位独立转动。用户纠正的关键行为是：**2026 Q1 → Q2 时，2026 必须完全静止，只有季度的 1 → 2 转动**。V1 把整行日期一起滚动，已由新版取代。
+The legacy quarter display uses independent year and quarter drums. **During `2026 Q1 → Q2`, all four year digits remain completely still.** The earlier whole-row scroll is retained only as a historical reference. Current output uses English captions and the original English film title.
 
-## 行为与视觉
+## Behavior
 
-- 年份四位与季度分别计算。2025 Q4 → 2026 Q1 只滚年份末位 5 → 6、季度 4 → 1；进位跨过 9 → 0 时连续转动。
-- 同季度换地点，所有数字保持静止。编辑顺序中的重访可以反向滚动；未知日期显示“日期待定”，不借用相邻地点的日期。
-- 滚动使用到站前最多 0.72 秒行进时间，抵达时归位。计数和地名按实际抵达事件更新。
-- 小型深色读数窗、暖白数字、弧面压缩及边缘遮罩取代大块浅色晕染背景。固定字母 Q 不滚动。
-- 地名与国家/季节排在日期下方；离站后面板收起空白字幕区域，下一站抵达后展开。
-- 季节标签读取项目季节轨；日期来自 Visit，不从照片或季度推断实际天气。
+- `2025 Q4 → 2026 Q1` moves only year digit 5→6 and quarter 4→1. Carries across 9→0 stay continuous.
+- A change of place within the same quarter leaves every digit still. Editorial revisits can run backwards.
+- Unknown dates display `Date pending`; they never borrow an adjacent date.
+- Rolling uses at most 0.72 seconds of travel and settles at arrival. Counts and place captions update only after arrival.
+- The fixed Q label does not rotate. A compact dark reading window, warm digits, curved compression and edge masking define the historical v2 style.
+- Place, country and season appear below the date; the caption region collapses after departure.
+- Season labels follow the project season track. Quarter dates do not infer actual weather.
 
-## 验证状态
+The current photo-date presentation is documented in the [Almanac study](../design/date-design-v3/MOTION.md). The quarter wheel remains a compatibility and behavior reference.
 
-纯 Python 状态测试和 CPU 画面检查已通过，包括 Q1 → Q2 期间年份区域逐像素一致、跨年只变化末位、任意顺序跳帧和空白字幕区收起。CPU 样片复用现有 Cycles 地形及照片缓存。
+## Modules
 
-新版 Blender 适配器已实际渲染关键帧。读数窗采用平滑透明，完全不可见的数字、字幕和计数对象退出渲染，避免叠字、字形破碎与邻位数字噪点。CPU 预览用于快速设计审阅，Blender 图层用于影片。原 V12 和已渲染的 V1 样片保留。
-
-## 模块
-
-| 路径 | 职责 |
+| Path | Responsibility |
 | --- | --- |
-| `presentation/timeline/quarter_wheel.py` | 有理数时间、章节、抵达事件、独立数字滚筒状态；不依赖图形环境 |
-| `presentation/captions/place.py` | 中文、外文及国家/季节文字 |
-| `adapters/blender/combination_wheel.py` | 圆柱弧面、固定读数窗、折叠面板与烘焙 |
-| `adapters/preview/combination_wheel.py` | 使用同一状态及主题的 CPU 设计预览 |
-| `presets/combination-wheel.v2.json` | 新版布局、字体尺寸、颜色与运动时长 |
-| `tools/preview_combination_wheel.py` | 复用限定的 V1 缓存生成透明预览图层 |
-| `tools/render_quarter_wheel.py` | 根据主题选择 Blender 适配器，生成独立场景与图层 |
-| `tools/assemble_quarter_wheel.py` | 合成 MP4，校验规格和完整解码 |
-| `tools/check_combination_scene.py` | 检查实际烘焙场景的年份静止、季度旋转、进位、跳帧和隐藏字幕 |
+| `presentation/timeline/quarter_wheel.py` | Rational time, chapters, arrivals and independent drum state |
+| `presentation/captions/place.py` | English place, country and season text |
+| `adapters/blender/combination_wheel.py` | Curved drums, reading mask, collapsing panel and baking |
+| `adapters/preview/combination_wheel.py` | CPU preview using the same state and theme |
+| `presets/combination-wheel.v2.json` | Layout, type sizes, colors and motion |
+| `tools/preview_combination_wheel.py` | Preview over the specific historical V1 cache |
+| `tools/render_quarter_wheel.py` | Native adapter selection and scene/pass generation |
+| `tools/assemble_quarter_wheel.py` | MP4 composition, format and decode checks |
+| `tools/check_combination_scene.py` | Baked-scene checks for stationary digits, carries, seeking and hidden captions |
 
-旧适配器和 `presets/quarter-wheel.v1.json` 保留作对照。每次渲染目录都包含输入、字体和代码的内容指纹。状态按任意秒数或帧独立求值，公共帧号从 0 开始，Blender 帧号从 1 开始。
+Old adapters and `presets/quarter-wheel.v1.json` remain available. Each render directory records input, font and code fingerprints. Evaluation is independent at any time or frame; public frames start at zero, Blender frames at one.
 
-## 本机预览
+## Local preview
 
-字体映射放在 Git 忽略的 `.local/presentation-fonts.json`，参照 `examples/local-fonts.example.json`。`serif`、`sans`、`cjk` 为基本角色，`digits` 是可选数字字体，省略时使用 `sans`。TTC 集合可能默认选择第一种字重；可绑定独立的 Regular 字体文件。
+Bind `serif` and `sans` in the ignored `.local/presentation-fonts.json`, following `examples/local-fonts.example.json`. Optional `digits` defaults to `sans`. A CJK font is no longer required by the English presentation. Font collections can choose an unexpected first face; use a standalone Regular font when needed.
 
 ```sh
 python3 -m pip install -r requirements-design.txt -r requirements-preview.txt
@@ -43,9 +40,9 @@ python3 tools/check_contracts.py
 python3 -m unittest discover -s tests -v
 ```
 
-测试包含 15 项状态检查和 4 项可选画面检查。缺少 Pillow 或本机字体映射时，画面检查明确跳过。
+The original behavior suite included 15 state checks and four optional pixel checks. Pixel checks explicitly skip when Pillow or local fonts are unavailable. Historical tests verified that year pixels stay identical during Q1→Q2, only changed digits turn at a year boundary, random seeking is deterministic, and the unused caption region collapses.
 
-CPU 预览命令使用已经审阅的 V1 缓存；输出影片的第 25–35 秒：
+The following CPU preview reuses the reviewed V1 cache and exports seconds 25–35:
 
 ```sh
 python3 tools/preview_combination_wheel.py \
@@ -56,7 +53,7 @@ python3 tools/preview_combination_wheel.py \
   --out artifacts/combination-wheel-v2 --start 25 --end 35
 ```
 
-`latest.json` 中的 `manifest` 指向本次实际清单。合成时传入清单路径：
+Read the actual manifest from `latest.json`, then assemble:
 
 ```sh
 python3 tools/assemble_quarter_wheel.py \
@@ -65,11 +62,11 @@ python3 tools/assemble_quarter_wheel.py \
   --start 25 --end 35
 ```
 
-该预览会清除 V1 图文帧中的旧 HUD 矩形 `(24,24)-(868,424)`，叠加新版图文，矩形外的照片、字幕等缓存像素继续保留。地形帧完全复用。它仅适用于这一已知缓存，不能当作通用照片或天气合成器；最终版本应从 Blender 场景删除旧对象后生成。
+This compatibility preview clears only the old HUD rectangle `(24,24)-(868,424)` before adding the new layer. Pixels outside that rectangle remain from the historical overlay, so this shortcut can retain old captions and is not the English final-film path. The complete film pipeline builds fresh English presentation artwork. World frames are reused unchanged.
 
-## Blender 验证命令
+## Native scene checks
 
-在允许 Blender 使用本机图形设备的运行环境中，先检查几个关键帧：
+In a runtime that supports local Blender graphics access:
 
 ```sh
 blender -b ~/movie/alps-3d/alps-production-v12-overlay.blend \
@@ -83,19 +80,17 @@ blender -b ~/movie/alps-3d/alps-production-v12-overlay.blend \
   --out artifacts/combination-wheel-v2 --proof-frames 304,313,608,724,776,1045
 ```
 
-确认新场景画面后，将 `--proof-frames ...` 换为 `--start 25 --end 35` 渲染片段；省略范围则渲染完整 44 秒。只运行一个 Blender 进程。
-
-渲染任务结束后，检查实际烘焙场景：
+After inspecting the proofs, replace `--proof-frames ...` with `--start 25 --end 35` for a segment, or omit the range for the 44-second baseline. Run one Blender process at a time.
 
 ```sh
 blender -b artifacts/combination-wheel-v2/overlay-<fingerprint>/quarter-wheel.blend \
   --python-exit-code 1 --python tools/check_combination_scene.py
 ```
 
-Blender 命令应直接调用。当前本机会话的已授权前缀能运行该命令；把 shell 日志重定向附在命令后，会落入无法初始化 Metal 的受限执行环境。
+Historical runs found that direct Blender invocation worked while shell redirection could place execution in a restricted environment where Metal initialization failed. Treat this as an observed environment distinction, not a confirmed Blender root cause.
 
-## 兼容边界
+## Compatibility limits
 
-Blender 兼容适配器要求原始六站内容、照片摘要、镜头时间、帧率与尺寸一致，输入变化时拒绝复用旧世界帧。它保留 V12 的照片几何、照片运动、地图锚点、前景雪和片尾旗子，只删除旧 HUD 与照片下方字幕对象。通用行程编译器、照片模板、浏览器编辑界面仍待实现。
+The legacy adapter verifies the original six-stop content, photo hashes, cues, frame rate and size before reusing world frames. It preserves photo geometry/motion, map anchors, foreground snow and closing flags, and removes the old HUD and photo subtitle objects only in a derived scene. Original V12 files remain unchanged.
 
-输出视频须匹配分辨率、帧率、帧数，并完整解码成功；画面和运动仍需实际审阅。原始 V12 文件不被覆盖。
+Native proofs were rendered and checked for smooth transparency and complete hiding of invisible digits and captions. CPU previews support quick design review; native layers support the film. Verify output dimensions, frame rate, frame count and full decoding, then inspect the actual movement. Generalized itinerary compilation, photo templates and editor UI remain separate work.

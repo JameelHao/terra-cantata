@@ -15,6 +15,6 @@ class PlaceCaption:
 
 def caption_for_stop(stop):
     return PlaceCaption(
-        stop.name_zh, stop.name,
-        f"{COUNTRIES.get(stop.country, stop.country)} · {stop.season.upper()}",
+        stop.name, COUNTRIES.get(stop.country, stop.country),
+        stop.season.upper(),
     )

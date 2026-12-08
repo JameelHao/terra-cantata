@@ -65,16 +65,19 @@ def main():
               'texture':str(texture),'texture_sha256':sha256(texture),'crop':list(crop),'reveal':[0,.5],
               'motion':{'start_z':8.25,'settled_z':8.8,'start_yaw':-10,'settled_yaw':-2.4,'start_scale':.96,'start_drop':.018}}
         card_path=OUT/'cards'/key/'spec.json';write(card_path,card)
-        # Artwork and card motion are unchanged; reuse their verified native
-        # passes instead of needlessly launching Blender again for typography.
+        # Reuse unchanged layers independently: translating a caption does not
+        # invalidate a photo-only native card pass.
         if previous:
             old=next(v for v in previous['visits'] if v['id']==visit.id)
-            if all(old['art'][k]['sha256']==v['sha256'] and sha256(old['art'][k]['path'])==v['sha256'] for k,v in art.items()):
-                old_card=read(old['card_spec'])
-                comparable=dict(card,texture=old_card['texture'])
-                if comparable==old_card and sha256(old_card['texture'])==old_card['texture_sha256']:
-                    art=old['art'];card_path=Path(old['card_spec'])
-        spec['visits'].append({'id':visit.id,'anchor':key,'name':visit.place,'label':place.get('label_zh',place.get('name_zh',visit.place)),
+            for name,layer in art.items():
+                cached=old['art'].get(name)
+                if cached and cached['sha256']==layer['sha256'] and sha256(cached['path'])==layer['sha256']:
+                    art[name]=cached
+            old_card=read(old['card_spec'])
+            comparable=dict(card,texture=old_card['texture'])
+            if comparable==old_card and sha256(old_card['texture'])==old_card['texture_sha256']:
+                card_path=Path(old['card_spec'])
+        spec['visits'].append({'id':visit.id,'anchor':key,'name':visit.place,'label':place['name'],
             'travel':float(visit.travel),'arrival':float(visit.arrival),'departure':float(visit.departure),
             'source_arrival':float(visit.source_arrival),'source_departure':float(visit.source_departure),
             'weather':visit.weather,'recipe':visit.plan.recipe_id,'weather_start':float(visit.plan.start),'lead_end':float(visit.plan.start+visit.plan.lead_end),

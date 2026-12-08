@@ -1,88 +1,84 @@
-# 从 Alps V12 迁移
+# Migration from Alps V12
 
-## 现状与保留基准
+## Baseline
 
-现有实现位于本机 `~/movie/alps-3d`；通过本机素材映射连接，不依赖它与本仓库相邻。其 README 主要记录早期 V7；当前有效进度以 `research/session-state.json` 和 `renders/production-v12/render-status.json` 为准。
+The original implementation is at `~/movie/alps-3d`, accessed through local bindings rather than a required directory relationship. Its README describes early V7 work; `research/session-state.json` and `renders/production-v12/render-status.json` record the later state.
 
-三维画面和行为基准是已交付 V12：44 秒、2560×1440、24 fps、1056 帧；完整照片、冬到春、渐隐路线、到站旗子、小云及用户确认的新天鹅堡降雪。片尾保留六面旗子。照片、字幕和成片时间轴的外观已列为单独的重设计事项，当前旧图文仅作对照。
+The delivered V12 baseline is 44 seconds, 2560 × 1440, 24 fps and 1056 frames. It includes complete photographs, winter-to-spring change, fading routes, arrival flags, small clouds and confirmed Neuschwanstein snowfall. All six flags remain at the end. Presentation styling is being redesigned separately.
 
-| 产物 | SHA256 |
+| Artifact | SHA-256 |
 | --- | --- |
 | V12 MP4 | `dee758ba7eec1e4d05738ea7d7a8ee10b1b150a6e2a1b0fe734338147f1fb92a` |
-| V12 三维场景 | `697bf069a894338326406614e21620fa9fcec2b8690ba85cc7e9124d69987fbe` |
-| V12 修正后图文场景 | `75442a5b2f571f65cb8ff6cb8a249de8aaebca45fa697bfe5fea9d5ecb3dcf55` |
+| V12 world scene | `697bf069a894338326406614e21620fa9fcec2b8690ba85cc7e9124d69987fbe` |
+| Corrected V12 overlay scene | `75442a5b2f571f65cb8ff6cb8a249de8aaebca45fa697bfe5fea9d5ecb3dcf55` |
 
-实际地形高度夸张为 1.8；区域 DEM 准备使用 zoom 11 原始瓦片。路线来自道路网络示意，再投影到显示地表，不能标为用户真实 GPS 轨迹。V12 原始地形补渲 552 帧，另复用 504 帧，说明分层、分段缓存值得保留；具体数字不进入通用渲染器。
+Terrain exaggeration is 1.8 and regional DEM preparation uses zoom-11 source tiles. Routes are road-network illustrations projected onto the displayed surface, not recorded personal GPS tracks. V12 rendered 552 base frames and reused 504, supporting the value of segmented caching; those numbers must not become generic renderer constants.
 
-## 发现的耦合与对应迁移
+## Coupling to remove
 
-| 现状 | 迁移到 |
+| Existing coupling | Target |
 | --- | --- |
-| `create_production_v11.py` 从旧场景复制地球开场，并按 V9 等对象名前缀保留物体 | SceneManifest 和稳定对象 ID；先用受控 baseline adapter，再逐步从参数重建 |
-| V12 默认 1056 帧、24 fps、六站，德国天气直接取索引 3 | Project / Visit / Clip 引用与编译器计算 |
-| 天气 start/end 与照片时刻重复写入 JSON | 从同一 cue 表解析 weather envelope |
-| `profiles` 按六站数组顺序写云形和位置 | 具名 WeatherProfile，加每镜头覆盖设置 |
-| 天气修改带旧名称的太阳对象 | LightingState 组合与对象注册表 |
-| 两个脚本分别设置照片参数与天气 | 共享 RenderPlan、WindState 与语义事件 |
-| 画框位置和安全区写死为 1440p 像素 | 参考画布、锚点和输出比例适配 |
-| macOS Arial 路径、Metal 设备写死 | 字体资产和设备探测；首先验证当前 Mac，再扩平台 |
-| 文件哈希隔离缓存，但受影响帧靠手工列举 | 语义依赖键、自动影响区间与保守失效策略 |
-| 图文部分渲好后才发现淡入淡出缺字 | 保留半透明文字修复，并加入入场/退场实际 MP4 审阅点 |
-| 单帧/帧号修复、输出视频、审核状态混在版本脚本中 | 任务状态、尝试记录、验证清单与产物注册 |
-| 发布目录固定到旧预览项目 | 应用自己的 artifact 存储与 Range 视频端点 |
+| Scene copying and V9/V11 object-name prefixes | SceneManifest and stable IDs, initially behind a controlled baseline adapter |
+| Fixed six-stop order, 1056 frames and Germany at index 3 | Project, Visit and Clip references compiled from data |
+| Duplicate weather and photo timestamps | Shared semantic cues and explicit envelopes |
+| Array-ordered cloud profiles | Named WeatherProfiles with clip overrides |
+| Weather modifying a legacy-named sun | Composed LightingState and object registry |
+| Separate scripts configuring photos and weather | Shared RenderPlan, wind and events |
+| Hard-coded 1440p framing | Reference canvas, anchors and output scaling |
+| System font paths and a fixed Metal device | Explicit font assets and device discovery |
+| Hash-isolated caches with hand-picked dirty frames | Semantic dependencies and conservative invalidation |
+| Text missing during fades | Preserve alpha repairs and review entrance/exit frames in encoded video |
+| Repairs, rendering and review state in version scripts | Jobs, attempts, verification and artifact registration |
+| A legacy preview output directory | Application-owned artifacts and HTTP Range endpoints |
 
-上述提取遵循依赖顺序，不把旧脚本直接按文件夹搬完就视为模块化。
+Extract in dependency order. Moving old scripts into folders alone does not establish modularity.
 
-## 阶段与完成标准
+## Stages and acceptance
 
-### 0. 设计仓库（当前）
+### 0. Contracts and presentation foundations
 
-交付：架构文档、模块边界、项目 Schema、六站示例、现有镜头时刻、来源摘要、数据检查工具。本阶段不启动重渲。
+Architecture, module boundaries, schema, six-stop example, timing baseline, provenance and validation tools are established. Presentation now has photos, captions and timeline modules. Independent date drums, photo cards and the weather host have implementations; generalized services and UI remain planned.
 
-新增 `presentation/photos`、`presentation/captions`、`presentation/timeline` 模块骨架，以及共享布局、主题边界。先与用户共同设计照片、字幕和时间轴，再生成视觉样稿；当前不将模块骨架视为已实现的渲染功能。
+The six-stop baseline must continue to compile to 44 seconds with valid references and unchanged weather evidence. Describe unimplemented UI and generalized render functions explicitly.
 
-当前增量：[滚轮与地名字幕](quarter-wheel.md)已从整行季度滚动修正为密码锁式独立数字滚筒。V2 已通过 V12 Blender 兼容适配器生成关键帧，并提供 CPU 快速设计预览。三维缓存和完整照片继续复用；通用编译器、照片模板与其他场景模块仍按后续阶段提取。
+### 1. General data model and director
 
-验收：示例所有引用成立，天气事实不被推断覆盖，编排出的六站关键时刻与 V12 一致，总长 44 秒。UI 和通用渲染模块明确标为待实现。
+Implement ordinary-Python projects, asset indexes, cues, SeasonTrack and RenderPlan. CLI and editor should call the same use cases.
 
-### 1. 数据模型与编排器
+Acceptance covers one or six stops, revisits, quarter-only and exact dates, rational frame rates and different aspect ratios. Ordering, photo duration and seasonal transitions must be editable with explicit boundary rounding. No hard-coded six-stop or 1056-frame assumption belongs in the general compiler.
 
-实现普通 Python 的 Project、素材索引、cue 编排、SeasonTrack 和 RenderPlan。CLI 与未来界面调用同一用例。
+### 2. Blender adapters and visual alignment
 
-验收：一站、六站、重访、仅季度日期、精确日期、不同 fps/宽高比都能校验；顺序、照片停留和季节转换可改；边界舍入明确。示例仍计算出 V12 的 44 秒，且没有写死六站或 1056 帧。
+Import the baseline through read-only bindings and declare its versioned dependencies. Extract surface sampling, camera, flags, routes, seasons and weather incrementally. Move the agreed presentation design into its module while preserving full photos, event coordination and alpha fixes. The eventual scene builder should not require replaying every historical V7→V9→V11→V12 patch.
 
-### 2. Blender 适配与视觉对齐
+Review representative stills, a five-second German snow passage, lake-region cloud transitions, the six-flag ending, then the complete film. Keep native 1440p as the quality baseline and retain references before editing presets.
 
-先让旧项目通过只读绑定导入；保留版本摘要，并显式声明该兼容模式依赖的基准文件。分批提取地表采样、相机、旗子、路线、季节、天气。图文部分按共同确认后的新方案迁移到独立 presentation 模块，同时保留完整照片、事件联动和文字透明度修复。最终生成场景从稳定数据和预设构建，不依赖连续运行 V7→V9→V11→V12 的历史补丁链。
+### 3. General render jobs
 
-验收顺序：代表静帧 → 德国 5 秒雪景 → 湖区云影与入退场 → 片尾六旗 → 六站整片。沿用原生 1440p 作为质量基线；修改预设前保留基准参考。
+Implement persistent jobs, sequential workers, exit detection, recovery, layered caching, assembly and verification. Estimate affected ranges and cost before freezing an input revision.
 
-### 3. 通用渲染任务
+Changing a photo should not rerender the world. Physical cloud changes affect weather and shadows. Flag changes can affect the ending. Duration changes recompute subsequent cues. Recovery must not mix incomplete PNGs, old scene frames or draft quality with final output. Completion requires decoding and integrity checks.
 
-实现持久化任务、串行 worker、进程退出检测、断点续渲、分层缓存、合成和验证。参数变化时先给出影响范围和耗时估计，提交后冻结输入。
+### 4. Local visual editor
 
-验收：换照片不触发 world 重渲；缩云触发有云阴影的 world 时段；改旗子会影响已到访后的片尾；改某段时长会重算后续时刻。中断后不混入半张 PNG、旧场景帧或低清草稿。只有通过视频解码与完整性校验才进入 completed。
+Implement open/save, photo import, visit order, shot duration, season/weather controls, preview tiers and job status. Users should be able to replace a photo, resize clouds, add confirmed German snow and adjust a stop duration without editing scripts.
 
-### 4. 本机可视化编辑
+Jobs must survive browser refresh. Import, editing, preview and export should form a complete workflow. A seventh stop must not require engine changes. Import the full 19-stop itinerary only after verifying each stop's photos and weather.
 
-实现项目打开/保存、照片导入、到访顺序、镜头时长、季节天气、三档预览和作业面板。使用者可以在界面完成“换照片、缩小云、给德国加雪、调整一站停留时间”四个操作，无需改脚本。
+## Visual requirements
 
-验收：浏览器刷新后任务仍存在；导入、编辑、预览和导出形成完整闭环；新增第七站时引擎无代码改动。然后导入完整 19 站行程，逐站确认照片与天气，而非自动继承六站示例的设置。
+1. Globe and regional terrain share season state; shorelines and terrain boundaries join continuously, and LODs do not overlap.
+2. Flags appear only after arrival, remain in the ending and do not duplicate on revisits.
+3. Routes follow displayed terrain with short fading trails, and their source type is explicit.
+4. Photos preserve their aspect ratio; titles remain complete during entry, hold and exit.
+5. Clouds, snow, photos and wind coordinate. Local weather clears before the final panorama; color and alpha composition remain consistent.
+6. Keep the approved pale relief and Cycles lighting. A layout draft is not a final-quality substitute.
+7. Decode the complete MP4, inspect actual motion and verify HTTP Range playback. Stills alone are insufficient.
 
-## 必须守住的画面条件
+Visual differences can use relative tolerances; different GPUs and drivers do not guarantee identical pixels. The current native baseline is Blender 5.2.2 with Metal. Validate additional environments with separate samples.
 
-1. 地球与地区地表使用同一季节状态，湖岸与地形边界连续；LOD 切换不叠加两层地表。
-2. 旗子到站后才出现，片尾所有已到访地点仍可见；重访不重复插杆。
-3. 路线随显示地表变化、短尾迹渐隐，不积累成线网；路线来源类型明确。
-4. 原照片保持完整比例；标题在淡入、停留、淡出三个阶段都完整。
-5. 云、雪、照片与风向联动，片尾清除局部天气遮挡；世界和图文图层的颜色合成保持一致。
-6. 地形采用现有浅色浮雕风格、Cycles 光影；正式质量不能用构图草稿代替。
-7. 最终 MP4 完整解码、实际片段审阅与 HTTP Range 播放可用；静帧审阅不能代替运动检查。
+## Benefits and limits
 
-风格与运动可以做相对误差比较；GPU/驱动跨设备渲染不保证像素完全相等。先锁定当前 Blender 5.2.2 / Metal 的基准环境，兼容性通过单独样片确认。
+Modularity reduces unrelated rerenders, coordinates shared state, supports recovery and improves repeatability. It does not make a Cycles volume frame intrinsically faster at unchanged quality. Optimize invalidation, preview tiers, geographic caches and measured render settings in that order.
 
-## 预期收益与边界
-
-模块化可以减少无关重渲、统一联动、自动恢复、稳定批量输出。它不会让相同质量的 Cycles 体积云单帧计算自动变快。速度优化依次来自影响范围、合适的预览档、地理数据缓存、以及有证据的渲染参数优化。
-
-没有在设计阶段给实现天数承诺。阶段 1 和代表性片段的实际开发/渲染测量完成后，才能给可靠排期。
+Reliable implementation estimates require measured development and rendering of the general model and representative scenes; the architecture does not promise an unmeasured schedule.

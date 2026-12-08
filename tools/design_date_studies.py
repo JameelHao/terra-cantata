@@ -26,12 +26,12 @@ COUNTRIES = {"IT": "ITALY", "AT": "AUSTRIA", "DE": "GERMANY", "CH": "SWITZERLAND
 FONT_FILES = {
     "fraunces": "Fraunces.ttf", "fraunces-italic": "Fraunces-Italic.ttf",
     "bodoni": "BodoniModa.ttf", "bodoni-italic": "BodoniModa-Italic.ttf",
-    "grotesk": "SpaceGrotesk.ttf", "wenkai": "LXGWWenKai-Regular.ttf",
+    "grotesk": "SpaceGrotesk.ttf",
 }
 STYLES = [
-    {"id": "almanac", "letter": "A", "name": "山行年鉴", "subtitle": "THE TRAVELLER’S ALMANAC", "font": "Fraunces + 霞鹜文楷", "description": "有个性的衬线数字、轻盈地名、象牙白照片留边。日期像旅行札记的一部分。", "motion": "年、月、日独立；仅变化的数字沿窄遮罩上移，0.45 秒归位。", "recommended": True},
-    {"id": "swiss", "letter": "B", "name": "山野坐标", "subtitle": "SWISS FIELD INDEX", "font": "Space Grotesk + 霞鹜文楷", "description": "完整日期在同一行，几何字形配一笔朱红标记，照片保持直角和清晰边界。", "motion": "数字只在自身格位内切换；基线和分隔点固定，同年不移动年份。", "recommended": False},
-    {"id": "cinema", "letter": "C", "name": "光的底片", "subtitle": "A PHOTOGRAPHIC JOURNAL", "font": "Bodoni Moda + 霞鹜文楷", "description": "细腻的粗细对比与斜体地名，暖白文字、深色地图和克制的底片边注。", "motion": "日期短距离纵移；照片先显影、地名后出现，年份保持独立。", "recommended": False},
+    {"id": "almanac", "letter": "A", "name": "The Traveller's Almanac", "subtitle": "THE TRAVELLER’S ALMANAC", "font": "Fraunces + Space Grotesk", "description": "Expressive serif dates, light italic place names and ivory photo borders, composed like a travel journal.", "motion": "Year, month and day move independently. Only changed digits roll through a narrow mask and settle in 0.45 seconds.", "recommended": True},
+    {"id": "swiss", "letter": "B", "name": "Swiss Field Index", "subtitle": "SWISS FIELD INDEX", "font": "Space Grotesk", "description": "A single-line date, geometric type and a vermilion marker, with crisp rectangular photographs.", "motion": "Each digit turns within its own slot. Baselines and separators stay fixed; the year remains still within the same year.", "recommended": False},
+    {"id": "cinema", "letter": "C", "name": "A Photographic Journal", "subtitle": "A PHOTOGRAPHIC JOURNAL", "font": "Bodoni Moda + Space Grotesk", "description": "High-contrast italic place names, warm white type, a dark map and restrained photographic notes.", "motion": "Dates move over a short vertical arc. Photographs appear before place names; year digits remain independent.", "recommended": False},
 ]
 
 
@@ -134,9 +134,8 @@ class Studies:
         self.text(chrome, "TERRA CANTATA", 54, 680, 9, color=muted, tracking=2)
         self.text(chrome, "EARTH: NASA / TERRAIN: MAPZEN · AWS / © OPENSTREETMAP CONTRIBUTORS", 1230, 694, 6, color=muted, align="right")
         self.text(caption, stop.name, 50, 182, 57, "fraunces-italic", ink, max_width=560)
-        self.text(caption, stop.name_zh, 55, 252, 25, "wenkai", ink, tracking=2)
-        self.text(caption, f"{COUNTRIES.get(stop.country, stop.country)}  /  {stop.season.upper()}", 54, 297, 11, color=muted, tracking=1.6)
-        self.line(caption, [(54, 331), (77, 331)], accent, 1)
+        self.text(caption, f"{COUNTRIES.get(stop.country, stop.country)}  /  {stop.season.upper()}", 54, 259, 11, color=muted, tracking=1.6)
+        self.line(caption, [(54, 293), (77, 293)], accent, 1)
         self.photograph(layers["photo"], photo, "almanac", stop, index, total, place)
         return layers
 
@@ -164,9 +163,8 @@ class Studies:
                 self.text(image, day, 250, 65, 92, "fraunces", ink)
             self.line(image, [(53, 156), (360, 156)], "#738379", .5)
             self.text(image, stop.name, 50, 182, 57, "fraunces-italic", ink, max_width=560)
-            self.text(image, stop.name_zh, 55, 252, 25, "wenkai", ink, tracking=2)
-            self.text(image, f"{country}  /  {stop.season.upper()}", 54, 297, 11, color=muted, tracking=1.6)
-            self.line(image, [(54, 331), (77, 331)], accent, 1)
+            self.text(image, f"{country}  /  {stop.season.upper()}", 54, 259, 11, color=muted, tracking=1.6)
+            self.line(image, [(54, 293), (77, 293)], accent, 1)
         elif style == "swiss":
             ink, muted, accent = "#233733", "#435751", "#b33d27"
             self.rectangle(image, (54, 38, 63, 47), accent)
@@ -175,17 +173,15 @@ class Studies:
             self.line(image, [(54, 154), (438, 154)], ink, .7)
             self.rectangle(image, (54, 153, 92, 155), accent)
             self.text(image, stop.name.upper(), 52, 186, 38, "grotesk", ink, 500, max_width=580)
-            self.text(image, stop.name_zh, 54, 241, 24, "wenkai", ink, tracking=1.5)
-            self.text(image, country, 54, 289, 11, color=ink, weight=500, tracking=2)
-            self.text(image, f"{place['latitude']:.3f}° N / {place['longitude']:.3f}° E", 54, 317, 10, color=muted, tracking=.8)
+            self.text(image, country, 54, 246, 11, color=ink, weight=500, tracking=2)
+            self.text(image, f"{place['latitude']:.3f}° N / {place['longitude']:.3f}° E", 54, 277, 10, color=muted, tracking=.8)
         else:
             ink, muted, accent = "#f3eee1", "#dedbcf", "#d6b17e"
             self.text(image, "ALPS / A PHOTOGRAPHIC JOURNAL", 54, 39, 10, color=muted, tracking=1.7)
             self.text(image, f"{year} / {month} / {day}", 52, 88, 37, "bodoni", ink)
             self.line(image, [(55, 145), (91, 145)], accent, .8)
             self.text(image, stop.name, 48, 177, 76, "bodoni-italic", ink, max_width=590)
-            self.text(image, stop.name_zh, 56, 268, 24, "wenkai", ink, tracking=2)
-            self.text(image, f"{country}  ·  {stop.season.upper()}", 56, 311, 11, color=muted, tracking=1.8)
+            self.text(image, f"{country}  ·  {stop.season.upper()}", 56, 281, 11, color=muted, tracking=1.8)
         self.text(image, "TERRA CANTATA", 54, 680, 9, color=muted, tracking=2)
         self.text(image, "EARTH: NASA / TERRAIN: MAPZEN · AWS / © OPENSTREETMAP CONTRIBUTORS", 1230, 694, 6, color=muted, align="right")
         for text, x0, y0, x1, y1 in self.bounds:
@@ -222,7 +218,7 @@ def main():
         actual = datetime.fromisoformat(capture["date"])
         quarter = f"{actual.year} Q{(actual.month - 1) // 3 + 1}"
         period = visits[stop.visit_id]["when"]["value"]
-        record = {"asset_id": asset_id, "place_id": stop.place_id, "place_name": stop.name_zh,
+        record = {"asset_id": asset_id, "place_id": stop.place_id, "place_name": stop.name,
                   "file_name": photo.name, "sha256": digest, **capture,
                   "user_quarter": period, "matches_user_quarter": quarter == period, "studies": {}}
         frame = math.ceil((stop.photo_start + Fraction(4, 5)) * plan.fps) + 1
@@ -244,8 +240,8 @@ def main():
     board = Image.new("RGB", (1600, 3 * 980), "#f3f0e8")
     for index, style in enumerate(STYLES):
         top = index * 980
-        renderer.text(board, f"{style['letter']}  /  {style['name']}", 30, top / SCALE + 18, 19, "wenkai")
-        renderer.text(board, style["font"], 770, top / SCALE + 25, 10, "wenkai", align="right")
+        renderer.text(board, f"{style['letter']}  /  {style['name']}", 30, top / SCALE + 18, 19, "grotesk")
+        renderer.text(board, style["font"], 770, top / SCALE + 25, 10, "grotesk", align="right")
         image = Image.open(args.out / f"{style['id']}-hallstatt.jpg").resize((1600, 900), Image.Resampling.LANCZOS)
         board.paste(image, (0, top + 80))
     board.save(args.out / "three-directions.jpg", quality=93, subsampling=0)

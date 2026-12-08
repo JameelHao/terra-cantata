@@ -1,66 +1,58 @@
-# 天气效果的统一设计要求
+# Layered weather design requirements
 
-2026-12-08 用户明确要求：
+Every weather effect must combine **native 3D weather, 2D treatment and recognizable far, middle and near depth**. Dates and captions are presentation, not weather. Static terrain alone is not a 3D weather effect.
 
-> 所有的天气效果都要包含3D的以及2D的叠加效果，多层次，不然没任何差异化的东西了
+## Cloud choreography
 
-**这是所有天气预设和后续成片的共同验收要求。每种天气都必须同时包含沙盘场景内的 3D 天气表现、2D 天气叠加，以及可辨认的远、中、近景层次。** 字幕和日期属于排版，不能单独充当 2D 天气效果；已有三维地形也不能单独充当 3D 天气效果。
+The user confirmed overcast weather in Como and Salzburg and required formation, entry, gathering, parting and departure in both layers.
 
-## 最新修订：两层云都必须有动作设计
+- The 2D foreground needs recognizable banks, independent layered movement and occlusion. Haze, cloud shadows and whole-layer fades are not sufficient.
+- Native terrain clouds must gather, open and leave through real space, with volume evolution, different depth/speed and mountain occlusion.
+- Gathering and parting are separately authored motions. Layers share wind and phases while 2D leads and 3D performs its own subsequent action.
+- An overcast reveal clears the foreground curtain while retaining low clouds. Parting does not automatically mean sunshine; do not add sunny shafts to overcast.
+- Weather continuity and arrival presentation are independent. A new arrival may trigger a curtain while overcast continues; changing a photo alone does not repeat arrival.
 
-2026-12-08，用户进一步纠正：**科莫和萨尔茨堡都是阴天；云的形成、进场、聚拢、拨开和退场，2D 与 3D 都要有特点。** 此要求尚未在已交付的 `weather-complete-v1` MP4 中完成，旧片不能作为这项设计已经通过的证据。
+The [16-second study](cloud-choreography.md) demonstrates these motions. Its fixed camera omitted geographic travel, so it is a study only. The complete host now reconnects the original route, flights, flags, date and photos in code. The revised complete MP4 has not yet been rendered.
 
-- 2D 近景云必须有可辨认的云团轮廓、分层移动和遮挡；云影、薄雾或整层透明度变化不足以充当云团进出场。
-- 3D 山间云也必须沿真实空间路径汇聚、舒展、分开与离场；需要体积形态变化、前后速度差及山体遮挡。仅渐显后原地小幅漂动，不满足要求。
-- 「聚云形成」与「拨云散开」分别编排；两层共享风向与动作阶段，2D 先起势，3D 随后展开自身的空间动作。不能把 3D 简化为 2D 转场之后出现的静态背景。
-- 阴天揭示照片时，近景遮挡云拨开，山间低云继续存在；拨云不自动意味着转晴，不生成阳光束。整片地形光照与阴天天气的一致性仍须在实际画面中核对。
-- 天气状态延续与地点展示的云幕动作分别管理。连续阴天不虚构晴→阴变化；新的到站事件仍可以触发有编排的云团揭示。单纯换照片不重复触发到站动作。
+Sunny holds must retain 2D light shafts and small native terrain clouds after the initial transition. Directed changes must depend on both source and target weather; reverse transitions are not the same animation played backwards. See the [weather composer](weather-composer.md).
 
-先按这些条件设计和审看云的运动，再判断是否满足要求；技术测试通过不等于动作设计已经获得用户认可。
+## Spatial relationships
 
-当前已完成[16 秒双层云动作样片](cloud-choreography.md)：2D 云团有独立路径，原生 3D 体积云同步进行空间聚拢、拨开及退场，两地重新按阴天布光。用户指出固定机位研究缺少路线；新版完整行程代码已接回原来的飞行、短尾线、旗子、日期和照片。代码与场景检查已通过，完整影片尚未重渲染，旧成片保留。
-
-后续用户进一步明确：**先有 2D 转场，再加入新天气的 3D 表现；晴天停留必须保留光束与沙盘小云。** 天气变化依据前一种和后一种天气选择动作，形成可组合、可插拔的动画集。同天气延续时不重新转场。独立接口、转换配方与当前实现见[天气编排器](weather-composer.md)。
-
-## 必须保留的空间关系
-
-| 层次 | 作用与要求 |
+| Layer | Requirement |
 | --- | --- |
-| 沙盘内的 3D 天气 | 云、雾、降水或空间光照存在于地形所在的三维场景，尺度和高度与山体对应。现有山间漂浮的小云必须保留，近镜头云幕不能替代它们。 |
-| 照片前后的空间层 | 适合该天气的云团、粒子或光雾在照片后方和前方分层，借助遮挡、透视、移动速度与距离差形成纵深。 |
-| 2D 天气叠加 | 光晕、柔和色光、气氛遮罩、细颗粒等与三维天气同步，增强画面设计感。效果强度服从照片和地形的可读性。 |
+| Native terrain weather | Clouds, fog, precipitation or spatial light belong to the terrain scene and use an appropriate scale and altitude. Foreground curtains do not replace small floating terrain clouds. |
+| Around the photograph | Cloud banks, particles or light occupy distinct layers before and behind content, using occlusion, perspective, speed and distance. |
+| 2D atmosphere | Light shafts, soft color, haze and near particles coordinate with the 3D state while keeping photographs and terrain legible. |
 
-远、中、近景应有不同尺度、速度和清晰度。主云幕退开后，沙盘内的天气仍须有足够的可见时段，不能因换底图、照片出现或合成遮挡而丢失。照片、字幕和日期继续沿用已选设计。
+Depth layers differ in size, speed and sharpness. Native weather must remain visible after the main curtain clears and while the photograph is shown. Keep the selected English typography and independent date behavior.
 
-## 不同天气的表达方向
+## Weather directions
 
-以下是实现方向，尚不表示各天气方案已完成或获视觉认可。
+These directions are design constraints, not claims of final visual acceptance.
 
-| 天气 | 3D 场景表现 | 2D 叠加表现 |
+| State | Native 3D | 2D treatment |
 | --- | --- | --- |
-| 晴天 | 有方向和层次的太阳光、山体明暗、小型漂浮云；按晴天语义控制云量。 | 两三束柔和斜射光持续保留，与三维光源方向一致，并配合轻微空气感。 |
-| 晴间多云／多云 | 沙盘上小型体积云漂移，云团与山体有空间关系；照片周围另有适量的远近云层。 | 随云移动变化的明暗、柔光和气氛过渡。 |
-| 下雪 | 地形周围的体积云、雾和有深度的雪粒，远近雪花具有不同尺度与速度。 | 少量近景细雪、冷色气氛与照片揭示效果。 |
-| 雨／雾等后续天气 | 对应的空间降水、体积雾与场景光照，继续满足三维场景内的表现要求。 | 对应的前景雨丝、湿润光感或柔雾气氛。 |
+| Sunny | Directional light, mountain shading and a small amount of drifting cloud | Two or three sustained soft light shafts and restrained atmosphere |
+| Partly cloudy | Sparse cloud groups with local occlusion and distinct photo-adjacent depths | Moving light/shadow and soft ambient changes |
+| Snow | Volumetric clouds, fog and snow particles with depth and differing speeds | A few larger soft near flakes, cool atmosphere and photo reveal |
+| Rain/fog | Appropriate native precipitation or volume fog and local lighting | Near rain streaks, wet light or layered haze |
 
-各层共享天气状态、风向、光向和时间包络。天气事实仍以用户确认及素材证据为准；设计示例不自动改写实际天气。
+All layers share weather state, wind, light direction and time. Weather observations remain separate from artistic presets. Snow visible in a photo does not establish active snowfall.
 
-## 编排与验收
+## Choreography and acceptance
 
-- 保留原地图飞行、路线和到站落旗；到达地点后才触发当地天气和照片的展示特效。
-- 2D 动作先建立变化征兆，新天气的 3D 参数随后变化。原有天气延续到接替时刻，天气结束状态持续到下一次明确变化。
-- 转换配方同时读取源天气与目标天气；正反方向分别设计，同天气不重复播放入场。效果类型可多次实例化，可替换风格或关闭辅助实例。
-- 必须在最终画面中看得见 3D 天气与 2D 天气共同作用，以及远、中、近景的区别；仅检查场景中存在对象或输出了多个通道不算通过。
-- 云幕进入前、照片展示时、云幕散开后，都要核对沙盘天气的可见性。场景云应随空间和镜头产生正确变化。
-- 共享光照、山体遮挡和投影以实际渲染为准；独立通道没有计算的关系必须记录为待完成，不能把屏幕叠加当成已实现的地形交互。
-- 当前制作继续使用 Blender，并保持单个 Blender 渲染任务顺序执行。
+- Preserve original map travel, trails and arrival flags. Local weather and photo effects begin after arrival.
+- 2D establishes the change before new 3D weather develops. Existing weather persists until replaced; settled weather lasts until a new command or host departure.
+- Recipes read source and target states. Effect types can have multiple instances and replaceable rendering styles; optional components may be disabled without breaking required layers.
+- Verify visible 2D and 3D cooperation in the final video, not merely objects or pass files.
+- Inspect terrain weather before the curtain, during the photo and after the curtain clears. World clouds must respond correctly to camera motion.
+- Record missing cross-pass shadows or lighting interactions honestly. Screen-space treatment is not proof of physical terrain interaction.
+- Continue with Blender and one sequential rendering task at a time.
 
-## 当前实现与待完成
+## Historical implementation notes
 
-`layered-weather-v1` 虽有照片前后的三维云通道，却使用了尚未加入局部天气的 V11.2 世界底图，遗漏 V12 中原有的沙盘云。该样片作为未通过的历史版本保留。
+`layered-weather-v1` had clouds around the photo but used a V11.2 base without local weather, losing terrain clouds. It remains a rejected reference.
 
-`terrain-weather-v2` 的 6 秒修正版已恢复 V12 的沙盘内天气，保留照片前后云层与 2D 氛围。镜头前大云提前散开，降低提亮强度；已从 MP4 核对两处沙盘小云在云幕前、云幕退开后和照片展示时确实可见。底图与场景审计绑定，避免再次换成无云世界。
+`terrain-weather-v2` restored V12 native weather, shortened the large curtain and reduced brightness. Encoded pixels confirmed terrain clouds in six checks around two regions. Its animation order was still rejected because 3D preceded the 2D lead and it lacked a complete transition library.
 
-用户已指出该样片的动画顺序仍不对：三维云先于 2D 转场出现，而且只做了单段切换。它保留为沙盘云恢复的技术参考，不代表新动画集已获认可。
-
-独立编排核心、渲染处理器、完整路线与新版云动作的代码已接通。当前按用户要求先完成代码并提交，下一步才是新版整片渲染和视觉核对。旧样片运行方式见[分层天气](layered-weather.md)，编排接口见[天气编排器](weather-composer.md)，新云动作见[双层云修订](cloud-choreography.md)。
+The current weather core, native handlers, complete route and new cloud controller are connected in code. The latest instruction is to complete and publish code before rerendering the film. Generalized editor UI remains separate work. See [layered weather](layered-weather.md), [composition](weather-composer.md) and [cloud motion](cloud-choreography.md).

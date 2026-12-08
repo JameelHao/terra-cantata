@@ -43,7 +43,7 @@ def main():
         renderer.render(background, photo, "almanac", stop, capture, index,
                         len(legacy_plan.stops), places[stop.place_id], draw_date=False).save(plate)
         cues.append({"asset_id": asset_id, "date": capture["date"], "settled_at": settled,
-                     "place": stop.name_zh, "plate": str(plate), "plate_sha256": sha256(plate),
+                     "place": stop.name, "plate": str(plate), "plate_sha256": sha256(plate),
                      "photo_sha256": sha256(photo), "capture": capture,
                      "world_frame": str(background), "world_frame_sha256": sha256(background)})
     # Fixed slots avoid shifting the retained digits when a narrow 1 appears.

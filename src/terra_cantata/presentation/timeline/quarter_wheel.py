@@ -25,7 +25,6 @@ class Stop:
     visit_id: str
     place_id: str
     name: str
-    name_zh: str
     country: str
     period: str
     chapter: int
@@ -170,7 +169,7 @@ def period_label(when):
         actual = date.fromisoformat(when["value"])
         return f"{actual.year:04d} Q{(actual.month - 1) // 3 + 1}"
     if when["precision"] == "unknown":
-        return "日期待定"
+        return "Date pending"
     raise ValueError("Unsupported date precision")
 
 
@@ -229,7 +228,7 @@ def compile_wheel(project, theme):
             if end <= cues["arrival"]:
                 season = target
         stops.append(Stop(
-            clip["id"], visit["id"], place["id"], place["name"], place["name_zh"],
+            clip["id"], visit["id"], place["id"], place["name"],
             place["country"], period, chapter, season, **cues,
         ))
     closing_start = cursor

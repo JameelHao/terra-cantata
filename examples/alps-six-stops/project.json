@@ -87,7 +87,6 @@
     {
       "id": "como",
       "name": "Como",
-      "name_zh": "科莫",
       "country": "IT",
       "longitude": 9.0852,
       "latitude": 45.8081
@@ -95,7 +94,6 @@
     {
       "id": "salzburg",
       "name": "Salzburg",
-      "name_zh": "萨尔茨堡",
       "country": "AT",
       "longitude": 13.045,
       "latitude": 47.8
@@ -103,7 +101,6 @@
     {
       "id": "hallstatt",
       "name": "Hallstatt",
-      "name_zh": "哈尔施塔特",
       "country": "AT",
       "longitude": 13.646,
       "latitude": 47.562
@@ -111,7 +108,6 @@
     {
       "id": "neuschwanstein",
       "name": "Neuschwanstein",
-      "name_zh": "新天鹅堡",
       "country": "DE",
       "longitude": 10.74944,
       "latitude": 47.5575
@@ -119,7 +115,6 @@
     {
       "id": "turin",
       "name": "Turin",
-      "name_zh": "都灵",
       "country": "IT",
       "longitude": 7.68682,
       "latitude": 45.07049
@@ -127,7 +122,6 @@
     {
       "id": "lake-maggiore",
       "name": "Lake Maggiore",
-      "name_zh": "马焦雷湖",
       "country": "IT",
       "longitude": 8.53174,
       "latitude": 45.88433
@@ -149,7 +143,7 @@
         {
           "condition": "overcast",
           "basis": "user_confirmed",
-          "note": "用户在双层云动作修订中确认：科莫和萨尔茨堡均为阴天。"
+          "note": "The user confirmed overcast weather in both Como and Salzburg."
         }
       ]
     },
@@ -168,7 +162,7 @@
         {
           "condition": "overcast",
           "basis": "user_confirmed",
-          "note": "用户在双层云动作修订中确认：科莫和萨尔茨堡均为阴天。"
+          "note": "The user confirmed overcast weather in both Como and Salzburg."
         }
       ]
     },
@@ -200,7 +194,7 @@
         {
           "condition": "snowfall",
           "basis": "user_confirmed",
-          "note": "用户确认：实际上德国那个下雪了。"
+          "note": "The user confirmed snowfall in Germany."
         }
       ]
     },

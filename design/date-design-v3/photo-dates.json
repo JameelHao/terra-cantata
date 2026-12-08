@@ -6,7 +6,7 @@
     {
       "asset_id": "photo-como",
       "place_id": "como",
-      "place_name": "科莫",
+      "place_name": "Como",
       "file_name": "como-winter.jpg",
       "sha256": "7e215978b1854250da6759ce10503b0fffd57e6e464f28bda7b999523d0a4b7d",
       "date": "2025-12-07",
@@ -26,7 +26,7 @@
     {
       "asset_id": "photo-salzburg",
       "place_id": "salzburg",
-      "place_name": "萨尔茨堡",
+      "place_name": "Salzburg",
       "file_name": "salzburg-winter.jpg",
       "sha256": "77461346c62c5188ee4f1496b46edfa586693b7d1132bd1f383b0f425dedef53",
       "date": "2026-01-24",
@@ -46,7 +46,7 @@
     {
       "asset_id": "photo-hallstatt",
       "place_id": "hallstatt",
-      "place_name": "哈尔施塔特",
+      "place_name": "Hallstatt",
       "file_name": "hallstatt-winter.jpg",
       "sha256": "af471a5aa555d15ab6f8653128e3f3d006e8dc4cb00f1306a8a33c6057231b2c",
       "date": "2026-01-25",
@@ -66,7 +66,7 @@
     {
       "asset_id": "photo-neuschwanstein",
       "place_id": "neuschwanstein",
-      "place_name": "新天鹅堡",
+      "place_name": "Neuschwanstein",
       "file_name": "neuschwanstein-winter.jpg",
       "sha256": "6ac3b7413e5f79ccbcdfaecd6c2fda3cacbf62c3e492bc274ce92451c9a1fd8f",
       "date": "2026-02-01",
@@ -86,7 +86,7 @@
     {
       "asset_id": "photo-turin",
       "place_id": "turin",
-      "place_name": "都灵",
+      "place_name": "Turin",
       "file_name": "turin-stadium.jpg",
       "sha256": "de76222297d77b1e466ac1c7f88c1c3a114bb4324f4015e1afd8453349f37dbe",
       "date": "2026-05-16",
@@ -106,7 +106,7 @@
     {
       "asset_id": "photo-lake-maggiore",
       "place_id": "lake-maggiore",
-      "place_name": "马焦雷湖",
+      "place_name": "Lake Maggiore",
       "file_name": "maggiore-spring.jpg",
       "sha256": "42efaebb1b49317777002f8405410009f2f631a691d714e81f4a91394deb68be",
       "date": "2026-05-17",

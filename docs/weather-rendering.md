@@ -1,87 +1,99 @@
-# 完整天气插件与六站影片
+# Complete weather rendering and the six-stop film
 
-新版代码已把云的聚拢、拨开和空间退出接回完整六站路线，保留地球推进、逐帧飞行、短尾路线、旗子、照片和年月日滚轮。85 项测试、数据契约及真实 Blender 六站场景检查已通过。本次按用户要求先完成代码并提交，**新版完整 MP4 尚未重渲染**；历史 v1 的完整影片和天气合集仍保留。
+The latest code reconnects cloud formation, parting and spatial departure to the full six-stop route. It preserves the globe opening, original flight frames, fading terrain trail, flags, photographs and date wheel. The integration passed 85 tests, project contracts and 18 native Blender scene checks. **The revised complete MP4 has not yet been rendered.** Historical v1 films remain available.
 
-## 产物与运行
+All current repository copy and generated presentation text are English. Existing videos retain historical copy. Re-prepare after changing labels, fonts or presets so input fingerprints match; do not treat an old spec as the new English build.
+
+## Build
 
 ```sh
 python3 tools/build_weather_film.py
 ```
 
-默认只构建完整行程，单个 Blender worker 顺序执行：缺失的云团资产 → 准备镜头与素材绑定 → 日期和照片卡 → Cycles 天气 → 合成 → 完整解码校验。原始 `alps-3d` 场景、照片、44 秒基准和此前 MP4 保持只读。新版输出在 Git 忽略的 `artifacts/weather-complete-v2/`：
+The default builds the journey only, sequentially: missing cloud assets → project/media preparation → dates and photo cards → native Cycles weather → composition → full decoding and checks. One Blender worker runs at a time. Original scenes, photos, the 44-second baseline and earlier MP4 files remain unchanged.
 
-- `terra-cantata-full-1440p.mp4`：六站完整影片，2560 × 1440、24 fps，1462 帧，60.917 秒。
-- `weather-anthology-1440p.mp4`：可选旧配方合集，8 类有向天气转换、44 秒；用 `--kind gallery` 单独构建，或 `--kind both` 连同完整行程构建。此次云动作修订仅接入行程，合集仍使用旧云幕。
-- `verification-journey.json`：编码帧数、黑帧、日期、时序、常驻天气、完整路线与结尾检查；同时构建两种影片时生成 `verification.json`。
-- `spec.json`、原生渲染 manifest 和合成 audit：素材摘要、帧映射与渲染参数。
+Default output: `artifacts/weather-complete-v2/`.
 
-只准备数据用 `--prepare-only`；只查看已准备版本的命令用 `--dry-run`；两者都不启动 Blender。已准备好后用 `--skip-prepare`。输出目录可用 `--output` 指定，旧 v1 spec 禁止覆盖。原生天气和日期按内容摘要缓存；版式与照片卡内容一致时引用经校验的旧缓存。渲染中断可以重跑同一命令，不会自动反复重启失败的 Blender。
+- `terra-cantata-full-1440p.mp4`: 2560 × 1440, 24 fps, 1462 frames, 60.917 seconds.
+- `weather-anthology-1440p.mp4`: optional historical eight-family, 44-second demonstration. Use `--kind gallery`, or `--kind both` with the journey. New bank choreography applies to the journey; the anthology retains its historical curtain treatment.
+- `verification-journey.json`: encoded format, decoding, black frames, dates, timing, persistent weather, route and ending checks. Building both outputs creates `verification.json`.
+- `spec.json`, native manifests and composition audits: input digests, frame mapping and render settings.
 
-本机前置资产包括 `.local/asset-bindings.json` 指向的个人照片、原始 `.blend` 和完整世界帧，以及已生成的日期字体/数字素材。它们不上传 Git。云团资产路径可通过 `--cloud-sprites` 指定；默认在 `artifacts/cloud-choreography-v2/sprites/`，缺失时完整构建会先生成。`--prepare-only` 要求云团资产已存在。仅可选旧合集需要 `terrain-weather-v2` 的双层整幅云幕；新版完整行程不依赖这些旧云幕。
+`--prepare-only` writes a spec without starting Blender. `--dry-run` prints commands for an existing spec and runs nothing. `--skip-prepare` resumes a frozen prepared spec. `--output` selects another directory; the preparer refuses to overwrite a historical v1 spec. Native frames use content fingerprints. Identical date, artwork and photo-card inputs can reuse verified caches. A failed Blender process is not automatically restarted in a loop.
 
-不用出图的真实场景检查：
+## Local prerequisites
+
+`.local/asset-bindings.json` points to original photos, the source `.blend` and complete world frames. Prepared date fonts and digit assets must also exist. Private media and generated assets are not committed.
+
+Cloud banks default to `artifacts/cloud-choreography-v2/sprites/manifest.json`; `--cloud-sprites` can select another manifest. A complete build generates missing assets first, while `--prepare-only` requires them to exist. Only the optional historical anthology needs both `terrain-weather-v2` whole-frame curtain layers. The new journey uses independent banks instead.
+
+A native scene check without rendering images:
 
 ```sh
 blender --background --factory-startup /path/to/alps-production-v11-2.blend --python tools/render_weather_world.py -- --spec artifacts/weather-complete-v2/spec.json --group journey --check-only
 ```
 
-检查写入 `scene-check.json`，覆盖六站的形成、照片展示与离场时刻；验证挂载、体积云存在、世界坐标固定及输入摘要，不生成 MP4 或渲染帧。
+`scene-check.json` covers formation, photo hold and departure for all six visits, verifying native actors, world anchoring and provenance. It produces no MP4 or rendered frames and does not write the original scene.
 
-## 模块边界
+## Modules
 
-| 模块 | 实现 |
+| Module | Responsibility |
 | --- | --- |
-| 状态与转换 | `weather/library.py` 编译 5 个状态、20 个有向变化，`compile_entry()` 显式处理未知前天气的首站 |
-| 影片宿主 | `weather/sequence.py` 保留每段飞行与收尾，延长停留，发出到站、天气和照片时刻 |
-| 原生天气 | `adapters/blender/weather.py` 创建世界空间体积云、三维雨雪与天气灯光 |
-| 2D 气氛 | `adapters/preview/weather.py` 绘制云幕、成束日光、云影、薄雾、近景雨雪 |
-| 照片与日期 | 已有照片卡和年月日滚轮分别渲染；只消费宿主的展示时刻 |
-| 成片 | `tools/assemble_weather_complete.py` 按图层合成并记录每一帧的来源 |
+| `weather/library.py` | Five states, 20 directed changes and explicit first entry |
+| `weather/sequence.py` | Preserve flights/ending, extend holds, schedule weather and photos |
+| `weather/cloud_choreography.py` | Independent spatial entrance, opening and exit cues |
+| `adapters/blender/weather.py` | Native cloud volumes, rain/snow and weather light |
+| `adapters/preview/weather.py` | Shafts, cloud shadows, haze and near precipitation |
+| `adapters/preview/cloud_choreography.py` | Independently moving 2D banks |
+| Photo/date renderers | Consume host timing and produce reusable native presentation passes |
+| `tools/assemble_weather_complete.py` | Compose layers and audit each source frame |
 
-每个渲染处理器通过 `RendererBindings` 绑定具体效果类型。可替换一个组件的画法，保留其角色、2D/3D 空间与图层约定。Blender adapter 每帧清理未使用的实例可见性；2D adapter 每帧重建输出层，任意跳帧、反向查看、换配方不会留下上次雨雪。内容避让通过可选的 `protected_regions` 从宿主传入；独立天气演示默认不保留任何照片区域。
+RendererBindings associates effect types with concrete handlers. Replacement preserves role, space and layer contracts. Blender hides absent instances on every evaluation; the 2D adapter rebuilds its layers, so reverse seeks and plan changes do not leave old precipitation behind. Optional normalized `protected_regions` come from the host. Independent weather scenes have no implicit photo area.
 
-具体 Blender 场景适配目前针对现有 Alps/Earth 坐标和灯光命名。编排、2D 适配和天气配方不依赖地点名；接入另一种地形场景时，需要提供该场景的相机、位置、方向与深度适配。浏览器编辑器和服务端队列尚未实现。
+The current Blender adapter targets the existing Alps/Earth coordinates and legacy light/object names. The core and 2D effects do not depend on place names. Another terrain requires camera, surface, orientation and depth adaptation. The browser editor and persistent server queue remain unimplemented.
 
-## 这版影片如何工作
+## Film behavior
 
-- 最新天气事实：科莫、萨尔茨堡均由用户确认是阴天；哈尔施塔特沿用阴云设计；新天鹅堡由用户确认下雪；都灵为晴间多云设计；马焦雷湖为晴天设计。旧 `weather-complete-v1` MP4 中科莫的晴天表达有误，保留为历史片；更正已写入项目与准备脚本，新动作见[双层云修订](cloud-choreography.md)。
-- 雨天只用于独立效果合集，不补写旅行天气事实。
-- 首站使用显式 entry，不假定旅行之前下过雨或下过雪。
-- 每站到达后等待约 0.35 秒，先出现 2D 氛围。目标地点的原生天气在配方先导结束后接入，照片随后展开。
-- 同天气换地点没有新的天气转换脉冲；到站事件仍可以触发独立的聚云或拨云展示。照片同时等待天气配方与云幕揭示条件。
-- 晴天停留持续保留成束的 2D 日光与沙盘小云；降水区分远处三维粒子和近景二维颗粒。
-- 日期来自六张照片的 EXIF，年份、月份、日各数字独立。2025 → 2026 允许年末一位转动，其后同年不动。
-- 到过的旗子、短尾路线、地球推进、冬春转换继续来自批准过的完整世界帧；最后保留原始 96 帧全景。
+- Como and Salzburg are user-confirmed overcast; Hallstatt retains overcast art direction. German snowfall is confirmed. Turin partly cloudy and Lake Maggiore sunny are design choices. Historical v1 incorrectly depicted Como as sunny and is retained as a previous version.
+- Rain appears only in the independent demonstration, not as an invented travel observation.
+- The first visit uses explicit entry rather than assuming prior rain or snow.
+- After arrival, wait about 0.35 seconds, then begin 2D atmosphere. Native weather follows its lead. Photos wait for both the weather and cloud reveal gates.
+- Same-weather arrivals keep weather continuity while allowing a new arrival curtain. A photo change alone does not replay it.
+- Sunny holds retain shafts and small native terrain clouds. Near 2D precipitation is distinct from native distant particles.
+- Dates come from the six original EXIF records. Only changed digits rotate; 2026 stays fixed during later month/day changes.
+- Globe approach, winter/spring change, flags, terrain-following short trails and all 96 closing panorama frames come from the original animated Cycles base.
 
-## 渲染方式与质量边界
+## Render quality and limits
 
-地形、湖面、旗子和镜头使用原有 1440p Cycles 世界画面。新版世界空间天气由 Cycles/Metal 单独渲染成 1280 × 720 RGBA，16 samples，GPU 降噪；完整旅行中的天气按 24 fps 逐帧渲染。旧 v1 使用 8 samples。动画合集的天气 pass 按 12 fps 渲染并在预乘透明度空间插值，2D 动作和编码为 24 fps。
+Terrain, lakes, flags and camera use the existing 1440p Cycles world imagery. New native weather uses 1280 × 720 RGBA, 16 samples, Cycles/Metal and GPU denoising at 24 fps for the journey. Historical v1 used eight samples. The anthology uses 12 fps native weather with premultiplied-alpha interpolation; 2D treatment and encoding remain 24 fps.
 
-3D 云按到站参考相机投射到真实地球坐标；持有该参考后，镜头再动会产生视差，云不会被固定在屏幕像素上。2D 云使用六组独立路径，在照片前方运动；它们与沙盘内的 3D 云分别渲染。旧整幅云幕不会同时叠在新版行程上。
+Cloud paths project through the fixed arrival reference camera into real Earth coordinates. Later camera movement produces parallax rather than pinning clouds to screen pixels. Six independently moving foreground banks can cross photo edges; the old whole-frame curtain is suppressed in the new journey.
 
-每个目的地从真实 Blender 地形射线采样 64 × 64 网格，作为局部深度 holdout。三维云和雨雪会被山体遮挡。原地形 LOD 的 `hide_render` 有动画，单独设为隐藏会在渲染时被覆盖，因此天气 pass 的内存场景中移除原始地形对象，只留下局部遮挡网格；不写回源文件。
+Each destination samples a 64 × 64 local depth surface from the original terrain. It acts as a holdout for mountain occlusion. Animated legacy `hide_render` values can reappear during rendering, so original geometry is removed only from the in-memory weather-pass scene, never from the source file.
 
-此版保留原来获认可的地形光影。天气灯光照亮新云层、雨雪；2D 云影和日光提供气氛变化。它没有重新计算云对整个原始地形投下的物理阴影，也没有把地形天气重新完整 relight。这一边界避免把不匹配的 shadow-catcher 地形阴影叠加两次。
+The full host retains the approved base terrain lighting. Weather lights shade new clouds and particles, while 2D shafts/shadows supply atmosphere. This does not recompute dynamic physical cloud shadows over the original terrain or fully relight the terrain. Avoid adding mismatched shadow-catcher shading a second time.
 
-Cycles 的透明度边缘仍可能有抽样颗粒，合成时仅对宽云区进行预乘 RGBA 空间平滑；细雨、小雪、原地形、照片与文字保持各自清晰度。云幕复用已渲染的体积云 RGBA 资产，作为明确的 2D 前景；它不会代替沙盘内的原生 3D 云。
+Broad cloud regions receive premultiplied-RGBA alpha cleanup for stochastic volume-edge noise. Fine rain, snow, terrain, photographs and type retain their own sharpness. The 2D curtain uses declared native cloud-bank assets and never replaces actual terrain volumes.
 
-目前成片无配乐；可在后续独立声音模块中添加。
+The films are currently silent. Audio can be added as a separate module.
 
-## 验证
+## Verify
 
 ```sh
 python3 -m unittest discover -s tests -q
 python3 tools/review_weather_complete.py
 ```
 
-85 项单元测试包含 20 个变化方向、2D 先导、首站 entry、同天气延续、插件角色、随机跳帧、实例清理、照片展示窗口、云的空间运动和完整影片接入。回归检查会拒绝固定底片替换动画源帧、天气遮住飞行段，以及照片早于云幕展示条件。18 个真实 Blender 场景时刻检查也已通过。成片重渲染后，还须核对 MP4 完整解码、每帧亮度、全年份像素、六站原生云透明度及完整收尾。
+The suite covers directed transitions, 2D leads, first entry, continuity, plugins, seeking, reconciliation, photo windows, spatial clouds and full-route integration. Route regression checks reject a fixed ground image in place of the animated source or weather covering a geographic flight. Photos cannot precede their reveal gates.
 
-视觉效果仍需用户看动画确认；通过程序检查不等于已经获得视觉设计认可。
+After rendering, verify full MP4 decoding, luminance, year pixels, native-cloud alpha and the complete ending. Source/actor checks alone do not establish final visual quality; the user must review the motion.
 
-## 历史 v1 输出核对
+## Historical v1 results
 
-- 完整片：1462 帧，60.916667 秒，SHA-256 `fc3709bd7c914088891befd435ae68f1d2593fbd22732ed7de707e0fc0b186c3`。
-- 天气合集：1056 帧，44 秒，SHA-256 `41f8c6d76a8b528e9f80c327b18beb2619a791c2f1669154458d18297c4d25e0`。
-- 两条本机预览链接已返回 HTTP 206，支持按范围读取。
-- 最后 96 帧全景完整保留，2026 年内的年份像素保持固定；全片未发现黑帧。
-- 独立模式禁止读取相册日期、照片卡与版式素材后仍可渲染天气帧。
+- Full film: 1462 frames, 60.916667 seconds; SHA-256 `fc3709bd7c914088891befd435ae68f1d2593fbd22732ed7de707e0fc0b186c3`.
+- Anthology: 1056 frames, 44 seconds; SHA-256 `41f8c6d76a8b528e9f80c327b18beb2619a791c2f1669154458d18297c4d25e0`.
+- Both local preview links returned HTTP 206 with byte-range support.
+- All 96 closing frames remained, 2026 year pixels stayed fixed, and no black frames were found.
+- Independent weather composition was checked without access to photo cards, album dates or layout assets.
+
+Those reports describe historical outputs, not an English rerender or visual approval of the new cloud choreography.

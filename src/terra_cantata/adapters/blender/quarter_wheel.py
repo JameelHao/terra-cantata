@@ -1,4 +1,4 @@
-"""Bake a quarter-wheel and bilingual captions into a Blender graphic scene."""
+"""Bake a quarter-wheel and English captions into a Blender graphic scene."""
 import math
 from pathlib import Path
 
@@ -19,7 +19,7 @@ class WheelOverlay:
                          self.height / theme["reference_canvas"][1])
         self.origin = theme["origin"]
         self.fonts = {}
-        for role in ("serif", "sans", "cjk"):
+        for role in ("serif", "sans"):
             path = Path(font_bindings[role]).expanduser()
             if not path.is_file():
                 raise FileNotFoundError(f"Missing {role} font: {path}")
@@ -107,11 +107,6 @@ class WheelOverlay:
         obj.location = self.point(x, y + size * .76, 90)
         data.materials.append(material)
         bpy.context.view_layer.update()
-        if font == "cjk" and obj.dimensions.y > 0:
-            # TTC faces have different font metrics. Normalize visible CJK
-            # height so switching from Black to Regular does not halve the title.
-            data.size *= size * self.scale * .88 / obj.dimensions.y
-            bpy.context.view_layer.update()
         if max_width and obj.dimensions.x > max_width * self.scale:
             factor = max_width * self.scale / obj.dimensions.x
             obj.scale = (factor, factor, factor)
@@ -145,7 +140,7 @@ class WheelOverlay:
                 ]
             else:
                 objects = [self.text(f"period-{index}", period, cx, cy - 24, 37,
-                                     material, "cjk", "CENTER", 206)]
+                                     material, "sans", "CENTER", 206)]
             for obj in objects:
                 obj.parent = root
                 obj.location -= root.location
@@ -157,7 +152,7 @@ class WheelOverlay:
             group = []
             for role, body, yy, size, font, color in (
                 ("meta", content.metadata, y, caption["metadata_size"], "sans", "muted"),
-                ("title", content.title, y + 39, caption["title_size"], "cjk", "ink"),
+                ("title", content.title, y + 39, caption["title_size"], "serif", "ink"),
                 ("subtitle", content.subtitle, y + 111, caption["subtitle_size"], "serif", "muted"),
             ):
                 mat_name = f"caption-{index}-{role}"
@@ -171,8 +166,8 @@ class WheelOverlay:
             self.text(key, f"{count:02d} / {len(self.plan.stops):02d}  STOPS", x, y + 164, 17, material)
             self.count_groups.append(key)
         total = len(self.plan.stops)
-        self.text("outro-title", "阿尔卑斯环线" if self.plan.title == "ALPS LOOP" else self.plan.title,
-                  x, y + 39, 44, self.material("outro-title", "ink"), "cjk", max_width=caption["max_width"])
+        self.text("outro-title", self.plan.title,
+                  x, y + 39, 44, self.material("outro-title", "ink"), "serif", max_width=caption["max_width"])
         self.text("outro-subtitle", f"{total} places, one journey", x, y + 109, 28,
                   self.material("outro-subtitle", "muted"), "serif", max_width=caption["max_width"])
         self.static = ("brand", "rule", "pointer")

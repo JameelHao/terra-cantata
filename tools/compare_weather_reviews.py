@@ -25,8 +25,8 @@ def main():
         raise ValueError("Weather comparisons must use the same camera frames and photo cues")
     title = Image.new("RGB", (2560, 80), "#f6f2e9")
     draw = ImageDraw.Draw(title)
-    font = ImageFont.truetype(str(ROOT / ".local/date-design/fonts/LXGWWenKai-Regular.ttf"), 34)
-    for x, text in ((32, "晴天 · 日光渐亮"), (1312, "晴间多云 · 云影流动")):
+    font = ImageFont.truetype(str(ROOT / ".local/date-design/fonts/SpaceGrotesk.ttf"), 34)
+    for x, text in ((32, "Sunny · Light builds"), (1312, "Partly cloudy · Moving shadows")):
         draw.text((x, 23), text, font=font, fill="#253531", anchor="lt")
     title_path = args.out / "comparison-heading.png"; title.save(title_path)
     output = args.out / "alps-fair-weather-comparison-6s.mp4"

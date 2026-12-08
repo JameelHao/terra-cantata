@@ -35,7 +35,7 @@
   "weather_design_requirements": {
     "recorded_on": "2026-12-08",
     "source": "explicit_user_instruction",
-    "user_quote": "所有的天气效果都要包含3D的以及2D的叠加效果，多层次，不然没任何差异化的东西了",
+    "user_requirement_translation": "Every weather effect must combine native 3D and layered 2D treatment to establish distinctive depth.",
     "guide": "docs/weather-design.md",
     "scope": "all weather presets, previews and final renders",
     "required_layers": [
@@ -75,7 +75,7 @@
     ],
     "visual_direction": {
       "timeline": "almanac-exif-date-independent-rotors",
-      "captions": "fraunces-italic-and-lxgw-wenkai",
+      "captions": "fraunces-italic-and-space-grotesk",
       "photos": "almanac-ivory-mat"
     },
     "implemented_renderers": [
@@ -185,7 +185,6 @@
     "weather_composition_tests": "14 passed; 61 total tests passed"
   },
   "project_name": "Terra Cantata",
-  "project_name_zh": "大地咏歌",
   "repository_slug": "terra-cantata",
   "desired_checkout": "~/codes/terra-cantata",
   "github_owner": "JameelHao",
@@ -234,7 +233,7 @@
     "visual_approval": true,
     "snow_basis": "User explicitly confirmed snowfall at Neuschwanstein",
     "validated_at_utc": "2026-12-08T15:44:19.171382+00:00",
-    "visual_review": "accepted_by_user: 可以，云的这个不错"
+    "visual_review": "accepted_by_user: cloud treatment approved"
   },
   "weather_history": [
     {
@@ -691,5 +690,21 @@
     "visual_approval": false,
     "resume_command": "python3 tools/build_weather_film.py --skip-prepare",
     "updated_at_utc": "2026-12-08T21:28:15.282387+00:00"
+  },
+  "language": {
+    "locale": "en",
+    "brand": "Terra Cantata",
+    "bilingual_captions": false,
+    "scope": "Repository documentation, presets, preview UI and generated presentation copy",
+    "historical_renders": "Existing MP4 files are unchanged; regenerate for English captions.",
+    "status": "source_and_static_previews_verified",
+    "static_preview": "artifacts/date-design-en/date-design-v3.html",
+    "static_stills": 18,
+    "unit_tests_passed": 85,
+    "project_contracts": "passed",
+    "tracked_source_cjk_scan": "no_matches",
+    "full_film_spec": "artifacts/weather-complete-v2/spec.json",
+    "photo_card_passes_reused": 6,
+    "full_film_rendered": false
   }
 }

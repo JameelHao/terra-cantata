@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>山行日历 · Terra Cantata</title>
+  <title>Travel Almanac · Terra Cantata</title>
   <style>
     :root { color-scheme:light; --paper:#f3f0e8; --ink:#253531; --muted:#697168; --rule:#d4d6cb; --accent:#925739; }
     * { box-sizing:border-box; }
-    body { margin:0; color:var(--ink); background:var(--paper); font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
     button,a { -webkit-tap-highlight-color:transparent; }
     button { font:inherit; color:inherit; cursor:pointer; }
     button:focus-visible,a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
@@ -64,22 +64,22 @@
   </style>
 </head>
 <body>
-  <header><span class="wordmark">TERRA CANTATA</span><span class="edition">03 / 山行日历 · 静态设计对比</span></header>
+  <header><span class="wordmark">TERRA CANTATA</span><span class="edition">03 / TRAVEL ALMANAC · DESIGN STUDIES</span></header>
   <main>
-    <div class="intro"><div><h1>把旅行，写成具体的一天。</h1><p class="muted">年月日、字体、地名与照片一起设计。</p></div><p class="muted">6 张真实照片 · 3 个方向 · 2560 × 1440</p></div>
+    <div class="intro"><div><h1>A journey, dated.</h1><p class="muted">Dates, typography, places and photographs, composed together.</p></div><p class="muted">6 original photographs · 3 directions · 2560 × 1440</p></div>
     <div class="workspace">
-      <aside><p class="label">01 / 选择视觉方向</p><div id="styles" aria-label="视觉方向"></div><div class="motion"><p class="label">动效设想 · 本页为静态稿</p><p id="motion"></p></div></aside>
-      <section aria-label="设计预览">
-        <div class="toolbar"><span id="scene-title"></span><div><button id="compare-toggle" aria-pressed="false">三稿对比</button><button id="expand">放大看图</button></div></div>
-        <div id="stage"><img id="hero" src="almanac-hallstatt.jpg" alt="山行年鉴：哈尔施塔特，2026 年 1 月 25 日"><button id="close" hidden>收起 · Esc</button></div>
+      <aside><p class="label">01 / CHOOSE A DIRECTION</p><div id="styles" aria-label="Visual directions"></div><div class="motion"><p class="label">MOTION DIRECTION · STATIC STUDY</p><p id="motion"></p></div></aside>
+      <section aria-label="Design preview">
+        <div class="toolbar"><span id="scene-title"></span><div><button id="compare-toggle" aria-pressed="false">Compare all three</button><button id="expand">Enlarge</button></div></div>
+        <div id="stage"><img id="hero" src="almanac-hallstatt.jpg" alt="The Traveller’s Almanac: Hallstatt, 25 January 2026"><button id="close" hidden>Close · Esc</button></div>
         <div id="comparison" hidden></div>
-        <div class="underframe"><span id="capture" aria-live="polite"></span><a id="original" href="almanac-hallstatt.jpg">查看原尺寸</a></div>
-        <p class="label">02 / 换一张照片，检查同一套设计</p><div id="places" aria-label="旅行照片"></div>
+        <div class="underframe"><span id="capture" aria-live="polite"></span><a id="original" href="almanac-hallstatt.jpg">View original size</a></div>
+        <p class="label">02 / TRY ANOTHER PHOTOGRAPH</p><div id="places" aria-label="Travel photographs"></div>
       </section>
     </div>
     <div class="notes">
-      <div><p class="label">日期跟着照片走</p><p>2026.01.24 → 2026.01.25：只动日的个位；年、月和其他数字留在原位。跨月才动月份，跨年只动改变的年份位。</p><p class="muted">六张照片均有 EXIF 原始拍摄时间；当前采用相机记录的日期。地图行进时保留精简日期，照片出现时展开地名与照片版式。</p></div>
-      <div><p class="label">参考与字体</p><p><a href="https://www.studiofaculty.com/work/cereal-city-guides/">Cereal City Guides</a><a href="https://fraunces.undercase.xyz/">Fraunces</a><a href="https://github.com/lxgw/LxgwWenKai">霞鹜文楷</a></p><p class="muted">参考旅行刊物的版面与留白；A / B / C 分别使用 Fraunces、Space Grotesk、Bodoni Moda。此页是现有 Blender 地图上的排版研究，尚未替换正式影片。</p></div>
+      <div><p class="label">THE DATE FOLLOWS THE PHOTOGRAPH</p><p>2026.01.24 → 2026.01.25: only the last day digit moves. Year, month and all unchanged digits stay still. Month and year digits turn only when their values change.</p><p class="muted">All six originals include EXIF capture times. Dates use the camera record. Travel shots keep a compact date; place names and photo layout unfold after arrival.</p></div>
+      <div><p class="label">REFERENCES AND TYPE</p><p><a href="https://www.studiofaculty.com/work/cereal-city-guides/">Cereal City Guides</a><a href="https://fraunces.undercase.xyz/">Fraunces</a><a href="https://github.com/floriankarsten/space-grotesk">Space Grotesk</a></p><p class="muted">Travel publications inform the composition and spacing. Directions A, B and C use Fraunces, Space Grotesk and Bodoni Moda. This page studies presentation over cached Blender terrain; it does not replace the finished film.</p></div>
     </div>
   </main>
   <script id="study-data" type="application/json">__STUDY_DATA__</script>
@@ -93,7 +93,7 @@
       const top=document.createElement('span');top.className='style-head';
       const title=document.createElement('span');title.className='style-title';
       const letter=document.createElement('span');letter.className='letter';letter.textContent=s.letter;title.append(letter,document.createTextNode(s.name));top.append(title);
-      if(s.recommended){const tag=document.createElement('span');tag.className='recommend';tag.textContent='建议方向';top.append(tag);}
+      if(s.recommended){const tag=document.createElement('span');tag.className='recommend';tag.textContent='Recommended';top.append(tag);}
       const font=document.createElement('span');font.className='style-font';font.textContent=s.font;
       const copy=document.createElement('span');copy.className='style-copy';copy.textContent=s.description;b.append(top,font,copy);
       const fig=document.createElement('figure');fig.className='compare-frame';fig.dataset.style=s.id;
@@ -104,13 +104,13 @@
       const p=data.photos[photoIndex],s=data.styles.find(s=>s.id===styleId),url=p.studies[styleId];
       document.querySelectorAll('.style').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===styleId)));
       document.querySelectorAll('.place').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.index)===photoIndex)));
-      $('hero').src=url;$('hero').alt=s.name+'：'+p.place_name+'，'+p.date;
-      $('scene-title').textContent=(compare?'三稿对比':s.letter+' / '+s.name)+' · '+p.place_name;
-      $('capture').textContent='相机记录日期 '+p.date.replaceAll('-','.')+' · '+String(photoIndex+1).padStart(2,'0')+' / 06';
+      $('hero').src=url;$('hero').alt=s.name+': '+p.place_name+', '+p.date;
+      $('scene-title').textContent=(compare?'Compare all three':s.letter+' / '+s.name)+' · '+p.place_name;
+      $('capture').textContent='Camera date '+p.date.replaceAll('-','.')+' · '+String(photoIndex+1).padStart(2,'0')+' / 06';
       $('motion').textContent=s.motion;$('original').href=url;
       $('stage').hidden=compare;$('comparison').hidden=!compare;$('expand').hidden=compare;
       $('compare-toggle').setAttribute('aria-pressed',String(compare));
-      for(const fig of document.querySelectorAll('.compare-frame')){const im=fig.querySelector('img');if(compare)im.src=p.studies[fig.dataset.style];im.alt=fig.querySelector('figcaption').textContent+'：'+p.place_name;}
+      for(const fig of document.querySelectorAll('.compare-frame')){const im=fig.querySelector('img');if(compare)im.src=p.studies[fig.dataset.style];im.alt=fig.querySelector('figcaption').textContent+': '+p.place_name;}
       document.documentElement.dataset.ready='true';
     }
     function expand(on){$('stage').classList.toggle('expanded',on);$('close').hidden=!on;document.body.style.overflow=on?'hidden':'';if(on)$('close').focus();else $('expand').focus();}

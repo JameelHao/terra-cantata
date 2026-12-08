@@ -13,7 +13,7 @@ from terra_cantata.weather.cloud_passage import smooth
 from terra_cantata.adapters.preview.weather import ScreenWeatherRenderer
 from terra_cantata.adapters.preview.cloud_choreography import ScreenCloudRenderer
 
-LABELS={'sunny':'晴天','partly_cloudy':'晴间多云','overcast':'阴天','rain':'雨天','snow':'雪天'}
+LABELS={'sunny':'Sunny','partly_cloudy':'Partly cloudy','overcast':'Overcast','rain':'Rain','snow':'Snow'}
 
 
 def write(path,value):path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
@@ -76,20 +76,20 @@ class Composition:
         self.wash=Image.new('RGBA',self.size,(246,242,233,24))
         self.opening=Image.new('RGBA',self.size)
         self.type.text(self.opening,'Alps',54,497,76,'fraunces-italic','#f3eee2')
-        self.type.text(self.opening,'山行年鉴',59,591,24,'wenkai','#e0e6df',tracking=6)
+        self.type.text(self.opening,'A TRAVEL ALMANAC',59,591,14,'grotesk','#e0e6df',tracking=2)
         self.type.text(self.opening,'2025 — 2026  /  TERRA CANTATA',60,635,10,color='#c3d2ce',tracking=2)
         self.closing=Image.new('RGBA',self.size)
         self.type.text(self.closing,'Terra Cantata',53,47,42,'fraunces-italic','#253531')
-        self.type.text(self.closing,'六处停留，一段山间的日子。',57,105,19,'wenkai','#34463e',tracking=1)
+        self.type.text(self.closing,'Six stops through the Alps.',57,105,17,'grotesk','#34463e',tracking=.4)
         self.gallery_labels=[]
         for i,(a,b) in enumerate(self.spec['gallery']['pairs']):
             layer=Image.new('RGBA',self.size)
             self.type.text(layer,'WEATHER STUDIES / TERRA CANTATA',53,37,10,color='#35473d',tracking=2)
             self.type.text(layer,f'{i+1:02d}',52,72,66,'fraunces','#34443c')
-            self.type.text(layer,LABELS[a]+'  →  '+LABELS[b],55,159,27,'wenkai','#253531',tracking=1)
+            self.type.text(layer,LABELS[a]+'  →  '+LABELS[b],55,159,27,'grotesk','#253531',tracking=1)
             recipe=self.library.compile(a,b).recipe_id
-            self.type.text(layer,read(self.spec['library'])['recipes'][recipe]['label'],57,204,17,'wenkai','#506357',tracking=2)
-            self.type.text(layer,'天气转换演示',55,680,10,'wenkai','#4b5a53',tracking=1)
+            self.type.text(layer,read(self.spec['library'])['recipes'][recipe]['label'],57,204,17,'grotesk','#506357',tracking=2)
+            self.type.text(layer,'Weather transitions',55,680,10,'grotesk','#4b5a53',tracking=1)
             self.type.text(layer,'EARTH: NASA / TERRAIN: MAPZEN · AWS / © OPENSTREETMAP CONTRIBUTORS',1230,694,6,color='#4b5a53',align='right')
             self.gallery_labels.append(layer)
 
@@ -176,8 +176,8 @@ class Composition:
         image.alpha_composite(world)
         layers=self.screen.render(frame,plan);image.alpha_composite(layers['behind_content']);image.alpha_composite(layers['in_front_of_content'])
         image.alpha_composite(self.gallery_labels[i])
-        phase='原天气' if frame.phase=='before' else '2D 气氛先行' if frame.phase=='lead_2d' else '3D 天气渐变' if frame.phase=='handoff' else '持续天气'
-        self.type.text(image,phase,56,249,12,'wenkai','#4b5a53',tracking=1)
+        phase='Previous weather' if frame.phase=='before' else '2D atmosphere' if frame.phase=='lead_2d' else '3D transition' if frame.phase=='handoff' else 'Weather hold'
+        self.type.text(image,phase,56,249,12,'grotesk','#4b5a53',tracking=1)
         self.type.line(image,[(56,282),(56+225*(local/(segment-1)),282)],'#8f674e',1.2)
         self.audit.append({'frame':f,'pair':[old,new],'recipe':plan.recipe_id,'phase':frame.phase,
             'world_roles':sorted({e.role for e in frame.active_effects if e.space=='world_3d'}),

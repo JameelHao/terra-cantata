@@ -107,11 +107,11 @@ class QuarterWheelTests(unittest.TestCase):
         project = deepcopy(self.project)
         project["visits"][0]["when"] = {"precision": "unknown", "value": None, "basis": "unknown"}
         plan = compile_wheel(project, self.theme)
-        self.assertEqual(plan.periods[0], "日期待定")
+        self.assertEqual(plan.periods[0], "Date pending")
         for sample in ("6.5", "10", "12.8"):
             state = plan.evaluate(sample)
             self.assertEqual(state.drums, ())
-            self.assertEqual(state.date_label, "日期待定")
+            self.assertEqual(state.date_label, "Date pending")
         self.assertIsNone(plan.evaluate("13").date_label)
         self.assertEqual(tuple(d.position for d in plan.evaluate("13").drums), (2, 0, 2, 6, 0))
 

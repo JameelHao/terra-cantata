@@ -1,96 +1,99 @@
-# 天气编排器：可组合的效果单元与转换动作
+# Composable weather and directed transitions
 
-状态：**独立编排核心、10 类效果的 Blender/Cycles 与 2D 处理器、首站入口、六站接续与成片流水线已实现。旧 61 秒影片与 44 秒合集已完成；新[双层云动作](cloud-choreography.md)已接入完整路线代码，科莫和萨尔茨堡均为阴天。85 项测试及真实 Blender 场景检查通过，完整新版 MP4 待重渲染。运行与质量边界见[天气渲染说明](weather-rendering.md)。**
+The independent core, ten Blender/Cycles and 2D handlers, first-entry behavior, six-stop host and rendering pipeline are implemented. The historical 61-second film and 44-second anthology are complete. New [cloud choreography](cloud-choreography.md) is connected to the complete route in code; Como and Salzburg are overcast. The integration passed 85 tests and native scene setup checks. The revised complete film still needs rendering. See [rendering and limitations](weather-rendering.md).
 
-天气系统接收前一种天气、后一种天气、触发时刻与随机种子，产出逐帧效果参数和展示信号。它不读取照片、EXIF、地点列表、字幕或相册版式。同一个模块可以用于旅行影片、地图、照片展示及独立场景。
+The weather system takes previous weather, target weather, trigger time and a seed. It returns per-frame effect parameters and presentation signals without reading photos, EXIF, location lists, captions or album layouts. The same core can serve a travel film, map, photograph presentation or independent scene.
 
-## 五个独立概念
+## Concepts
 
-| 概念 | 管理什么 | 例子 |
+| Concept | Responsibility | Example |
 | --- | --- | --- |
-| 效果类型 EffectType | 可复用的视觉能力、参数范围、版本、2D／3D 空间、合成位置和所需渲染能力 | 光束、云影、体积云、三维雨、近景雪 |
-| 效果实例 Component | 同一类型在某个位置的使用；有独立 ID、强度、参数和稳定种子 | 山谷云和山脊云可以使用同一类型，保持各自运动 |
-| 天气状态 State | 停留阶段持续存在的效果组合 | 晴天 = 沙盘小云 + 三维日光 + 2D 光束 + 轻微空气感 |
-| 转换配方 Recipe | 有方向的动作顺序、各效果变化窗口、暂时出现的效果与内容显现时刻 | 晴→雨先收光、聚云，再落雨；雨→晴先停近雨、再停远雨、再开云见光 |
-| 渲染绑定 RendererBindings | 将效果类型绑定到具体 Blender 或合成实现 | 换一种光束画法不必重写晴→雨配方 |
+| EffectType | Visual capability, version, role, parameters, space, layer and required renderer capabilities | Light shafts, cloud shadows, volumes, native rain, near snow |
+| Component | An instance with a stable ID, strength, parameters and seed | Ridge and valley cloud instances of one type |
+| State | Sustained effect combination | Sunny = native small clouds, sunlight, 2D shafts and light haze |
+| Recipe | Directed order, effect tracks, pulses and content timing | Sunny→rain gathers clouds before rain; rain→sunny clears rain before opening light |
+| RendererBindings | Bind declared types to concrete implementations | Replace a shaft style without rewriting a transition |
 
 ```mermaid
 flowchart LR
-    A[前天气与后天气] --> R[选择有方向的配方]
-    E[效果实例与插件注册] --> R
-    R --> P[确定的逐帧计划]
-    P --> W[Blender 场景适配]
-    P --> C[2D 合成适配]
-    P --> S[内容显现与天气稳定信号]
-    S --> H[照片、标题或其他宿主内容]
+    A[Source and target weather] --> R[Directed recipe]
+    E[Effect instances and registry] --> R
+    R --> P[Deterministic frame plan]
+    P --> W[Blender adapter]
+    P --> C[2D adapter]
+    P --> S[Content and settled signals]
+    S --> H[Photos, titles or another host]
 ```
 
-## 组合与插拔
+## Composition and replacement
 
-- 一个类型可以生成多个实例。例如增加 `ridge.clouds` 不会重置已有 `terrain.clouds` 的随机相位。
-- 通过注册新类型和 `replacements` 替换某一个实例的画法。新类型必须保持该实例的角色、2D／3D 空间和合成位置，并支持已有参数。
-- `disabled` 可以关闭可选实例，例如辅助薄雾。每种天气仍须满足自身的必要角色及 2D、3D 同时存在的要求。
-- 照片只是可选的内容接收方。`content_ready` 通知宿主可以显现内容，`weather_settled` 通知持续天气已建立；核心不操作照片。
-- 逻辑上的可插拔不等于每个三维对象都能独立渲染成透明贴片。体积云、地形遮挡、云影和光照仍由共享三维场景求解；2D 前景层按合成位置接入。
+- An effect type may have multiple instances. Adding `ridge.clouds` does not restart `terrain.clouds`.
+- Register a type and use `replacements` to change an instance's implementation. Replacement must preserve role, space and layer and support the existing parameters.
+- `disabled` can remove optional instances such as auxiliary haze. Required roles and the 2D/3D state contract still apply.
+- Photos are optional signal consumers. `content_ready` permits new content to enter; `weather_settled` indicates the sustained state. The core does not edit images.
+- Modular effects are not necessarily independently renderable transparent layers. Volume lighting, terrain occlusion and shadows need appropriate shared 3D solving; 2D layers follow declared composition order.
 
-`content_ready` 表示本次新内容可以入场，不会自动隐藏宿主已有内容。激活一份新计划时，渲染适配还须按实例 ID 清理不再属于计划的场景对象；`RendererBindings` 当前负责类型绑定与派发，场景对象的建立和清理由具体适配实现。
+`content_ready` does not automatically hide existing host content. On plan changes, adapters reconcile instance IDs and hide absent objects. RendererBindings handles type binding and dispatch; adapters create and retire scene instances.
 
-## 天气停留状态
+## Sustained states
 
-| 状态 | 3D 持续表现 | 2D 持续表现 |
+| State | Native 3D | 2D |
 | --- | --- | --- |
-| 晴天 | 少量小云沿山间漂移，有方向的日光与地形阴影 | 两三束柔和斜射光持续，光强轻微变化 |
-| 晴间多云 | 疏密不同的云组与局部遮光 | 光束随云隙收放，柔和云影掠过 |
-| 阴天 | 低云、散射光、可辨认的山脊层次 | 轻薄柔雾与缓慢云影 |
-| 雨天 | 低云与山间三维雨，有地形深度遮挡 | 少量近景斜雨丝、湿润空气感 |
-| 雪天 | 三维细雪、冷色体积云、远近速度差 | 少量较大柔焦近雪、冷空气氛围 |
+| Sunny | Few drifting terrain clouds and directional light | Two or three persistent soft shafts with gentle modulation |
+| Partly cloudy | Sparse groups and local occlusion | Shafts and shadows move through cloud gaps |
+| Overcast | Low clouds and diffuse light with readable ridges | Soft haze and slow cloud shadows |
+| Rain | Low clouds and terrain-depth-aware rain | A few near streaks and humid atmosphere |
+| Snow | Fine native flakes and cool clouds | Sparse larger soft flakes and cool atmosphere |
 
-持续状态没有固定的自动消失时刻。晴天光束和小云在转场结束后仍保留，直到下一次明确天气变化或宿主退场。换一张照片不会重新触发天气转场。地表积雪、雪线和季节颜色继续由季节模块管理。
+A sustained state has no automatic expiration. Weather lasts until a new weather instruction or an explicit host departure. A photo change does not replay a transition. Ground snow and snow lines remain the season module's responsibility.
 
-## 八类转换动作
+## Directed recipes
 
-覆盖五种天气之间的 20 个有向转换；同天气另用 `continue` 延续。目标状态决定最终云量、光束和降水，配方决定如何到达该状态。下列时长只包含变化本身，之后进入持续状态。
+Five states have 20 directed changes plus `continue` for unchanged weather. The target determines settled coverage, light and precipitation; the recipe determines how it develops. Durations below describe the change, followed by an indefinite hold.
 
-| 配方 | 覆盖方向 | 2D 先导动作 | 随后的 3D 变化 | 建立持续状态 |
+| Recipe | Directions | 2D lead | Subsequent 3D action | Duration |
 | --- | --- | --- | --- | --- |
-| 拨云见日 `break_clouds` | 阴／晴间多云 → 晴；阴 → 晴间多云 | 云幕向两侧拨开，光束由云隙伸出 | 云层逐渐疏开、日光恢复 | 2.2 秒 |
-| 云影收光 `gather_clouds` | 晴 → 晴间多云／阴；晴间多云 → 阴 | 云影掠过，光束先收窄 | 云从山脊聚拢，光线转柔 | 1.8 秒 |
-| 风起落雨 `rain_entry` | 晴／晴间多云／阴 → 雨 | 收起已有光束，冷雾和云影沿风向进入 | 云降低增厚，远雨形成，近雨接入 | 2.6 秒 |
-| 冷雾初雪 `snow_entry` | 晴／晴间多云／阴 → 雪 | 乳白冷雾柔化光线，几片近雪提示变化 | 山间细雪由稀到密，远近雪层分开 | 2.8 秒 |
-| 雨歇云开 `rain_exit` | 雨 → 晴／晴间多云／阴 | 近景雨丝先稀疏 | 远雨停止，然后按目标云量打开云隙 | 2.4 秒 |
-| 雪止天开 `snow_exit` | 雪 → 晴／晴间多云／阴 | 近雪被风带离，冷雾开始退开 | 山间雪随后停止，再恢复目标光线 | 2.6 秒 |
-| 雨雪交接 `rain_to_snow` | 雨 → 雪 | 雨丝在冷雾中退去，零星近雪接入 | 雨与雪两套粒子短暂共存，雪逐渐接管 | 2.6 秒 |
-| 雪转湿雨 `snow_to_rain` | 雪 → 雨 | 近雪减少，较快雨丝进入 | 云下压，三维雪退出、雨增强 | 2.5 秒 |
+| `break_clouds` | Overcast/partly cloudy→sunny; overcast→partly cloudy | Part the curtain and reveal shafts | Open cloud groups and restore target light | 2.2 s |
+| `gather_clouds` | Sunny→partly cloudy/overcast; partly cloudy→overcast | Sweep shadows over and narrow existing shafts | Gather clouds over ridges and soften light | 1.8 s |
+| `rain_entry` | Sunny/partly cloudy/overcast→rain | Dimming where applicable, cool haze and moving shadows | Lower/thicken clouds, distant rain then near streaks | 2.6 s |
+| `snow_entry` | Sunny/partly cloudy/overcast→snow | Cool haze and a few near flakes | Build mountain snow and separate depth layers | 2.8 s |
+| `rain_exit` | Rain→sunny/partly cloudy/overcast | Thin foreground rain | Stop distant rain, then open gaps appropriate to the target | 2.4 s |
+| `snow_exit` | Snow→sunny/partly cloudy/overcast | Wind carries near snow away | Stop distant snow, then retreat haze and restore target light | 2.6 s |
+| `rain_to_snow` | Rain→snow | Retreat rain through cool haze and introduce sparse flakes | Brief native rain/snow overlap before snow takes over | 2.6 s |
+| `snow_to_rain` | Snow→rain | Reduce near flakes and add faster streaks | Lower clouds and exchange precipitation at independent speeds | 2.5 s |
 
-反方向使用独立配方。雨转阴不生成光束；阴转雨没有“关闭晴天光束”的虚构动作。配方只变化实际存在的源状态和目标状态。雨与雪使用不同实例，各自出生和离场。
+Reverse changes have independent recipes. Rain→overcast does not create sunny shafts. Overcast→rain does not invent sunlight just to turn it off. Rain and snow use separate instances and lifetimes.
 
-以晴→雨为例，触发后的节奏为：
+Sunny→rain, relative to trigger time:
 
-1. **0–0.8 秒**：2D 云影压过原有光束，冷雾沿风进入；三维天气先保持旧状态。
-2. **0.8–1.45 秒**：三维云降低并变厚，场景光线跟随变柔。
-3. **1.2–2.6 秒**：三维雨由远到近建立，2D 近雨丝接入；1.8 秒给出内容显现信号。
-4. **2.6 秒以后**：维持雨天组合，持续到下一次天气指令。
+1. 0–0.8 s: shadows cross existing light and cool haze moves with the wind; old native weather remains.
+2. 0.8–1.45 s: native clouds lower and thicken, with softer weather lighting.
+3. 1.2–2.6 s: distant rain develops before near streaks; the content signal opens at 1.8 s.
+4. After 2.6 s: sustain rain until another command.
 
-## 核心已实现的约束
+## Core invariants
 
-- 每个有向转换必须有 2D 先导；新三维天气的参数变化不得早于先导结束。已有旧天气在这一阶段延续。
-- 每个持续状态同时具备 2D 与 3D；晴天还必须具备 `sunbeams` 与 `terrain_clouds`。
-- 时间使用绝对时刻和有理数窗口。随机种子按实例 ID 分配，随机定位某一帧不会改变结果。
-- 持续状态精确落在目标参数上；同天气延续不重新开始光束、云和粒子的时间。
-- 零强度也发送给渲染插件，用于关闭旧效果；缺少处理器或所需能力时，先报错再派发，避免只输出部分层。
-- 已编译计划冻结具体类型、版本、参数和窗口，并生成内容摘要。更换插件后缓存标识变化。
+- Every directed change declares a 2D lead before new native parameters change. Existing weather can remain during the lead.
+- Every state includes both 2D and 3D. Sunny requires `sunbeams` and `terrain_clouds`.
+- Time uses absolute rational intervals. Instance IDs determine stable seeds, and arbitrary seeks reproduce the same state.
+- Tracks end exactly at target parameters. Unchanged weather preserves effect time rather than restarting particles or light.
+- Zero-strength samples are dispatched so adapters can hide old effects. Missing handlers or capabilities fail before partial rendering.
+- Compilation freezes types, versions, parameters and windows into a fingerprint. Replacements invalidate caches.
 
-`strength` 是效果贡献／发射强度，不是对所有三维对象统一乘透明度。粒子处理器需要根据计划中的发射曲线与自身寿命重建已有粒子；三维体积与灯光处理器将归一化参数映射到实际场景尺度。具体映射在渲染适配中实现；当前三维粒子按绝对时刻重建位置，以边界渐隐和强度控制尺度，雨雪各自保持独立粒子池。
+Strength is an effect contribution or emission parameter, not a whole-scene opacity multiplier. Adapters map it to scene scale and physical controls. Current particles reconstruct positions from absolute time with tapered boundaries and strength-controlled size. Rain and snow retain independent pools.
 
-## 文件与 API
+## Files and API
 
-| 文件 | 职责 |
+| File | Responsibility |
 | --- | --- |
-| `src/terra_cantata/weather/composition.py` | 类型、实例、时间轨、逐帧取值、渲染绑定 |
-| `src/terra_cantata/weather/library.py` | 状态与转换配方的装载、替换、禁用及编译 |
-| `presets/weather-library.v1.json` | 10 类效果、5 种持续状态、8 类转换动作与 20 条路径 |
-| `tools/compile_weather.py` | 不需要照片或 Blender 的控制计划导出 |
-| `tests/test_weather_composition.py` | 时序、常驻、插件替换、能力检查、随机取帧等行为验证 |
+| `weather/composition.py` | Types, components, tracks, evaluation and renderer bindings |
+| `weather/library.py` | State/recipe loading, replacement, disabling and compilation |
+| `weather/cloud_choreography.py` | Independent arrival bank formation, parting and exits |
+| `weather/sequence.py` | Arrival-host scheduling while preserving original animated travel |
+| `presets/weather-library.v1.json` | Ten effects, five states, eight families and 20 routes |
+| `tools/compile_weather.py` | Plan export without photographs or Blender |
+| `tests/test_weather_composition.py` | Timing, persistence, plugins, capabilities and seeking |
+| `tests/test_full_cloud_integration.py` | Full-route preservation, gates, native scheduling and build groups |
 
 ```python
 from terra_cantata.weather.library import WeatherLibrary
@@ -98,12 +101,12 @@ from terra_cantata.weather.library import WeatherLibrary
 library = WeatherLibrary(specification)
 plan = library.compile("sunny", "rain", at=12, seed=2026)
 frame = plan.evaluate(13.4)
-# frame.effects 包含零强度样本，供插件关闭旧效果。
-# frame.active_effects 只包含当前有贡献的效果。
-# 宿主可使用 frame.content_ready / frame.weather_settled。
+# effects includes zero-strength samples for reconciliation.
+# active_effects includes current contributions only.
+# Hosts consume content_ready and weather_settled.
 ```
 
-替换一种光束风格：
+Replace a shaft implementation:
 
 ```python
 from dataclasses import replace
@@ -113,7 +116,7 @@ custom = replace(library.registry.get("screen.sunbeams"),
 library.registry.register(custom)
 plan = library.compile("overcast", "sunny",
                        replacements={"light.beams": custom.id})
-# 注册类型定义后，还需把它绑定到具体的绘制处理器。
+# Bind the new type to a concrete renderer as well.
 ```
 
 ```sh
@@ -123,10 +126,10 @@ python3 tools/compile_weather.py --source sunny --target snow --out artifacts/we
 python3 -m unittest discover -s tests -p 'test_weather_composition.py' -q
 ```
 
-## 宿主边界与迁移顺序
+## Host boundaries
 
-旅行应用的导演层负责“先飞到地点、落旗、再触发天气”，向编排器提供 `at`。天气核心不接管相机、不切换地点、不修改真实天气记录。雨雪配方是可用的表现能力；具体到访是否使用，继续读取独立的天气依据。首站使用 `compile_entry(target)`，连续多站由 `compile_journey()` 接续；不推测未知源天气。
+The director owns travel, arrival, flags and trigger time. Weather does not change locations, control the map camera or rewrite observations. Precipitation recipes express capabilities; each visit still needs appropriate evidence. `compile_entry(target)` handles an unknown previous state explicitly, and `compile_journey()` connects visits.
 
-渲染适配共享同一场景上下文中的相机、风向、光向、深度与内容避让区域。已有三维云资产继续复用，但需要重排它们的可见时段；直接沿用 V12 的旧天气起止时刻仍会让三维云先于新 2D 转场出现。
+The complete host separates arrival-cloud presentation from sustained weather. Same-weather arrivals can reveal content without inventing a weather change. Adapters share camera, wind, light, terrain depth and optional content masks. The original V12 weather intervals remain a migration reference, not the new arrival schedule.
 
-2D 云幕／光束、原生沙盘云、三维雨雪和反向转换已接入，并由照片模块消费展示信号。八类转换通过无相册合集展示；原始 44 秒基准和个人素材保持只读，六站新片延长停留后约 61 秒。编辑界面的组件插拔仍属于后续 UI 工作。
+The six-stop weather host extends the original 44-second baseline to about 61 seconds while preserving flights and the ending. Photo cards consume reveal signals. The album-free anthology exercises eight recipe families. Component editing in a browser remains future UI work.

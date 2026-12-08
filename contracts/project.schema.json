@@ -396,7 +396,8 @@
         },
         "name_zh": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Optional legacy display label; ignored by the English presentation."
         },
         "country": {
           "type": "string",
@@ -416,7 +417,6 @@
       "required": [
         "id",
         "name",
-        "name_zh",
         "country",
         "longitude",
         "latitude"

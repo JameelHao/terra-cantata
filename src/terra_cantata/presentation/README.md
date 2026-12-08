@@ -1,33 +1,33 @@
-# 照片、字幕与成片时间轴
+# Photos, captions and the film timeline
 
-状态：**已选择 A「山行年鉴」，并认可基于照片年月日的独立转动样片。** 照片、字形和日期动效见[当前设计](../../../design/date-design-v3/MOTION.md)；六站路线已接入天气展示信号与年月日滚轮，通用共享布局仍待扩展。V2 季度滚筒作为行为兼容参考保留，运行方式见[滚轮模块说明](../../../docs/quarter-wheel.md)。
+Status: **The Traveller's Almanac is the selected direction, with an approved independent date-rotation study.** See the [motion study](../../../design/date-design-v3/MOTION.md). The six-stop host connects photo reveal signals and the date wheel. Current presentation copy is English; historical videos retain their original copy until regenerated. The older quarter wheel remains a behavioral reference.
 
-这个模块负责影片中的照片和信息呈现。它与地球、地形、路线和天气模块分开，并允许在同一份行程上更换呈现风格。当前 V12 是迁移参考，其中的照片边框、字幕面板和时间轴外观不作为新设计的默认答案。
+Presentation is separate from terrain, routes and weather. A theme can change the appearance of the same itinerary without changing its facts. V12 photo borders, caption panels and timeline styling are migration references rather than mandatory defaults.
 
-## 目录与职责
+## Responsibilities
 
 ```text
 presentation/
-  photos/       照片展示与切换
-  captions/     已实现地名文字；照片说明与旁白字幕待扩展
-  timeline/     已实现独立年月日转动；保留年份/季度数字滚筒及抵达状态
-  layout.py     三者共享的画布、安全区与避让规则
-  themes.py     三者共享的字体、颜色、间距与动效设置
+  photos/       Photo display and transitions
+  captions/     English place names; descriptive and narration captions planned
+  timeline/     Independent date digits, quarter drums and arrival state
+  layout.py     Shared canvas, safe-area and avoidance boundaries
+  themes.py     Shared typography, colors, spacing and motion
 ```
 
-| 部分 | 接收的内容 | 产出的计划 | 边界 |
+| Part | Inputs | Output | Boundary |
 | --- | --- | --- | --- |
-| photos | 素材 ID、尺寸、照片顺序、PhotoCue、风格引用 | 照片排布、可见区间和切换计划 | 不导入素材，不改写原图，不生成三维天气 |
-| captions | 文本、语言、关联照片/到访、事件引用 | 标题与说明的层级、排版和显隐计划 | 当前实现中外文地名；旁白字幕是后续扩展 |
-| timeline | 到访时间及精度、影片顺序、抵达事件 | 季度/年份节点、当前节点和已到访状态 | 指成片里的旅行时间轴；编辑器底部剪辑时间线另属 editor |
-| layout | 上述计划、输出规格、地图重点区域 | 统一的位置、尺寸、安全区和避让结果 | 不移动地图相机来掩盖布局冲突；需要改构图时显式回传 |
-| themes | 视觉方案及版本引用 | 三个子模块共享的视觉参数 | 滚轮预设已建立，与 terrain 风格分开；照片模板另行设计 |
+| photos | Asset IDs, dimensions, order, PhotoCue and theme | Layout, visibility and transitions | Does not import or alter originals or generate weather |
+| captions | Text, locale, photo/visit associations and event references | Type hierarchy and visibility | Place captions implemented; narration remains future work |
+| timeline | Visit dates and precision, sequence and arrivals | Date/quarter state and visited status | Film display, separate from the editor timeline |
+| layout | Plans, output specification and map focus regions | Shared positions, sizes and safe areas | Must report composition conflicts rather than silently moving the camera |
+| themes | Versioned visual configuration | Shared presentation settings | Separate from terrain style |
 
-照片导入、文件路径、EXIF、内容摘要和代理图仍归 `media`。本模块只引用已登记的素材；修改展示顺序或文字不改变素材文件。
+Import, EXIF, hashes, proxies and filesystem bindings belong to media. Presentation references registered assets; changing text or order does not change image files.
 
-## 接口草案
+## Interfaces
 
-通用接口仍是下一阶段的约定。当前具体实现为 `compile_wheel(project, theme) -> WheelPlan`、`WheelPlan.evaluate_frame(frame) -> WheelState` 和 `caption_for_stop(stop) -> PlaceCaption`；以下统一接口尚未全部落地：
+Current implementations include `compile_wheel(project, theme) -> WheelPlan`, `WheelPlan.evaluate_frame(frame) -> WheelState` and `caption_for_stop(stop) -> PlaceCaption`. The following generalized interfaces remain proposed:
 
 ```text
 plan_photos(photo_cues, asset_metadata, theme) -> PhotoPlan
@@ -36,29 +36,20 @@ plan_timeline(visits, arrival_cues, theme) -> TimelinePlan
 resolve_layout(plans, canvas, reserved_regions) -> PresentationPlan
 ```
 
-计划由 Blender 适配器消费，生成 presentation 图层。代码中的模块划分不意味着每个子模块一定各自渲染一条视频；能否独立缓存取决于遮挡、透明度和实际依赖。
+Blender adapters consume these plans. Module separation does not guarantee independent video passes; caching depends on actual occlusion, transparency and other dependencies.
 
-三个子模块共享 director 生成的 `arrival`、`photo_start`、`photo_end`、`photo_exit`，不各自维护绝对秒数。天气继续读取同一组事件，照片停留时间变化时一起重算。
+The components share director events such as `arrival`, `photo_start`, `photo_end` and `photo_exit`, rather than maintaining separate absolute clocks. The [weather composer](../../../docs/weather-composer.md) supplies `content_ready` and `weather_settled` without reading an album. Changing a photo does not restart sustained weather. V12 photo-linked weather intervals remain a historical baseline.
 
-新的[天气编排器](../../../docs/weather-composer.md)已独立于照片实现控制计划：它只接收源／目标天气与触发时刻，输出 `content_ready`、`weather_settled` 及天气效果参数。照片适配已读取展示信号，照片变更不重启持续天气。旧 V12 共用照片天气区间的方式保留为迁移基准；新的六站成片由到站事件、天气展示信号和宿主离站事件共同编排。
+## Constraints
 
-## 数据约束与迁移
+- The current schema allows one displayed photo per clip. Multiple-photo support needs an explicit subtrack and schema change.
+- Keep real date precision separate from edit time. Do not invent exact dates for quarter-only visits.
+- Arrival determines current place and visited status; listing a destination does not mark it visited.
+- Preserve original image aspect ratios and show the complete photograph by default. Future cropping must be explicit.
+- Validate long place names, landscape photos and portrait photos.
+- Rebuild only affected presentation when composition is unchanged. Camera, shared shadows and weather changes can expand invalidation.
+- Keep private bindings, original photos, frames and videos outside Git.
 
-- 当前六站项目和 Schema 仍是每镜头一张照片；这次不改它的格式和 44 秒基准。
-- 多图展示是照片模块的设计范围。实现时先增加显式 PhotoClip 子轨、顺序和时间区间，再升级 Schema；不能把当前一张图的区间隐式套给多张图。
-- 仅知道季度时显示季度；补充具体日期后也保留真实日期与剪辑时间的区别。
-- 当前地点与已到访状态以抵达事件计算。地点出现在行程列表中不代表已经到达。
-- 原图保持宽高比，默认完整展示；未来裁切需要显式设置。长地名、中英文、横图、竖图都进入版式验证。
-- 照片和文字单独变化且不影响地图构图时，只更新受影响的 presentation；涉及相机、三维云影或天气时交给依赖分析扩大范围。
-- `.local` 素材映射、照片、渲染帧和影片不提交到 Git；仓库只保存模块、契约和经确认的风格配置。
+Year, month, day and quarter drums are independent. `2026 Q1 → Q2` moves only the quarter; `2025 Q4 → 2026 Q1` moves only the changed year digit and quarter. Captions appear after arrival and collapse after departure. The English hierarchy is place name, country, then season. Exact date digits follow the same unchanged-digit rule.
 
-## 下一步共同设计的内容
-
-| 对象 | 待确定 |
-| --- | --- |
-| 照片 | 在画面中的主次、单张/多张形式、与地图的关系、横竖图适配、入退场方式 |
-| 字幕 | 中文与外文的关系、地名和说明的层级、位置、字体和出现节奏 |
-| 成片时间轴 | 保留多少行程信息、当前季度如何突出、节点形式、转场时如何变化 |
-| 整体 | 共用的字体、配色、留白，以及地图、旗子和照片之间的视觉主次 |
-
-滚筒按数字位独立计算。2026 Q1 → Q2 只滚季度数字；2025 Q4 → 2026 Q1 只滚年份末位和季度。中央读数位置固定，上下数字沿圆柱弧面离开和进入；同季度换地点不滚动。地点抵达后展开中外文字幕，离站后收起空白区域。V12 的旧面板和照片下方字幕栏只在派生版本中被替换。照片边框、组合形式和更完整的视觉主题继续单独设计。
+Remaining design work includes multi-photo composition, portrait adaptation, descriptive caption hierarchy, common safe areas, reusable themes and editor controls.
