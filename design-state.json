@@ -1,5 +1,5 @@
 {
-  "status": "weather_design_recorded_world_cloud_restore_pending",
+  "status": "terrain_weather_restored_preview_verified",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -25,7 +25,7 @@
     "general shared presentation layout and themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Restore the missing native V12 terrain weather in the layered sample, retain photo-depth clouds and 2D atmosphere, and verify visible world-space weather before, during and after the photo reveal. All weather variants must follow docs/weather-design.md; the current layered sample is not visually accepted.",
+  "next_step": "Review the corrected 6s native-terrain-weather sample; then apply the shared 3D world + photo-depth + 2D atmosphere contract to other weather profiles and full-route integration.",
   "weather_design_requirements": {
     "recorded_on": "2026-12-08",
     "source": "explicit_user_instruction",
@@ -43,7 +43,7 @@
     "terrain_geometry_alone_counts_as_3d_weather": false,
     "validate_visible_depth_in_final_composite": true,
     "presentation_trigger": "arrive, place flag, then reveal local weather and photo",
-    "implementation_status": "requirements_recorded; native terrain cloud restoration and all-weather integration pending"
+    "implementation_status": "native terrain cloud omission corrected and encoded visibility verified in the Maggiore sample; other weather profiles and full-route integration pending"
   },
   "presentation": {
     "status": "almanac_selected_blender_date_rotation_preview_verified",
@@ -136,7 +136,7 @@
       "visual_review": "accepted_by_user"
     }
   },
-  "validated_at_utc": "2026-12-08T16:42:30.335804+00:00",
+  "validated_at_utc": "2026-12-08T17:00:44.112260+00:00",
   "validation": {
     "json_schema": "passed",
     "references": "passed",
@@ -163,8 +163,11 @@
     "fair_weather_tests": "4 passed; 39 total tests passed",
     "accepted_snow_motion_preserved": "396 bank/frame states compared exactly with the accepted implementation",
     "fair_weather_world_frame_match": "144 synchronized original source frames in both designs",
-    "layered_weather_tests": "4 passed; 43 total tests passed",
-    "layered_weather_depth": "13 frames show clouds simultaneously behind and in front of the photo"
+    "layered_weather_tests": "4 passed; 47 total tests passed",
+    "layered_weather_depth": "10 frames show clouds simultaneously behind and in front of the photo",
+    "world_weather_tests": "4 passed; 47 total tests passed",
+    "world_weather_source_regression": "Actual V11.2 cloudless cache rejected; V12 native cloud cache accepted",
+    "native_terrain_cloud_visibility": "6 encoded-pixel checks passed across two cloud regions before and after the camera passage"
   },
   "project_name": "Terra Cantata",
   "project_name_zh": "大地咏歌",
@@ -343,28 +346,14 @@
     "visual_review": "User rejected the weak depth of small clouds/edge haze and requested 2D design combined with 3D depth."
   },
   "layered_weather": {
-    "status": "revision_required_missing_native_terrain_clouds",
-    "visual_review": "User reports that the floating 3D clouds over the terrain are missing; photo-depth cloud passes alone do not satisfy the required layered weather.",
-    "known_issue": {
-      "cause": "tools/prepare_layered_review.py selects the cloudless production-v11-2 world base instead of the production-v12 base containing native terrain weather",
-      "native_terrain_clouds_present_in_preview": false,
-      "fix_status": "pending"
-    },
+    "status": "native_terrain_clouds_restored_preview_ready",
     "guide": "docs/layered-weather.md",
-    "preset": "presets/layered-arrival.v1.json",
+    "preset": "presets/layered-arrival.v2.json",
     "reference": "presets/cloud-arrival.v2.json",
-    "composition_order": [
-      "Cycles world",
-      "2D light",
-      "back 3D clouds",
-      "perspective photo",
-      "front 3D clouds",
-      "2D captions/date"
-    ],
-    "proof": "artifacts/layered-weather-v1/depth-proof-comparison.jpg",
     "visual_approval": false,
-    "artifact": "alps-layered-cloud-photo-6s-1440p.mp4",
-    "sha256": "a79f741b9fc56298588d703fdffec57d7175007d6176d8bd7731e87fb3d1e4c5",
+    "visual_review": "Encoded storyboard reviewed; native terrain clouds visible beside the photo. Awaiting user feedback.",
+    "artifact": "alps-terrain-weather-v2-6s-1440p.mp4",
+    "sha256": "3ff1134f46b8ddb4176abd1b58b4492d886410c00de9b5cece65b0108f9527d9",
     "metadata": {
       "width": 2560,
       "height": 1440,
@@ -372,23 +361,109 @@
       "duration": "6.000000",
       "nb_frames": "144"
     },
+    "composition_order": [
+      "Cycles terrain with native drifting world clouds",
+      "2D light accent",
+      "far and middle camera-space 3D clouds",
+      "perspective photo card",
+      "near camera-space 3D clouds",
+      "2D captions and date"
+    ],
+    "world_weather": {
+      "required": true,
+      "audit": "/Users/haoxing/movie/alps-3d/renders/production-v12/base-scene-audit.json",
+      "audit_sha256": "b73eef120a5ffd905b3160f4962dc3db42d79683dd110135a535c29c6492e93b",
+      "base_manifest_sha256": "039ba2c778aabd8b2754270f1fa59932af1903909c498f8ba5a1dd4ec96ada99",
+      "place_name": "Lake Maggiore",
+      "cloud_objects": [
+        "V12 weather / Lake Maggiore / cloud 0",
+        "V12 weather / Lake Maggiore / cloud 1",
+        "V12 weather / Lake Maggiore / cloud 2"
+      ],
+      "blend_sha256": "697bf069a894338326406614e21620fa9fcec2b8690ba85cc7e9124d69987fbe",
+      "role": "Native clouds in the terrain scene, independent of camera-space photo clouds"
+    },
+    "known_issue": {
+      "original_cause": "tools/prepare_layered_review.py selects the cloudless production-v11-2 world base instead of the production-v12 base containing native terrain weather",
+      "native_terrain_clouds_present_in_preview": true,
+      "fix_status": "corrected_and_encoded_visibility_verified"
+    },
     "full_decode": "passed",
     "black_intervals": 0,
     "preserved_travel_frames": 53,
-    "simultaneous_depth_frames": 13,
-    "photo_card_motion": {
-      "start_z": 8.25,
-      "settled_z": 8.8,
-      "start_yaw": -10,
-      "settled_yaw": -2.4,
-      "start_scale": 0.96,
-      "start_drop": 0.018
+    "unique_year_crops": 1,
+    "simultaneous_depth_frames": 10,
+    "native_cloud_visibility": {
+      "status": "passed",
+      "checked_regions": 6,
+      "frames": [
+        66,
+        114,
+        126
+      ],
+      "report": "artifacts/terrain-weather-v2/terrain-weather-visibility.json"
     },
+    "proof": "artifacts/terrain-weather-v2/terrain-weather-v2-storyboard.jpg",
     "source_fingerprints": {
-      "background": "71458e00e8072804437c83b43a19a3e829f5ebd6c1ef2617c29b25f834224316",
-      "foreground": "eeb6210d85472ce1a8abfc55b5645d2380aff1ac9e1dc8afd0fb12b990bf55c0",
-      "photo_card": "e4f758e7e5416ef9ef38268e3c4645cb3948d74601e044baea41b5d2cb49a47a"
+      "background": "b97a197f7f372dd90631dcf0fdec9840ccd3eb63294b0cfa7a69aafe61f237c3",
+      "foreground": "6c52e0cc5b22ad6453a6c73a955b55808f7cc43d26b723ba64d5b3bfb51b3132",
+      "photo_card": "805e7b858f0b3879550f7b100b81ca1760452c55cf31d7852e16b18986479f05",
+      "date": "8c98011f6abf19012289a1be31ac32ed14968582744cdff9c32c60e308fd837c"
     },
-    "scope": "3D volume passes and perspective card composited over cached Cycles terrain; cross-pass cloud light transport and terrain cloud shadows are not recomputed"
-  }
+    "scope": "6s Maggiore excerpt with native Cycles terrain weather, new EEVEE photo-depth clouds and 2D sunlight; no recomputed cross-pass shadows from camera-space clouds; full movie unchanged",
+    "validated_at_utc": "2026-12-08T17:00:44.112260+00:00",
+    "preview_url": "http://localhost:3002/api/projects/alps-loop/preview/assets/alps-terrain-weather-v2-6s-1440p.mp4",
+    "http_range_check": "206 Partial Content; 1024 bytes served from 8546310-byte MP4"
+  },
+  "layered_weather_history": [
+    {
+      "status": "revision_required_missing_native_terrain_clouds",
+      "visual_review": "User reports that the floating 3D clouds over the terrain are missing; photo-depth cloud passes alone do not satisfy the required layered weather.",
+      "known_issue": {
+        "cause": "tools/prepare_layered_review.py selects the cloudless production-v11-2 world base instead of the production-v12 base containing native terrain weather",
+        "native_terrain_clouds_present_in_preview": false,
+        "fix_status": "pending"
+      },
+      "guide": "docs/layered-weather.md",
+      "preset": "presets/layered-arrival.v1.json",
+      "reference": "presets/cloud-arrival.v2.json",
+      "composition_order": [
+        "Cycles world",
+        "2D light",
+        "back 3D clouds",
+        "perspective photo",
+        "front 3D clouds",
+        "2D captions/date"
+      ],
+      "proof": "artifacts/layered-weather-v1/depth-proof-comparison.jpg",
+      "visual_approval": false,
+      "artifact": "alps-layered-cloud-photo-6s-1440p.mp4",
+      "sha256": "a79f741b9fc56298588d703fdffec57d7175007d6176d8bd7731e87fb3d1e4c5",
+      "metadata": {
+        "width": 2560,
+        "height": 1440,
+        "avg_frame_rate": "24/1",
+        "duration": "6.000000",
+        "nb_frames": "144"
+      },
+      "full_decode": "passed",
+      "black_intervals": 0,
+      "preserved_travel_frames": 53,
+      "simultaneous_depth_frames": 13,
+      "photo_card_motion": {
+        "start_z": 8.25,
+        "settled_z": 8.8,
+        "start_yaw": -10,
+        "settled_yaw": -2.4,
+        "start_scale": 0.96,
+        "start_drop": 0.018
+      },
+      "source_fingerprints": {
+        "background": "71458e00e8072804437c83b43a19a3e829f5ebd6c1ef2617c29b25f834224316",
+        "foreground": "eeb6210d85472ce1a8abfc55b5645d2380aff1ac9e1dc8afd0fb12b990bf55c0",
+        "photo_card": "e4f758e7e5416ef9ef38268e3c4645cb3948d74601e044baea41b5d2cb49a47a"
+      },
+      "scope": "3D volume passes and perspective card composited over cached Cycles terrain; cross-pass cloud light transport and terrain cloud shadows are not recomputed"
+    }
+  ]
 }

@@ -1,0 +1,13 @@
+{
+  "id": "layered-arrival-v2",
+  "reference_cloud_preset": "cloud-arrival.v2.json",
+  "world_base_version": "production-v12",
+  "duration": 3,
+  "cloud_time_scale": 0.9,
+  "background_banks": ["far-left", "far-right", "main-left", "main-right"],
+  "foreground_banks": ["near-left", "near-right"],
+  "trigger": {"event": "place.arrived", "delay_seconds": 0.8, "photo_reveal": [0.45, 0.85]},
+  "card": {"start_z": 8.25, "settled_z": 8.8, "start_yaw": -10, "settled_yaw": -2.4, "start_scale": 0.96, "start_drop": 0.018},
+  "daylight": {"start_seconds": 0.85, "entry_seconds": 0.65, "gain": 1.07, "glow": 0.1, "variation": 0, "cloud_shade": 0, "kind": "Restrained 2D sunlight accent; native terrain lighting and cloud shadows remain in the Cycles world"},
+  "composition_order": ["Cycles terrain with native drifting world clouds", "2D light accent", "far and middle camera-space 3D clouds", "perspective photo card", "near camera-space 3D clouds", "2D captions and date"]
+}

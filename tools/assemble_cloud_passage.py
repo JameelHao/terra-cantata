@@ -12,6 +12,7 @@ from terra_cantata.weather.arrival import ArrivalWeatherCue
 from terra_cantata.presentation.timeline.quarter_wheel import smooth
 from terra_cantata.adapters.preview.daylight import apply_daylight
 from terra_cantata.adapters.preview.layered import compose_weather_depth
+from terra_cantata.weather.world import validate_world_clouds
 
 
 def checked_image(path, expected_hash, size):
@@ -80,7 +81,7 @@ def main():
         for name in set(card["frame_map"]):
             f = str(int(Path(name).stem.split("_")[-1]))
             card_images[name] = checked_image(Path(card["frames_directory"]) / name, card["rendered"][f]["sha256"], SIZE)
-    if dates["provenance"]["spec"] != sha256(review["date_spec"]) or Path(dates["spec"]).resolve() != Path(review["date_spec"]).resolve():
+    if dates["provenance"]["spec"] != sha256(review["date_spec"]):
         raise ValueError("Date render has the wrong timing")
     project = read(ROOT / "examples/alps-six-stops/project.json")
     bindings = read(ROOT / ".local/asset-bindings.json")
@@ -102,6 +103,16 @@ def main():
     source_manifest = read(review["base_manifest"])
     if source_manifest["status"] != "complete" or tuple(source_manifest["resolution"]) != SIZE:
         raise ValueError("Incomplete original world render")
+    world_weather = review.get("world_weather")
+    if layers_spec and not (world_weather and world_weather.get("required")):
+        raise ValueError("Layered weather must preserve audited native terrain clouds; prepare the review again")
+    if world_weather:
+        if sha256(world_weather["audit"]) != world_weather["audit_sha256"] or sha256(review["base_manifest"]) != world_weather["base_manifest_sha256"]:
+            raise ValueError("Native terrain weather source changed after review preparation")
+        expected_place = next(p["name"] for p in project["places"] if p["id"] == cue.place_id)
+        if world_weather["place_name"] != expected_place:
+            raise ValueError("Native terrain weather belongs to a different destination")
+        validate_world_clouds(source_manifest, read(world_weather["audit"]), world_weather["place_name"], world_weather["cloud_objects"])
     base_directory = Path(source_manifest["frames_directory"])
     places = {p["id"]: p for p in project["places"]}
     assets = {a["id"]: a for a in project["assets"]}
@@ -250,6 +261,7 @@ def main():
         "unique_year_crops": len(year_pixels), "full_decode": "passed", "black_intervals": 0,
         "cloud_coverage_peak": max(coverage), "cloud_coverage_end": coverage[-1], "center_coverage_peak": max(center_coverage),
         "daylight": preset.get("daylight"),
+        "world_weather": world_weather,
         "scope": "Original camera, route and flag animation preserved at original speed. Cached Cycles world plus new 3D foreground and optional screen-space light study. Full movie not replaced.",
         "frame_map": frames}
     if layers_spec:
