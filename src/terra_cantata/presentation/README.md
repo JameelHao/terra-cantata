@@ -40,6 +40,8 @@ resolve_layout(plans, canvas, reserved_regions) -> PresentationPlan
 
 三个子模块共享 director 生成的 `arrival`、`photo_start`、`photo_end`、`photo_exit`，不各自维护绝对秒数。天气继续读取同一组事件，照片停留时间变化时一起重算。
 
+新的[天气编排器](../../../docs/weather-composer.md)已独立于照片实现控制计划：它只接收源／目标天气与触发时刻，输出 `content_ready`、`weather_settled` 及天气效果参数。后续照片适配可以读取展示信号；照片变更不重启持续天气。旧 V12 共用照片天气区间的方式保留为迁移基准，新信号尚未接入正式影片。
+
 ## 数据约束与迁移
 
 - 当前六站项目和 Schema 仍是每镜头一张照片；这次不改它的格式和 44 秒基准。

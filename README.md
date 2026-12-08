@@ -8,7 +8,9 @@
 
 天气模块已有[保留地图飞行的 8 秒到站效果样片](docs/cloud-passage.md)：先沿路线飞到地点并落旗，再进入左右体积云，露出当地照片与细雪。日期按到站事件独立转动，云幕下保持同一地点。
 
-到站云幕已获认可。所有天气统一遵循[天气设计要求](docs/weather-design.md)：**沙盘内的 3D 天气 + 照片前后的空间层 + 2D 天气叠加**，形成远、中、近景层次。新的[6 秒分层天气样片](docs/layered-weather.md)已恢复 V12 的沙盘云，缩短镜头前云幕、减弱后期提亮，并从成片检查了小云在照片旁的可见性；等待用户视觉反馈。此前[晴天与晴间多云对照](docs/fair-weather.md)的薄雾方案保留为历史设计记录。
+天气已抽成独立的[可插拔编排模块](docs/weather-composer.md)：10 类效果、5 种持续天气、8 类有向转换动作，覆盖 20 个天气转换方向。核心按“2D 先导 → 3D 变化 → 持续天气”输出逐帧计划；照片是可选的展示信号接收方。注册、替换、禁用与编排已实现，具体渲染插件和新动画集的视觉样片仍待接入。
+
+所有天气继续遵循[3D 与 2D 多层设计要求](docs/weather-design.md)。此前[6 秒分层天气样片](docs/layered-weather.md)修复了沙盘云缺失，但其动画顺序已被用户纠正，保留为技术参考；晴天停留的新要求是持续的 2D 光束与沙盘小型 3D 云。
 
 第一版按本机运行设计：浏览器负责编辑，Python 管理项目与任务，Blender 负责三维画面，FFmpeg 负责成片。默认同一时间只运行一个 Blender 渲染任务。
 
@@ -33,6 +35,7 @@ python3 tools/setup_repository.py
 - [年月日、照片与字体的三套设计稿](design/date-design-v3/README.md)
 - [左右进入的三维云幕与细雪设计](docs/cloud-passage.md)
 - [所有天气共用的 3D、2D 多层设计要求](docs/weather-design.md)
+- [可插拔天气模块与有向转换动画集](docs/weather-composer.md)
 - [从现有 V12 迁移的步骤与验收标准](docs/migration.md)
 - [项目数据契约](contracts/project.schema.json)
 - [阿尔卑斯六站示例](examples/alps-six-stops/project.json)

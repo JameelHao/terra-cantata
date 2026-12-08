@@ -1,5 +1,5 @@
 {
-  "status": "terrain_weather_restored_preview_verified",
+  "status": "weather_composer_contract_implemented_renderers_pending",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -25,7 +25,7 @@
     "general shared presentation layout and themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Review the corrected 6s native-terrain-weather sample; then apply the shared 3D world + photo-depth + 2D atmosphere contract to other weather profiles and full-route integration.",
+  "next_step": "Migrate 2D cloud/light effects and native Blender terrain weather into explicit renderer bindings; validate overcast-to-sunny, sunny-to-rain and sunny-to-snow samples without album dependencies, then attach optional content reveal signals. Full-route integration remains pending.",
   "weather_design_requirements": {
     "recorded_on": "2026-12-08",
     "source": "explicit_user_instruction",
@@ -43,7 +43,15 @@
     "terrain_geometry_alone_counts_as_3d_weather": false,
     "validate_visible_depth_in_final_composite": true,
     "presentation_trigger": "arrive, place flag, then reveal local weather and photo",
-    "implementation_status": "native terrain cloud omission corrected and encoded visibility verified in the Maggiore sample; other weather profiles and full-route integration pending"
+    "implementation_status": "album-independent composer, effect registry, replacement/disable contracts and directed recipe library implemented; concrete render bindings and visual animation set pending",
+    "transition_selection": "directed source and target weather pair",
+    "target_3d_changes_after_2d_lead": true,
+    "sunny_hold_requires": [
+      "2D sunbeams",
+      "native 3D terrain clouds"
+    ],
+    "same_weather_restarts_transition": false,
+    "weather_independent_of_album": true
   },
   "presentation": {
     "status": "almanac_selected_blender_date_rotation_preview_verified",
@@ -136,7 +144,7 @@
       "visual_review": "accepted_by_user"
     }
   },
-  "validated_at_utc": "2026-12-08T17:00:44.112260+00:00",
+  "validated_at_utc": "2026-12-08T17:28:54.013987+00:00",
   "validation": {
     "json_schema": "passed",
     "references": "passed",
@@ -167,7 +175,8 @@
     "layered_weather_depth": "10 frames show clouds simultaneously behind and in front of the photo",
     "world_weather_tests": "4 passed; 47 total tests passed",
     "world_weather_source_regression": "Actual V11.2 cloudless cache rejected; V12 native cloud cache accepted",
-    "native_terrain_cloud_visibility": "6 encoded-pixel checks passed across two cloud regions before and after the camera passage"
+    "native_terrain_cloud_visibility": "6 encoded-pixel checks passed across two cloud regions before and after the camera passage",
+    "weather_composition_tests": "14 passed; 61 total tests passed"
   },
   "project_name": "Terra Cantata",
   "project_name_zh": "大地咏歌",
@@ -346,12 +355,12 @@
     "visual_review": "User rejected the weak depth of small clouds/edge haze and requested 2D design combined with 3D depth."
   },
   "layered_weather": {
-    "status": "native_terrain_clouds_restored_preview_ready",
+    "status": "native_cloud_fix_verified_sequence_rejected",
     "guide": "docs/layered-weather.md",
     "preset": "presets/layered-arrival.v2.json",
     "reference": "presets/cloud-arrival.v2.json",
     "visual_approval": false,
-    "visual_review": "Encoded storyboard reviewed; native terrain clouds visible beside the photo. Awaiting user feedback.",
+    "visual_review": "User corrected the sequence: 2D transition must lead the target 3D weather; sunny hold needs light beams plus native 3D clouds; require a directed weather-transition library rather than isolated wipes.",
     "artifact": "alps-terrain-weather-v2-6s-1440p.mp4",
     "sha256": "3ff1134f46b8ddb4176abd1b58b4492d886410c00de9b5cece65b0108f9527d9",
     "metadata": {
@@ -465,5 +474,57 @@
       },
       "scope": "3D volume passes and perspective card composited over cached Cycles terrain; cross-pass cloud light transport and terrain cloud shadows are not recomputed"
     }
-  ]
+  ],
+  "weather_composer": {
+    "status": "control_plans_and_plugin_contract_implemented",
+    "guide": "docs/weather-composer.md",
+    "library": "presets/weather-library.v1.json",
+    "core": [
+      "src/terra_cantata/weather/composition.py",
+      "src/terra_cantata/weather/library.py"
+    ],
+    "effects": 10,
+    "weather_states": [
+      "sunny",
+      "partly_cloudy",
+      "overcast",
+      "rain",
+      "snow"
+    ],
+    "transition_families": 8,
+    "directed_transitions": 20,
+    "same_weather_behavior": "continue without restarting component seeds or absolute time",
+    "photo_inputs_required": false,
+    "blender_import_required_for_compilation": false,
+    "third_party_python_dependencies_required_for_compilation": false,
+    "supported_extension_points": [
+      "register effect type",
+      "instantiate same type multiple times",
+      "replace compatible instance implementation",
+      "disable optional instance",
+      "register concrete versioned renderer handler"
+    ],
+    "validation": {
+      "new_unit_tests": 14,
+      "total_unit_tests": 61,
+      "all_directed_and_same_state_pairs": 25,
+      "stdlib_only_cli": "passed with python3 -S",
+      "renderer_preflight": "missing implementations fail before any dispatch",
+      "sunny_hold": "sunbeams and world clouds present at 3, 30 and 3000 seconds",
+      "sample_plans": [
+        "artifacts/weather-library-v1/clouds-to-sun.json",
+        "artifacts/weather-library-v1/sunny-to-rain.json",
+        "artifacts/weather-library-v1/sunny-to-snow.json"
+      ]
+    },
+    "not_implemented": [
+      "concrete effect render handlers migrated from legacy scenes",
+      "new visual weather-transition samples",
+      "initial entry and full-route weather track integration",
+      "component editing UI"
+    ],
+    "visual_approval": false,
+    "new_video_rendered": false,
+    "validated_at_utc": "2026-12-08T17:28:54.013987+00:00"
+  }
 }

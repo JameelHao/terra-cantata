@@ -1,0 +1,164 @@
+{
+  "id": "weather-composition-library",
+  "version": "1",
+  "status": "choreography_contract; renderer_migration_pending; visual_design_not_approved",
+  "effects": [
+    {"id": "world.cloud_volume", "version": "1", "role": "terrain_clouds", "space": "world_3d", "layer": "world", "capabilities": ["world.volumes", "world.depth"], "parameters": {"coverage": {"default": 0.3, "min": 0, "max": 1}, "height": {"default": 0.6, "min": 0, "max": 1}}},
+    {"id": "world.sunlight", "version": "1", "role": "sunlight", "space": "world_3d", "layer": "world", "capabilities": ["world.lighting"], "parameters": {"softness": {"default": 0.5, "min": 0, "max": 1}}},
+    {"id": "world.rain", "version": "1", "role": "rain_volume", "space": "world_3d", "layer": "world", "capabilities": ["world.particles", "world.depth"], "parameters": {"speed": {"default": 0.8, "min": 0, "max": 1}}},
+    {"id": "world.snow", "version": "1", "role": "snow_volume", "space": "world_3d", "layer": "world", "capabilities": ["world.particles", "world.depth"], "parameters": {"speed": {"default": 0.2, "min": 0, "max": 1}}},
+    {"id": "screen.sunbeams", "version": "1", "role": "sunbeams", "space": "screen_2d", "layer": "behind_content", "capabilities": ["screen.rgba"], "parameters": {"spread": {"default": 0.3, "min": 0, "max": 1}}},
+    {"id": "screen.cloud_veil", "version": "1", "role": "cloud_veil", "space": "screen_2d", "layer": "in_front_of_content", "capabilities": ["screen.rgba"], "parameters": {"direction": {"default": 1, "min": -1, "max": 1}}},
+    {"id": "screen.cloud_shadow", "version": "1", "role": "cloud_shadow", "space": "screen_2d", "layer": "behind_content", "capabilities": ["screen.rgba"], "parameters": {"direction": {"default": 1, "min": -1, "max": 1}}},
+    {"id": "screen.air_haze", "version": "1", "role": "air_haze", "space": "screen_2d", "layer": "behind_content", "capabilities": ["screen.rgba"], "parameters": {"warmth": {"default": 0, "min": -1, "max": 1}}},
+    {"id": "screen.rain_streaks", "version": "1", "role": "rain_overlay", "space": "screen_2d", "layer": "in_front_of_content", "capabilities": ["screen.rgba"], "parameters": {"speed": {"default": 0.8, "min": 0, "max": 1}}},
+    {"id": "screen.snow_flakes", "version": "1", "role": "snow_overlay", "space": "screen_2d", "layer": "in_front_of_content", "capabilities": ["screen.rgba"], "parameters": {"speed": {"default": 0.2, "min": 0, "max": 1}}}
+  ],
+  "states": {
+    "sunny": {
+      "label": "晴天",
+      "hold_design": "两三束柔和斜射光持续保留，沙盘小云缓慢漂移；光束方向跟随三维太阳，照片主体保持清楚。",
+      "required_roles": ["terrain_clouds", "sunlight", "sunbeams"],
+      "components": {
+        "terrain.clouds": {"effect": "world.cloud_volume", "strength": 0.7, "parameters": {"coverage": 0.16, "height": 0.7}},
+        "terrain.sun": {"effect": "world.sunlight", "strength": 1, "parameters": {"softness": 0.3}},
+        "light.beams": {"effect": "screen.sunbeams", "strength": 0.48, "parameters": {"spread": 0.3}},
+        "air.haze": {"effect": "screen.air_haze", "strength": 0.07, "parameters": {"warmth": 0.35}}
+      }
+    },
+    "partly_cloudy": {
+      "label": "晴间多云",
+      "hold_design": "沙盘云稀疏成组，光束随云隙轻微收放，前景柔和云影与三维云速对应。",
+      "required_roles": ["terrain_clouds", "sunlight", "sunbeams"],
+      "components": {
+        "terrain.clouds": {"effect": "world.cloud_volume", "strength": 0.85, "parameters": {"coverage": 0.42, "height": 0.6}},
+        "terrain.sun": {"effect": "world.sunlight", "strength": 0.72, "parameters": {"softness": 0.55}},
+        "light.beams": {"effect": "screen.sunbeams", "strength": 0.23, "parameters": {"spread": 0.23}},
+        "air.haze": {"effect": "screen.air_haze", "strength": 0.1, "parameters": {"warmth": 0.12}},
+        "light.cloud_shadow": {"effect": "screen.cloud_shadow", "strength": 0.16}
+      }
+    },
+    "overcast": {
+      "label": "阴天",
+      "hold_design": "低处体积云与均匀散射光，2D 柔雾和缓慢云影持续；保留山脊层次。",
+      "required_roles": ["terrain_clouds", "sunlight", "air_haze"],
+      "components": {
+        "terrain.clouds": {"effect": "world.cloud_volume", "strength": 0.94, "parameters": {"coverage": 0.82, "height": 0.45}},
+        "terrain.sun": {"effect": "world.sunlight", "strength": 0.3, "parameters": {"softness": 0.95}},
+        "air.haze": {"effect": "screen.air_haze", "strength": 0.23, "parameters": {"warmth": -0.16}},
+        "light.cloud_shadow": {"effect": "screen.cloud_shadow", "strength": 0.25}
+      }
+    },
+    "rain": {
+      "label": "下雨",
+      "hold_design": "低云与地形中的三维雨持续，少量近景斜雨丝掠过画面；照片主体区域控制降水覆盖。",
+      "required_roles": ["terrain_clouds", "rain_volume", "rain_overlay"],
+      "components": {
+        "terrain.clouds": {"effect": "world.cloud_volume", "strength": 1, "parameters": {"coverage": 0.9, "height": 0.35}},
+        "terrain.sun": {"effect": "world.sunlight", "strength": 0.2, "parameters": {"softness": 1}},
+        "terrain.rain": {"effect": "world.rain", "strength": 0.65},
+        "foreground.rain": {"effect": "screen.rain_streaks", "strength": 0.24},
+        "air.haze": {"effect": "screen.air_haze", "strength": 0.28, "parameters": {"warmth": -0.3}}
+      }
+    },
+    "snow": {
+      "label": "下雪",
+      "hold_design": "山间三维细雪、冷色体积云与少量柔焦近雪形成远近速度差；地表积雪继续由季节模块管理。",
+      "required_roles": ["terrain_clouds", "snow_volume", "snow_overlay"],
+      "components": {
+        "terrain.clouds": {"effect": "world.cloud_volume", "strength": 0.85, "parameters": {"coverage": 0.72, "height": 0.52}},
+        "terrain.sun": {"effect": "world.sunlight", "strength": 0.38, "parameters": {"softness": 1}},
+        "terrain.snow": {"effect": "world.snow", "strength": 0.55},
+        "foreground.snow": {"effect": "screen.snow_flakes", "strength": 0.2},
+        "air.haze": {"effect": "screen.air_haze", "strength": 0.22, "parameters": {"warmth": -0.55}}
+      }
+    }
+  },
+  "recipes": {
+    "continue": {
+      "label": "延续当前天气", "lead_seconds": 0, "duration_seconds": 0, "content_open_seconds": 0,
+      "design": "同天气换内容时延续绝对时间和随机种子，不重新播放天气转场。"
+    },
+    "break_clouds": {
+      "label": "拨云见日", "lead_seconds": 0.65, "duration_seconds": 2.2, "content_open_seconds": 1.35,
+      "screen_2d_window": [0, 1.7], "world_3d_window": [0.65, 2.2],
+      "windows": {"sunbeams": [0.35, 1.8], "terrain_clouds": [0.65, 1.85], "sunlight": [0.65, 2]},
+      "design": "2D 云幕向两侧拨开，光束从云隙伸出；随后三维云层疏开、场景回暖，光束与小云持续。晴间多云只打开部分云隙。",
+      "pulses": [{"instance_id": "transition.cloud_open", "effect": "screen.cloud_veil", "strength": 0.72, "parameters": {"direction": -1}, "envelope": [0, 0.35, 0.65, 1.2]}]
+    },
+    "gather_clouds": {
+      "label": "云影收光", "lead_seconds": 0.6, "duration_seconds": 1.8, "content_open_seconds": 1.2,
+      "screen_2d_window": [0, 1.3], "world_3d_window": [0.6, 1.8],
+      "windows": {"sunbeams": [0, 0.8], "terrain_clouds": [0.6, 1.6]},
+      "design": "柔和云影先掠过并收窄光束；随后三维云从山脊聚拢。目标为晴间多云时保留光隙，阴天时转成散射光。",
+      "pulses": [{"instance_id": "transition.shadow", "effect": "screen.cloud_shadow", "strength": 0.42, "envelope": [0, 0.3, 0.6, 1.1]}]
+    },
+    "rain_entry": {
+      "label": "风起落雨", "lead_seconds": 0.8, "duration_seconds": 2.6, "content_open_seconds": 1.8,
+      "screen_2d_window": [0, 1.5], "world_3d_window": [0.8, 2.6],
+      "windows": {"sunbeams": [0, 0.7], "terrain_clouds": [0.8, 1.45], "rain_volume": [1.2, 2.4], "rain_overlay": [1.45, 2.5]},
+      "design": "2D 云影压过光束，冷雾沿风向进入；三维云随后降低并增厚，远处雨线先形成，近景雨丝再接入。旧天气没有阳光时省去收光动作。",
+      "pulses": [{"instance_id": "transition.rain_front", "effect": "screen.cloud_veil", "strength": 0.68, "envelope": [0, 0.4, 0.8, 1.45]}]
+    },
+    "snow_entry": {
+      "label": "冷雾初雪", "lead_seconds": 0.9, "duration_seconds": 2.8, "content_open_seconds": 1.9,
+      "screen_2d_window": [0, 1.6], "world_3d_window": [0.9, 2.8],
+      "windows": {"sunbeams": [0, 0.8], "terrain_clouds": [0.9, 1.5], "snow_volume": [1.25, 2.55], "snow_overlay": [1.5, 2.65]},
+      "design": "暖光先被乳白冷雾柔化，几片近雪提示变化；随后山间三维雪由稀到密，远近雪层逐渐分开，进入持续降雪。",
+      "pulses": [
+        {"instance_id": "transition.cold_air", "effect": "screen.air_haze", "strength": 0.4, "parameters": {"warmth": -0.65}, "envelope": [0, 0.45, 0.9, 1.5]},
+        {"instance_id": "transition.first_flakes", "effect": "screen.snow_flakes", "strength": 0.12, "envelope": [0.25, 0.7, 1, 1.8]}
+      ]
+    },
+    "rain_exit": {
+      "label": "雨歇云开", "lead_seconds": 0.75, "duration_seconds": 2.4, "content_open_seconds": 1.65,
+      "screen_2d_window": [0, 1.5], "world_3d_window": [0.75, 2.4],
+      "windows": {"rain_overlay": [0, 0.7], "rain_volume": [0.75, 1.45], "terrain_clouds": [1.1, 2.25], "sunbeams": [1.4, 2.35]},
+      "design": "近景雨丝先稀疏，三维远雨随后停下，云隙再开、光穿过残留水雾。转阴天时保留低云与散射光，不出现晴天光束。",
+      "pulses": [{"instance_id": "transition.wet_air", "effect": "screen.air_haze", "strength": 0.2, "parameters": {"warmth": 0}, "envelope": [0, 0.4, 0.75, 1.6]}]
+    },
+    "snow_exit": {
+      "label": "雪止天开", "lead_seconds": 0.85, "duration_seconds": 2.6, "content_open_seconds": 1.75,
+      "screen_2d_window": [0, 1.5], "world_3d_window": [0.85, 2.6],
+      "windows": {"snow_overlay": [0, 0.8], "snow_volume": [0.85, 1.7], "terrain_clouds": [0.85, 2.4], "sunbeams": [1.4, 2.5]},
+      "design": "近雪先被风带离画面，山间落雪随后变稀并停下，冷雾退开后按目标天气恢复光隙。山体已有积雪保持季节状态。",
+      "pulses": [{"instance_id": "transition.snow_air", "effect": "screen.air_haze", "strength": 0.18, "parameters": {"warmth": -0.4}, "envelope": [0, 0.4, 0.85, 1.6]}]
+    },
+    "rain_to_snow": {
+      "label": "雨雪交接", "lead_seconds": 0.75, "duration_seconds": 2.6, "content_open_seconds": 1.8,
+      "screen_2d_window": [0, 1.8], "world_3d_window": [0.75, 2.6],
+      "windows": {"rain_overlay": [0, 1.1], "snow_overlay": [0.5, 1.8], "rain_volume": [0.75, 1.6], "snow_volume": [1, 2.4]},
+      "design": "2D 雨丝在冷雾中退去，零星近雪接入；三维雨逐渐停、三维雪开始，短暂共存后由缓慢雪层接管。两套粒子各自出生和离场。",
+      "pulses": [{"instance_id": "transition.freeze_air", "effect": "screen.air_haze", "strength": 0.3, "parameters": {"warmth": -0.65}, "envelope": [0, 0.35, 0.75, 1.4]}]
+    },
+    "snow_to_rain": {
+      "label": "雪转湿雨", "lead_seconds": 0.65, "duration_seconds": 2.5, "content_open_seconds": 1.7,
+      "screen_2d_window": [0, 1.6], "world_3d_window": [0.65, 2.5],
+      "windows": {"snow_overlay": [0, 1], "rain_overlay": [0.4, 2.3], "snow_volume": [0.65, 1.5], "rain_volume": [1, 2.3]},
+      "design": "2D 近雪先减少，较快的湿润雨丝进入；三维云下压，三维雪与雨按各自速度交接，最终留下低云和雨。",
+      "pulses": [{"instance_id": "transition.wet_streaks", "effect": "screen.rain_streaks", "strength": 0.12, "envelope": [0, 0.35, 0.65, 1.35]}]
+    }
+  },
+  "routes": [
+    {"from": "sunny", "to": "partly_cloudy", "recipe": "gather_clouds"},
+    {"from": "sunny", "to": "overcast", "recipe": "gather_clouds"},
+    {"from": "sunny", "to": "rain", "recipe": "rain_entry"},
+    {"from": "sunny", "to": "snow", "recipe": "snow_entry"},
+    {"from": "partly_cloudy", "to": "sunny", "recipe": "break_clouds"},
+    {"from": "partly_cloudy", "to": "overcast", "recipe": "gather_clouds"},
+    {"from": "partly_cloudy", "to": "rain", "recipe": "rain_entry"},
+    {"from": "partly_cloudy", "to": "snow", "recipe": "snow_entry"},
+    {"from": "overcast", "to": "sunny", "recipe": "break_clouds"},
+    {"from": "overcast", "to": "partly_cloudy", "recipe": "break_clouds"},
+    {"from": "overcast", "to": "rain", "recipe": "rain_entry"},
+    {"from": "overcast", "to": "snow", "recipe": "snow_entry"},
+    {"from": "rain", "to": "sunny", "recipe": "rain_exit"},
+    {"from": "rain", "to": "partly_cloudy", "recipe": "rain_exit"},
+    {"from": "rain", "to": "overcast", "recipe": "rain_exit"},
+    {"from": "rain", "to": "snow", "recipe": "rain_to_snow"},
+    {"from": "snow", "to": "sunny", "recipe": "snow_exit"},
+    {"from": "snow", "to": "partly_cloudy", "recipe": "snow_exit"},
+    {"from": "snow", "to": "overcast", "recipe": "snow_exit"},
+    {"from": "snow", "to": "rain", "recipe": "snow_to_rain"}
+  ]
+}
