@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>山行日历 · Terra Cantata</title>
+  <style>
+    :root { color-scheme:light; --paper:#f3f0e8; --ink:#253531; --muted:#697168; --rule:#d4d6cb; --accent:#925739; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+    button,a { -webkit-tap-highlight-color:transparent; }
+    button { font:inherit; color:inherit; cursor:pointer; }
+    button:focus-visible,a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+    a { color:inherit; text-underline-offset:4px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:24px 32px 18px; border-bottom:1px solid var(--rule); }
+    .wordmark { font-size:12px; letter-spacing:.22em; }
+    .edition { color:var(--muted); font-size:12px; }
+    main { max-width:1800px; margin:auto; padding:24px 32px 40px; }
+    .intro { display:flex; justify-content:space-between; gap:20px; align-items:end; margin-bottom:24px; }
+    h1 { margin:0 0 4px; font-size:28px; font-weight:500; letter-spacing:.04em; }
+    p { margin:0; }
+    .muted { color:var(--muted); }
+    .workspace { display:grid; grid-template-columns:218px minmax(0,1fr); gap:28px; }
+    .label { font-size:11px; color:var(--muted); letter-spacing:.16em; text-transform:uppercase; margin:0 0 10px; }
+    #styles { display:flex; flex-direction:column; gap:8px; }
+    .style { padding:14px 14px 16px; border:1px solid transparent; border-top-color:var(--rule); background:transparent; text-align:left; }
+    .style[aria-pressed="true"] { background:#e7e8dd; border-color:#aeb7a5; }
+    .style:hover { background:#e7e8dd; }
+    .style-head { display:flex; justify-content:space-between; align-items:center; }
+    .style-title { font-size:17px; font-weight:500; }
+    .letter { color:var(--accent); margin-right:8px; font:italic 26px/1.2 Georgia,serif; }
+    .recommend { color:var(--accent); font-size:10px; }
+    .style-font { display:block; margin:10px 0 4px; font-size:11px; }
+    .style-copy { color:var(--muted); font-size:12px; line-height:1.7; }
+    .motion { margin-top:24px; border-top:1px solid var(--rule); padding-top:16px; font-size:12px; }
+    .motion .label { margin-bottom:6px; }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-bottom:10px; }
+    .toolbar button { border:0; padding:2px 0 2px 14px; background:transparent; font-size:12px; }
+    .toolbar button[aria-pressed="true"] { color:var(--accent); text-decoration:underline; text-underline-offset:5px; }
+    #scene-title { font-size:13px; }
+    #stage { border:1px solid var(--rule); background:#c8cec7; position:relative; }
+    #hero { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:contain; }
+    #stage[data-loading="true"] { opacity:.6; }
+    .underframe { display:flex; justify-content:space-between; gap:12px; padding:10px 0 16px; color:var(--muted); font-size:12px; }
+    #places { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); border-top:1px solid var(--rule); }
+    .place { border:0; border-bottom:2px solid transparent; background:transparent; padding:12px 4px; text-align:left; }
+    .place b { font-size:12px; font-weight:500; display:block; }
+    .place time { color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
+    .place[aria-pressed="true"] { border-bottom-color:var(--accent); color:var(--accent); }
+    .place:hover { background:#e7e8dd; }
+    #comparison { display:grid; gap:20px; }
+    #comparison[hidden], [hidden] { display:none!important; }
+    .compare-frame { margin:0; }
+    .compare-frame figcaption { display:flex; justify-content:space-between; margin-bottom:8px; }
+    .compare-frame img { display:block; width:100%; height:auto; border:1px solid var(--rule); }
+    .notes { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:34px; padding-top:20px; border-top:1px solid var(--rule); font-size:12px; }
+    .notes p+p { margin-top:7px; }
+    .notes a { margin-right:16px; white-space:nowrap; }
+    #stage.expanded { position:fixed; inset:0; z-index:10; background:#111b18; border:0; display:flex; align-items:center; justify-content:center; }
+    #stage.expanded #hero { width:100%; height:100%; }
+    #close { position:absolute; top:18px; right:22px; background:#f3f0e8; border:0; padding:8px 16px; }
+    @media (max-width:1000px) { .workspace { grid-template-columns:1fr; gap:18px; } #styles { flex-direction:row; } .style { flex:1; } .motion { display:none; } .intro { align-items:start; } .edition { max-width:230px; text-align:right; } }
+    @media (max-width:600px) { header { padding:18px 16px; } main { padding:20px 16px; } h1 { font-size:23px; } .intro { display:block; } .intro>.muted { margin-top:10px; } .edition { font-size:10px; } #styles { gap:3px; } .style { padding:10px 8px; } .style-title { font-size:13px; } .letter { font-size:21px; } .style-copy,.recommend { display:none; } .style-font { font-size:10px; } #places { grid-template-columns:repeat(3,minmax(0,1fr)); } .notes { grid-template-columns:1fr; gap:18px; } .underframe { font-size:10px; } }
+  </style>
+</head>
+<body>
+  <header><span class="wordmark">TERRA CANTATA</span><span class="edition">03 / 山行日历 · 静态设计对比</span></header>
+  <main>
+    <div class="intro"><div><h1>把旅行，写成具体的一天。</h1><p class="muted">年月日、字体、地名与照片一起设计。</p></div><p class="muted">6 张真实照片 · 3 个方向 · 2560 × 1440</p></div>
+    <div class="workspace">
+      <aside><p class="label">01 / 选择视觉方向</p><div id="styles" aria-label="视觉方向"></div><div class="motion"><p class="label">动效设想 · 本页为静态稿</p><p id="motion"></p></div></aside>
+      <section aria-label="设计预览">
+        <div class="toolbar"><span id="scene-title"></span><div><button id="compare-toggle" aria-pressed="false">三稿对比</button><button id="expand">放大看图</button></div></div>
+        <div id="stage"><img id="hero" src="almanac-hallstatt.jpg" alt="山行年鉴：哈尔施塔特，2026 年 1 月 25 日"><button id="close" hidden>收起 · Esc</button></div>
+        <div id="comparison" hidden></div>
+        <div class="underframe"><span id="capture" aria-live="polite"></span><a id="original" href="almanac-hallstatt.jpg">查看原尺寸</a></div>
+        <p class="label">02 / 换一张照片，检查同一套设计</p><div id="places" aria-label="旅行照片"></div>
+      </section>
+    </div>
+    <div class="notes">
+      <div><p class="label">日期跟着照片走</p><p>2026.01.24 → 2026.01.25：只动日的个位；年、月和其他数字留在原位。跨月才动月份，跨年只动改变的年份位。</p><p class="muted">六张照片均有 EXIF 原始拍摄时间；当前采用相机记录的日期。地图行进时保留精简日期，照片出现时展开地名与照片版式。</p></div>
+      <div><p class="label">参考与字体</p><p><a href="https://www.studiofaculty.com/work/cereal-city-guides/">Cereal City Guides</a><a href="https://fraunces.undercase.xyz/">Fraunces</a><a href="https://github.com/lxgw/LxgwWenKai">霞鹜文楷</a></p><p class="muted">参考旅行刊物的版面与留白；A / B / C 分别使用 Fraunces、Space Grotesk、Bodoni Moda。此页是现有 Blender 地图上的排版研究，尚未替换正式影片。</p></div>
+    </div>
+  </main>
+  <script id="study-data" type="application/json">__STUDY_DATA__</script>
+  <script>
+    const data=JSON.parse(document.getElementById('study-data').textContent);
+    let styleId='almanac', photoIndex=2, compare=false;
+    const $=id=>document.getElementById(id);
+    function button(parent,text,className,handler){const b=document.createElement('button');b.className=className;b.textContent=text;b.onclick=handler;parent.append(b);return b;}
+    for(const s of data.styles){
+      const b=button($('styles'),'','style',()=>{styleId=s.id;render();});b.dataset.style=s.id;
+      const top=document.createElement('span');top.className='style-head';
+      const title=document.createElement('span');title.className='style-title';
+      const letter=document.createElement('span');letter.className='letter';letter.textContent=s.letter;title.append(letter,document.createTextNode(s.name));top.append(title);
+      if(s.recommended){const tag=document.createElement('span');tag.className='recommend';tag.textContent='建议方向';top.append(tag);}
+      const font=document.createElement('span');font.className='style-font';font.textContent=s.font;
+      const copy=document.createElement('span');copy.className='style-copy';copy.textContent=s.description;b.append(top,font,copy);
+      const fig=document.createElement('figure');fig.className='compare-frame';fig.dataset.style=s.id;
+      const cap=document.createElement('figcaption');cap.textContent=s.letter+' / '+s.name;const im=document.createElement('img');im.loading='lazy';fig.append(cap,im);$('comparison').append(fig);
+    }
+    data.photos.forEach((p,i)=>{const b=button($('places'),'','place',()=>{photoIndex=i;render();});b.dataset.index=i;const name=document.createElement('b');name.textContent=p.place_name;const date=document.createElement('time');date.dateTime=p.date;date.textContent=p.date.replaceAll('-','.');b.append(name,date);});
+    function render(){
+      const p=data.photos[photoIndex],s=data.styles.find(s=>s.id===styleId),url=p.studies[styleId];
+      document.querySelectorAll('.style').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===styleId)));
+      document.querySelectorAll('.place').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.index)===photoIndex)));
+      $('hero').src=url;$('hero').alt=s.name+'：'+p.place_name+'，'+p.date;
+      $('scene-title').textContent=(compare?'三稿对比':s.letter+' / '+s.name)+' · '+p.place_name;
+      $('capture').textContent='相机记录日期 '+p.date.replaceAll('-','.')+' · '+String(photoIndex+1).padStart(2,'0')+' / 06';
+      $('motion').textContent=s.motion;$('original').href=url;
+      $('stage').hidden=compare;$('comparison').hidden=!compare;$('expand').hidden=compare;
+      $('compare-toggle').setAttribute('aria-pressed',String(compare));
+      for(const fig of document.querySelectorAll('.compare-frame')){const im=fig.querySelector('img');if(compare)im.src=p.studies[fig.dataset.style];im.alt=fig.querySelector('figcaption').textContent+'：'+p.place_name;}
+      document.documentElement.dataset.ready='true';
+    }
+    function expand(on){$('stage').classList.toggle('expanded',on);$('close').hidden=!on;document.body.style.overflow=on?'hidden':'';if(on)$('close').focus();else $('expand').focus();}
+    $('expand').onclick=()=>expand(true);$('close').onclick=()=>expand(false);
+    $('compare-toggle').onclick=()=>{compare=!compare;render();};
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stage').classList.contains('expanded'))expand(false);if(['1','2','3'].includes(e.key)){styleId=data.styles[Number(e.key)-1].id;render();}if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();photoIndex=(photoIndex+(e.key==='ArrowRight'?1:-1)+data.photos.length)%data.photos.length;render();}});
+    render();
+  </script>
+</body>
+</html>

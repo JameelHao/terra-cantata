@@ -1,0 +1,127 @@
+{
+  "status": "design-studies-generated",
+  "basis": "Original EXIF capture date; no timezone conversion, no filesystem timestamps",
+  "timezone_note": "OffsetTimeOriginal is absent in these six photographs; dates are camera-recorded calendar dates.",
+  "records": [
+    {
+      "asset_id": "photo-como",
+      "place_id": "como",
+      "place_name": "科莫",
+      "file_name": "como-winter.jpg",
+      "sha256": "7e215978b1854250da6759ce10503b0fffd57e6e464f28bda7b999523d0a4b7d",
+      "date": "2025-12-07",
+      "recorded_datetime": "2025:12:07 23:02:33",
+      "offset_time_original": null,
+      "basis": "EXIF.DateTimeOriginal",
+      "camera_make": "Canon",
+      "camera_model": "Canon EOS R5",
+      "user_quarter": "2025 Q4",
+      "matches_user_quarter": true,
+      "studies": {
+        "almanac": "almanac-como.jpg",
+        "swiss": "swiss-como.jpg",
+        "cinema": "cinema-como.jpg"
+      }
+    },
+    {
+      "asset_id": "photo-salzburg",
+      "place_id": "salzburg",
+      "place_name": "萨尔茨堡",
+      "file_name": "salzburg-winter.jpg",
+      "sha256": "77461346c62c5188ee4f1496b46edfa586693b7d1132bd1f383b0f425dedef53",
+      "date": "2026-01-24",
+      "recorded_datetime": "2026:01:24 21:40:58",
+      "offset_time_original": null,
+      "basis": "EXIF.DateTimeOriginal",
+      "camera_make": "Canon",
+      "camera_model": "Canon EOS R5",
+      "user_quarter": "2026 Q1",
+      "matches_user_quarter": true,
+      "studies": {
+        "almanac": "almanac-salzburg.jpg",
+        "swiss": "swiss-salzburg.jpg",
+        "cinema": "cinema-salzburg.jpg"
+      }
+    },
+    {
+      "asset_id": "photo-hallstatt",
+      "place_id": "hallstatt",
+      "place_name": "哈尔施塔特",
+      "file_name": "hallstatt-winter.jpg",
+      "sha256": "af471a5aa555d15ab6f8653128e3f3d006e8dc4cb00f1306a8a33c6057231b2c",
+      "date": "2026-01-25",
+      "recorded_datetime": "2026:01:25 17:13:45",
+      "offset_time_original": null,
+      "basis": "EXIF.DateTimeOriginal",
+      "camera_make": "Canon",
+      "camera_model": "Canon EOS R5",
+      "user_quarter": "2026 Q1",
+      "matches_user_quarter": true,
+      "studies": {
+        "almanac": "almanac-hallstatt.jpg",
+        "swiss": "swiss-hallstatt.jpg",
+        "cinema": "cinema-hallstatt.jpg"
+      }
+    },
+    {
+      "asset_id": "photo-neuschwanstein",
+      "place_id": "neuschwanstein",
+      "place_name": "新天鹅堡",
+      "file_name": "neuschwanstein-winter.jpg",
+      "sha256": "6ac3b7413e5f79ccbcdfaecd6c2fda3cacbf62c3e492bc274ce92451c9a1fd8f",
+      "date": "2026-02-01",
+      "recorded_datetime": "2026:02:01 20:39:06",
+      "offset_time_original": null,
+      "basis": "EXIF.DateTimeOriginal",
+      "camera_make": "Canon",
+      "camera_model": "Canon EOS R5",
+      "user_quarter": "2026 Q1",
+      "matches_user_quarter": true,
+      "studies": {
+        "almanac": "almanac-neuschwanstein.jpg",
+        "swiss": "swiss-neuschwanstein.jpg",
+        "cinema": "cinema-neuschwanstein.jpg"
+      }
+    },
+    {
+      "asset_id": "photo-turin",
+      "place_id": "turin",
+      "place_name": "都灵",
+      "file_name": "turin-stadium.jpg",
+      "sha256": "de76222297d77b1e466ac1c7f88c1c3a114bb4324f4015e1afd8453349f37dbe",
+      "date": "2026-05-16",
+      "recorded_datetime": "2026:05:16 22:21:12",
+      "offset_time_original": null,
+      "basis": "EXIF.DateTimeOriginal",
+      "camera_make": "Canon",
+      "camera_model": "Canon EOS R5",
+      "user_quarter": "2026 Q2",
+      "matches_user_quarter": true,
+      "studies": {
+        "almanac": "almanac-turin.jpg",
+        "swiss": "swiss-turin.jpg",
+        "cinema": "cinema-turin.jpg"
+      }
+    },
+    {
+      "asset_id": "photo-lake-maggiore",
+      "place_id": "lake-maggiore",
+      "place_name": "马焦雷湖",
+      "file_name": "maggiore-spring.jpg",
+      "sha256": "42efaebb1b49317777002f8405410009f2f631a691d714e81f4a91394deb68be",
+      "date": "2026-05-17",
+      "recorded_datetime": "2026:05:17 18:15:26",
+      "offset_time_original": null,
+      "basis": "EXIF.DateTimeOriginal",
+      "camera_make": "Canon",
+      "camera_model": "Canon EOS R5",
+      "user_quarter": "2026 Q2",
+      "matches_user_quarter": true,
+      "studies": {
+        "almanac": "almanac-lake-maggiore.jpg",
+        "swiss": "swiss-lake-maggiore.jpg",
+        "cinema": "cinema-lake-maggiore.jpg"
+      }
+    }
+  ]
+}

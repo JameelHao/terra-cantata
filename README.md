@@ -4,7 +4,7 @@
 
 把旅行地点、照片和时间线，制作成有地形、季节、天气和镜头运动的 Blender 旅行影片。
 
-当前已建立架构与数据契约，并实现**独立数字滚筒时间轴与中外文地名字幕**。新版按密码锁工作：2026 年内只滚季度，跨年只滚变化的年份位；包含 Blender 适配器和 CPU 快速设计预览，已在 V12 画面上验证关键帧。照片模板重设计、浏览器界面、服务端与通用渲染器仍待实现。
+当前已建立架构与数据契约，并实现**独立数字滚筒时间轴与中外文地名字幕**。v2 的独立滚动行为已在 Blender 中验证，但视觉设计被用户否定；当前正在比较**基于照片 EXIF 年月日的三套新排版**，详见[第三轮设计稿](design/date-design-v3/README.md)。新日期排版目前是静态研究，尚未接入正式影片。浏览器编辑器、服务端与通用渲染器仍待实现。
 
 第一版按本机运行设计：浏览器负责编辑，Python 管理项目与任务，Blender 负责三维画面，FFmpeg 负责成片。默认同一时间只运行一个 Blender 渲染任务。
 
@@ -26,6 +26,7 @@ python3 tools/setup_repository.py
 - [应用架构与模块边界](docs/architecture.md)
 - [照片、字幕与成片时间轴模块](src/terra_cantata/presentation/README.md)
 - [滚轮时间轴的行为、运行命令与兼容边界](docs/quarter-wheel.md)
+- [年月日、照片与字体的三套设计稿](design/date-design-v3/README.md)
 - [从现有 V12 迁移的步骤与验收标准](docs/migration.md)
 - [项目数据契约](contracts/project.schema.json)
 - [阿尔卑斯六站示例](examples/alps-six-stops/project.json)

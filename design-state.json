@@ -1,5 +1,5 @@
 {
-  "status": "combination_wheel_v2_preview_verified",
+  "status": "photo_date_v3_static_design_review",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -25,9 +25,9 @@
     "general shared presentation layout and themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Review the v2 independent-drum appearance, then design the photo templates and continue extracting the remaining general scene and application modules.",
+  "next_step": "Review three visual studies using EXIF year/month/day, then implement the chosen photo/date/caption style with independent changed digits in Blender. V2 visuals were rejected; its motion checks remain valid.",
   "presentation": {
-    "status": "combination_wheel_v2_implemented_preview_verified",
+    "status": "v2_behavior_verified_visual_rejected_v3_static_studies_ready",
     "modules": [
       "photos",
       "captions",
@@ -41,9 +41,9 @@
       "adapters/preview/combination_wheel.py"
     ],
     "visual_direction": {
-      "timeline": "independent-combination-lock-drums",
-      "captions": "bilingual-place-title",
-      "photos": null
+      "timeline": "photo-exif-year-month-day-independent-changed-digits",
+      "captions": "three-editorial-typography-studies-pending-selection",
+      "photos": "three-photo-layout-studies-pending-selection"
     },
     "implemented_renderers": [
       "quarter-wheel-v12-compatibility",
@@ -52,7 +52,23 @@
     ],
     "original_legacy_overlay_modified": false,
     "derived_overlay_replaces_legacy_hud_and_photo_captions": true,
+    "design_review": {
+      "status": "awaiting_visual_feedback",
+      "kind": "static proofs over existing Blender base frames",
+      "guide": "design/date-design-v3/README.md",
+      "date_evidence": "design/date-design-v3/photo-dates.json",
+      "generator": "tools/design_date_studies.py",
+      "gallery": "artifacts/date-design-v3/date-design-v3.html",
+      "styles": ["almanac", "swiss", "cinema"],
+      "recommended_style": "almanac",
+      "photos_with_exif_dates": 6,
+      "design_stills": 18,
+      "resolution": [2560, 1440],
+      "new_blender_animation_implemented": false,
+      "production_video_replaced": false
+    },
     "preview": {
+      "visual_review": "rejected_by_user; retained as behavior verification only",
       "artifact": "alps-lock-v2-10s-1440p.mp4",
       "renderer": "Blender EEVEE overlay over cached Cycles world",
       "source_seconds": [
