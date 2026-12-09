@@ -11,7 +11,6 @@ from .world_mesh import mesh_grid, mesh_indexed
 
 def build_terrain(scene, data_root, geo, prepared, cfg):
     globe_map = Globe(geo)
-    R = geo["radius"]
     EXAG = cfg["vertical_exaggeration"]
     landmat = build_palette(data_root, geo)
     rescale_normals(landmat, EXAG)

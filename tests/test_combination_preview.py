@@ -14,7 +14,9 @@ class CombinationPreviewTests(unittest.TestCase):
         try:
             from terra_cantata.adapters.preview.combination_wheel import CombinationPreview
         except ImportError:
-            raise unittest.SkipTest("Install the package (pip install -e .) for pixel checks")
+            raise unittest.SkipTest(
+                "Install the package (pip install -e .) for pixel checks"
+            ) from None
         bindings = ROOT / ".local/presentation-fonts.json"
         if not bindings.is_file():
             raise unittest.SkipTest("Local font bindings are required for pixel checks")

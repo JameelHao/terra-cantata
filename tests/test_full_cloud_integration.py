@@ -132,7 +132,7 @@ class FullCloudIntegrationTests(unittest.TestCase):
         spec["gallery"]["pairs"] = [["sunny", "rain"]]
         gallery = [j for j in requests(spec, self.library) if j[0].startswith("gallery_")]
         self.assertEqual(len(gallery), 67)
-        for i, (_, anchor, source, frame, motion, clock) in enumerate(gallery):
+        for i, (_, anchor, source, _frame, motion, clock) in enumerate(gallery):
             self.assertEqual(clock, Fraction(i, 12))
             self.assertIsNone(motion)
             self.assertEqual(anchor, "lake-maggiore")

@@ -1,6 +1,5 @@
 """Terrain-following road illustrations with finite geometry and fading tails."""
 
-
 import bpy
 import numpy as np
 from mathutils import Vector

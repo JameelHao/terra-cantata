@@ -34,7 +34,15 @@ select = ["E", "F", "W", "I", "B", "UP"]
 ignore = [
     "E501",  # long lines are left to the formatter
     "E731",  # small lambda assignments are used deliberately in plans
+    "E741",  # short geometry names such as `l` are conventional here
+    "B019",  # cached methods live in short-lived render processes
+    "B905",  # adding zip(strict=True) would change runtime behaviour
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Blender scripts and tests bootstrap sys.path before importing project modules.
+"tools/*.py" = ["E402"]
+"tests/*.py" = ["E402"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["terra_cantata"]

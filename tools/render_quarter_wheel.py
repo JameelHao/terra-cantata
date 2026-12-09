@@ -185,7 +185,7 @@ def main():
         adapter = (
             CombinationWheelOverlay if theme.get("layout") == "independent-drums" else WheelOverlay
         )
-        overlay = adapter(scene, plan, theme, fonts).build().bake()
+        adapter(scene, plan, theme, fonts).build().bake()
         scene.frame_set(1)
         scene.render.use_persistent_data = False
         scene.render.image_settings.color_mode = "RGBA"

@@ -41,7 +41,7 @@ def evaluate_season(track, time):
             return a
         if time < end:
             p = float(smooth((time - start) / (end - start)))
-            mix = lambda x, y: x + (y - x) * p
+            mix = lambda x, y: x + (y - x) * p  # noqa: B023 - used before p changes
             return SeasonState(
                 mix(a.atlas_mix, b.atlas_mix),
                 mix(a.snowline, b.snowline),

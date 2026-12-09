@@ -242,7 +242,7 @@ class CombinationWheelOverlay(WheelOverlay):
             )
             self.numeric_static.append(name)
             glyphs = []
-            for digit, symbol in enumerate("0123456789" if index < 4 else "1234"):
+            for symbol in "0123456789" if index < 4 else "1234":
                 key = f"drum-{index}-glyph-{symbol}"
                 glyphs.append((self.glyph(key, symbol, self.digit_material(key)), key))
             self.drums.append(glyphs)

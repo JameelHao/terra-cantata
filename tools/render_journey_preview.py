@@ -212,7 +212,7 @@ def main():
                 animation.action = None
         frozen_visit = visit_id
 
-    for f, clock, v, position, frame, native in jobs:
+    for f, clock, v, position, _frame, _native in jobs:
         if f not in selected or valid("base", f):
             continue
         held = timeline.segment(Fraction(f, spec["fps"])).kind == "hold"
@@ -284,7 +284,7 @@ def main():
             resolution=spec["weather_resolution"],
             samples=spec["weather_samples"],
         )
-        for f, clock, v, position, frame, native in selected_weather:
+        for f, _clock, v, position, frame, _native in selected_weather:
             whole = math.floor(position)
             renderer.begin(v.id.removeprefix("clip-"), whole)
             scene.frame_set(whole, subframe=position - whole)

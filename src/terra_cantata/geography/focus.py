@@ -174,7 +174,7 @@ def prepare(root, cfg):
         stitch = []
 
         def fan(polygon):
-            stitch.extend(
+            stitch.extend(  # noqa: B023 - fan is called within the same iteration
                 (polygon[0], polygon[k], polygon[k + 1]) for k in range(1, len(polygon) - 1)
             )
 
