@@ -46,6 +46,7 @@ Tests and plain tools import the installed `terra_cantata` package. Scripts run 
 The public geography sources, historical weather responses and cloud sprites are committed (binaries through Git LFS); personal photographs never are. Fetch them, rebuild the derived geography (about 30 seconds, no download), then build a saved scene and four small proof images:
 
 ```sh
+git lfs install   # once per machine; afterwards clones fetch LFS files automatically
 git lfs pull
 python3 tools/prepare_world_data.py --rebuild
 blender --background --factory-startup --python-exit-code 1 \
