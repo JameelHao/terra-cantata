@@ -87,6 +87,15 @@ def main():
     for i, visit in enumerate(journey.visits[:3]):
         source["visits"][i]["weather"] = visit.weather
         source["visits"][i]["recipe"] = visit.plan.recipe_id
+    # Photo cards are rendered beside their spec. Copy the source specs byte for
+    # byte into this output, so cards render here (with unchanged fingerprints)
+    # instead of inside the source journey's artifacts.
+    for visit in source["visits"][:3]:
+        source_card = Path(visit["card_spec"])
+        local_card = out / "cards" / source_card.parent.name / source_card.name
+        local_card.parent.mkdir(parents=True, exist_ok=True)
+        local_card.write_bytes(source_card.read_bytes())
+        visit["card_spec"] = str(local_card)
     journey_path = out / "journey.json"
     write(journey_path, source)
     date.update(
