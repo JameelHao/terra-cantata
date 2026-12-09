@@ -70,6 +70,7 @@ The independent V12 timing baseline remains 44 seconds, 24 fps and 1056 frames: 
 ## Guides
 
 - [Application architecture and module boundaries](docs/architecture.md)
+- [Tools by workflow](tools/README.md)
 - [Globe, terrain, seasons, routes and flags](docs/world-building.md)
 - [Three-place preview](docs/journey-preview.md)
 - [Historical weather evidence](docs/historical-weather.md)
