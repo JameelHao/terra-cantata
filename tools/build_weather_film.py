@@ -1,4 +1,5 @@
 """Build the full animated journey, with one Blender worker at a time."""
+
 import argparse
 import hashlib
 import json
@@ -6,96 +7,234 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT=Path(__file__).resolve().parents[1]
-DEFAULT_OUTPUT=ROOT/'artifacts/weather-complete-v3'
-DEFAULT_SPRITES=ROOT/'artifacts/cloud-choreography-v2/sprites/manifest.json'
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_OUTPUT = ROOT / "artifacts/weather-complete-v3"
+DEFAULT_SPRITES = ROOT / "artifacts/cloud-choreography-v2/sprites/manifest.json"
 
 
 def cloud_assets_ready(manifest):
-    if not manifest.exists():return False
+    if not manifest.exists():
+        return False
     try:
-        sprites=json.loads(manifest.read_text())['sprites']
-        if len(sprites)!=4:return False
+        sprites = json.loads(manifest.read_text())["sprites"]
+        if len(sprites) != 4:
+            return False
         for item in sprites:
-            with Path(item['path']).open('rb') as stream:
-                if hashlib.file_digest(stream,'sha256').hexdigest()!=item['sha256']:return False
+            with Path(item["path"]).open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != item["sha256"]:
+                    return False
         return True
-    except (OSError,KeyError,ValueError):return False
+    except (OSError, KeyError, ValueError):
+        return False
 
 
-def render_commands(spec_path,spec,kind):
+def render_commands(spec_path, spec, kind):
     """Keep Blender source loading and the requested output group consistent."""
-    commands=[]
-    if kind!='gallery':
-        commands.append(['blender','--background','--factory-startup','--python-exit-code','1','--python',str(ROOT/'tools/render_weather_content.py'),'--','--spec',str(spec_path)])
-    commands.append(['blender','--background','--factory-startup',spec['source_blend'],'--python-exit-code','1','--python',str(ROOT/'tools/render_weather_world.py'),'--','--spec',str(spec_path),'--group','all' if kind=='both' else kind])
-    for script in ('assemble_weather_complete.py','review_weather_complete.py'):
-        commands.append([sys.executable,str(ROOT/'tools'/script),'--spec',str(spec_path),'--kind',kind])
+    commands = []
+    if kind != "gallery":
+        commands.append(
+            [
+                "blender",
+                "--background",
+                "--factory-startup",
+                "--python-exit-code",
+                "1",
+                "--python",
+                str(ROOT / "tools/render_weather_content.py"),
+                "--",
+                "--spec",
+                str(spec_path),
+            ]
+        )
+    commands.append(
+        [
+            "blender",
+            "--background",
+            "--factory-startup",
+            spec["source_blend"],
+            "--python-exit-code",
+            "1",
+            "--python",
+            str(ROOT / "tools/render_weather_world.py"),
+            "--",
+            "--spec",
+            str(spec_path),
+            "--group",
+            "all" if kind == "both" else kind,
+        ]
+    )
+    for script in ("assemble_weather_complete.py", "review_weather_complete.py"):
+        commands.append(
+            [sys.executable, str(ROOT / "tools" / script), "--spec", str(spec_path), "--kind", kind]
+        )
     return commands
 
 
-def world_commands(inputs,output):
+def world_commands(inputs, output):
     return [
-        ['blender','--background','--factory-startup','--python-exit-code','1','--python',str(ROOT/'tools/build_world.py'),'--','--inputs',str(inputs),'--output',str(output)],
-        ['blender','--background','--factory-startup',str(output/'world.blend'),'--python-exit-code','1','--python',str(ROOT/'tools/render_world_base.py'),'--','--manifest',str(output/'scene-manifest.json')],
+        [
+            "blender",
+            "--background",
+            "--factory-startup",
+            "--python-exit-code",
+            "1",
+            "--python",
+            str(ROOT / "tools/build_world.py"),
+            "--",
+            "--inputs",
+            str(inputs),
+            "--output",
+            str(output),
+        ],
+        [
+            "blender",
+            "--background",
+            "--factory-startup",
+            str(output / "world.blend"),
+            "--python-exit-code",
+            "1",
+            "--python",
+            str(ROOT / "tools/render_world_base.py"),
+            "--",
+            "--manifest",
+            str(output / "scene-manifest.json"),
+        ],
     ]
 
 
-def scene_ready(path,inputs):
+def scene_ready(path, inputs):
     try:
-        receipt=json.loads(path.read_text())
+        receipt = json.loads(path.read_text())
+
         def digest(file):
-            with Path(file).open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
-        return (receipt['provenance']['inputs']==digest(inputs)
-            and receipt['blend_sha256']==digest(receipt['source_blend'])
-            and all(digest(ROOT/name)==value for name,value in receipt['provenance']['code'].items()))
-    except (OSError,KeyError,ValueError):return False
+            with Path(file).open("rb") as stream:
+                return hashlib.file_digest(stream, "sha256").hexdigest()
+
+        return (
+            receipt["provenance"]["inputs"] == digest(inputs)
+            and receipt["blend_sha256"] == digest(receipt["source_blend"])
+            and all(
+                digest(ROOT / name) == value
+                for name, value in receipt["provenance"]["code"].items()
+            )
+        )
+    except (OSError, KeyError, ValueError):
+        return False
 
 
 def main():
-    p=argparse.ArgumentParser()
-    p.add_argument('--output',type=Path,default=DEFAULT_OUTPUT)
-    p.add_argument('--cloud-sprites',type=Path,default=DEFAULT_SPRITES)
-    p.add_argument('--kind',choices=('journey','gallery','both'),default='journey')
-    p.add_argument('--project',type=Path,default=ROOT/'examples/alps-six-stops/project.json')
-    p.add_argument('--world-inputs',type=Path,default=ROOT/'.local/world/world-inputs.json')
-    p.add_argument('--world-output',type=Path,default=ROOT/'artifacts/world-v1')
-    p.add_argument('--base-manifest',type=Path,help='Explicit existing complete base; otherwise build the repository world')
-    p.add_argument('--source-blend',type=Path,help='Compatibility override for an older explicit base manifest')
-    p.add_argument('--prepare-only',action='store_true',help='Write the composition spec without starting Blender')
-    p.add_argument('--skip-prepare',action='store_true',help='Resume the existing spec without modifying its inputs')
-    p.add_argument('--dry-run',action='store_true',help='Print build, preparation and render commands; run nothing')
-    args=p.parse_args();spec_path=args.output.resolve()/'spec.json'
-    world_output=args.world_output.resolve();base_path=args.base_manifest or world_output/'base-render-status.json'
-    preparation=[sys.executable,str(ROOT/'tools/prepare_weather_complete.py'),'--output',str(spec_path.parent),'--cloud-sprites',str(args.cloud_sprites.resolve()),'--project',str(args.project.resolve()),'--base-manifest',str(base_path.resolve())]
-    if args.source_blend:preparation+=['--source-blend',str(args.source_blend.resolve())]
+    p = argparse.ArgumentParser()
+    p.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    p.add_argument("--cloud-sprites", type=Path, default=DEFAULT_SPRITES)
+    p.add_argument("--kind", choices=("journey", "gallery", "both"), default="journey")
+    p.add_argument("--project", type=Path, default=ROOT / "examples/alps-six-stops/project.json")
+    p.add_argument("--world-inputs", type=Path, default=ROOT / ".local/world/world-inputs.json")
+    p.add_argument("--world-output", type=Path, default=ROOT / "artifacts/world-v1")
+    p.add_argument(
+        "--base-manifest",
+        type=Path,
+        help="Explicit existing complete base; otherwise build the repository world",
+    )
+    p.add_argument(
+        "--source-blend",
+        type=Path,
+        help="Compatibility override for an older explicit base manifest",
+    )
+    p.add_argument(
+        "--prepare-only",
+        action="store_true",
+        help="Write the composition spec without starting Blender",
+    )
+    p.add_argument(
+        "--skip-prepare",
+        action="store_true",
+        help="Resume the existing spec without modifying its inputs",
+    )
+    p.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print build, preparation and render commands; run nothing",
+    )
+    args = p.parse_args()
+    spec_path = args.output.resolve() / "spec.json"
+    world_output = args.world_output.resolve()
+    base_path = args.base_manifest or world_output / "base-render-status.json"
+    preparation = [
+        sys.executable,
+        str(ROOT / "tools/prepare_weather_complete.py"),
+        "--output",
+        str(spec_path.parent),
+        "--cloud-sprites",
+        str(args.cloud_sprites.resolve()),
+        "--project",
+        str(args.project.resolve()),
+        "--base-manifest",
+        str(base_path.resolve()),
+    ]
+    if args.source_blend:
+        preparation += ["--source-blend", str(args.source_blend.resolve())]
     if args.dry_run:
-        spec=json.loads(spec_path.read_text()) if spec_path.exists() else {'source_blend':str(world_output/'world.blend')}
-        print(json.dumps({'spec':str(spec_path),'world_commands':world_commands(args.world_inputs.resolve(),world_output),'prepare_command':preparation,'commands':render_commands(spec_path,spec,args.kind)},ensure_ascii=False,indent=2))
+        spec = (
+            json.loads(spec_path.read_text())
+            if spec_path.exists()
+            else {"source_blend": str(world_output / "world.blend")}
+        )
+        print(
+            json.dumps(
+                {
+                    "spec": str(spec_path),
+                    "world_commands": world_commands(args.world_inputs.resolve(), world_output),
+                    "prepare_command": preparation,
+                    "commands": render_commands(spec_path, spec, args.kind),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return
     if not args.skip_prepare:
-        base=json.loads(base_path.read_text()) if base_path.exists() else {}
-        ready=base.get('status')=='complete'
+        base = json.loads(base_path.read_text()) if base_path.exists() else {}
+        ready = base.get("status") == "complete"
         if args.base_manifest is None and not args.prepare_only:
-            if not args.world_inputs.exists():p.error('Prepare geographic inputs first with tools/prepare_world_data.py')
-            commands=world_commands(args.world_inputs.resolve(),world_output)
-            if not scene_ready(world_output/'scene-manifest.json',args.world_inputs):
-                subprocess.run(commands[0],cwd=ROOT,check=True);ready=False
-            scene=json.loads((world_output/'scene-manifest.json').read_text())
-            if not ready or base.get('blend_sha256')!=scene['blend_sha256']:
-                subprocess.run(commands[1],cwd=ROOT,check=True)
-        elif not ready:p.error('A complete base is required; --prepare-only never starts Blender')
+            if not args.world_inputs.exists():
+                p.error("Prepare geographic inputs first with tools/prepare_world_data.py")
+            commands = world_commands(args.world_inputs.resolve(), world_output)
+            if not scene_ready(world_output / "scene-manifest.json", args.world_inputs):
+                subprocess.run(commands[0], cwd=ROOT, check=True)
+                ready = False
+            scene = json.loads((world_output / "scene-manifest.json").read_text())
+            if not ready or base.get("blend_sha256") != scene["blend_sha256"]:
+                subprocess.run(commands[1], cwd=ROOT, check=True)
+        elif not ready:
+            p.error("A complete base is required; --prepare-only never starts Blender")
         if not cloud_assets_ready(args.cloud_sprites):
             if args.prepare_only:
-                p.error('--prepare-only requires existing cloud sprites; it never starts Blender')
-            subprocess.run(['blender','--background','--factory-startup','--python-exit-code','1','--python',str(ROOT/'tools/render_cloud_bank_assets.py'),'--','--output',str(args.cloud_sprites.resolve().parent)],cwd=ROOT,check=True)
-        subprocess.run(preparation,cwd=ROOT,check=True)
-    spec=json.loads(spec_path.read_text())
-    if args.kind!='journey' and len(spec.get('screen_cloud_source',{}))!=2:
-        p.error('The optional legacy anthology requires its two terrain-weather-v2 cloud layers')
-    if args.prepare_only:return
-    for command in render_commands(spec_path,spec,args.kind):
-        subprocess.run(command,cwd=ROOT,check=True)
+                p.error("--prepare-only requires existing cloud sprites; it never starts Blender")
+            subprocess.run(
+                [
+                    "blender",
+                    "--background",
+                    "--factory-startup",
+                    "--python-exit-code",
+                    "1",
+                    "--python",
+                    str(ROOT / "tools/render_cloud_bank_assets.py"),
+                    "--",
+                    "--output",
+                    str(args.cloud_sprites.resolve().parent),
+                ],
+                cwd=ROOT,
+                check=True,
+            )
+        subprocess.run(preparation, cwd=ROOT, check=True)
+    spec = json.loads(spec_path.read_text())
+    if args.kind != "journey" and len(spec.get("screen_cloud_source", {})) != 2:
+        p.error("The optional legacy anthology requires its two terrain-weather-v2 cloud layers")
+    if args.prepare_only:
+        return
+    for command in render_commands(spec_path, spec, args.kind):
+        subprocess.run(command, cwd=ROOT, check=True)
 
 
-if __name__=='__main__':main()
+if __name__ == "__main__":
+    main()

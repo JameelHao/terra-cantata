@@ -3,6 +3,7 @@
 This is a presentation compiler for the existing Project contract, not the
 general scene compiler. Time is kept rational until continuous easing is sampled.
 """
+
 from dataclasses import asdict, dataclass
 from datetime import date
 from fractions import Fraction
@@ -16,7 +17,7 @@ def seconds(value):
 
 def smooth(value):
     value = max(0.0, min(1.0, float(value)))
-    return value ** 3 * (value * (value * 6 - 15) + 10)
+    return value**3 * (value * (value * 6 - 15) + 10)
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,7 @@ class Stop:
 @dataclass(frozen=True)
 class DrumState:
     """An unwrapped mechanical position; unchanged digits have identical state."""
+
     symbols: tuple[str, ...]
     position: float
 
@@ -141,7 +143,11 @@ class WheelPlan:
                 upcoming = self.stops[current + 1]
                 exit_duration = min(self.caption_exit, upcoming.arrival - upcoming.travel_start)
                 if time >= upcoming.travel_start:
-                    opacity *= 1 - smooth((time - upcoming.travel_start) / exit_duration) if exit_duration else 0
+                    opacity *= (
+                        1 - smooth((time - upcoming.travel_start) / exit_duration)
+                        if exit_duration
+                        else 0
+                    )
             else:
                 opacity *= 1 - smooth((time - self.closing_start) / self.caption_exit)
         hud_start = max(Fraction(0), self.opening_end - Fraction(3, 5))
@@ -153,12 +159,14 @@ class WheelPlan:
         if old is not None:
             progress = position - chapter
             target = new if new is not None else old
-            drums = tuple(DrumState(tuple("0123456789" if index < 4 else "1234"),
-                                    a + (b - a) * progress)
-                          for index, (a, b) in enumerate(zip(old, target)))
+            drums = tuple(
+                DrumState(tuple("0123456789" if index < 4 else "1234"), a + (b - a) * progress)
+                for index, (a, b) in enumerate(zip(old, target))
+            )
         label = self.periods[chapter] if old is None else None
-        return WheelState(position, visited, current, opacity * hud, hud,
-                          time >= self.closing_start, drums, label)
+        return WheelState(
+            position, visited, current, opacity * hud, hud, time >= self.closing_start, drums, label
+        )
 
 
 def period_label(when):
@@ -202,8 +210,10 @@ def compile_wheel(project, theme):
             periods.append(period)
         cues = {"travel_start": cursor}
         for cue, duration in (
-            ("arrival", "travel_seconds"), ("photo_start", "settle_seconds"),
-            ("photo_end", "photo_seconds"), ("photo_exit", "exit_seconds"),
+            ("arrival", "travel_seconds"),
+            ("photo_start", "settle_seconds"),
+            ("photo_end", "photo_seconds"),
+            ("photo_exit", "exit_seconds"),
             ("clip_end", "gap_seconds"),
         ):
             span = seconds(clip["timing"][duration])
@@ -227,10 +237,19 @@ def compile_wheel(project, theme):
         for end, target in transitions:
             if end <= cues["arrival"]:
                 season = target
-        stops.append(Stop(
-            clip["id"], visit["id"], place["id"], place["name"],
-            place["country"], period, chapter, season, **cues,
-        ))
+        stops.append(
+            Stop(
+                clip["id"],
+                visit["id"],
+                place["id"],
+                place["name"],
+                place["country"],
+                period,
+                chapter,
+                season,
+                **cues,
+            )
+        )
     closing_start = cursor
     cursor += sum((seconds(s["seconds"]) for s in sequence["closing"]), Fraction(0))
     fps_data = project["render"]["fps"]
@@ -239,17 +258,30 @@ def compile_wheel(project, theme):
         raise ValueError("Expected positive frame rate and duration")
     resolution = project["render"]["resolution"]
     return WheelPlan(
-        project["title"], fps, resolution["width"], resolution["height"],
-        tuple(periods), calendar_positions(periods), tuple(stops), opening_end, closing_start, cursor,
-        seconds(timing["roll_seconds"]), seconds(timing["caption_delay_seconds"]),
-        seconds(timing["caption_reveal_seconds"]), seconds(timing["caption_exit_seconds"]),
+        project["title"],
+        fps,
+        resolution["width"],
+        resolution["height"],
+        tuple(periods),
+        calendar_positions(periods),
+        tuple(stops),
+        opening_end,
+        closing_start,
+        cursor,
+        seconds(timing["roll_seconds"]),
+        seconds(timing["caption_delay_seconds"]),
+        seconds(timing["caption_reveal_seconds"]),
+        seconds(timing["caption_exit_seconds"]),
     )
 
 
 def plan_summary(plan):
     result = asdict(plan)
     result["stops"] = [
-        {key: str(value) if isinstance(value, Fraction) else value for key, value in asdict(stop).items()}
+        {
+            key: str(value) if isinstance(value, Fraction) else value
+            for key, value in asdict(stop).items()
+        }
         for stop in plan.stops
     ]
     for key, value in list(result.items()):

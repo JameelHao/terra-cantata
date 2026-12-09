@@ -1,4 +1,5 @@
 """Render a resumable weather design pass, without changing the original film."""
+
 import argparse
 import hashlib
 import json
@@ -43,43 +44,76 @@ def main():
     parser.add_argument("--preset", type=Path, default=ROOT / "presets/cloud-passage.v1.json")
     parser.add_argument("--out", type=Path, default=ROOT / "artifacts/cloud-passage-v1")
     parser.add_argument("--proof-frames", help="Zero-based comma-separated proof frames")
-    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     spec = json.loads(args.preset.read_text())
-    provenance = {"preset": digest(args.preset), "renderer": digest(__file__), "blender": bpy.app.version_string,
+    provenance = {
+        "preset": digest(args.preset),
+        "renderer": digest(__file__),
+        "blender": bpy.app.version_string,
         "adapter": digest(ROOT / "src/terra_cantata/adapters/blender/cloud_passage.py"),
-        "motion": digest(ROOT / "src/terra_cantata/weather/cloud_passage.py")}
+        "motion": digest(ROOT / "src/terra_cantata/weather/cloud_passage.py"),
+    }
     fingerprint = hashlib.sha256(json.dumps(provenance, sort_keys=True).encode()).hexdigest()
-    directory = args.out.resolve() / ("weather-" + fingerprint[:12]); directory.mkdir(parents=True, exist_ok=True)
+    directory = args.out.resolve() / ("weather-" + fingerprint[:12])
+    directory.mkdir(parents=True, exist_ok=True)
     scene_path = directory / "cloud-passage.blend"
     manifest = directory / "manifest.json"
     previous = json.loads(manifest.read_text()) if manifest.exists() else {}
     if scene_path.exists() and previous.get("scene_sha256") == digest(scene_path):
-        bpy.ops.wm.open_mainfile(filepath=str(scene_path)); scene = bpy.context.scene
+        bpy.ops.wm.open_mainfile(filepath=str(scene_path))
+        scene = bpy.context.scene
     else:
         scene = build_cloud_scene(spec)
         bpy.ops.wm.save_as_mainfile(filepath=str(scene_path))
     count = round(spec["duration"] * spec["fps"])
-    selected = list(range(count)) if not args.proof_frames else sorted({int(f) for f in args.proof_frames.split(",")})
+    selected = (
+        list(range(count))
+        if not args.proof_frames
+        else sorted({int(f) for f in args.proof_frames.split(",")})
+    )
     if any(f < 0 or f >= count for f in selected):
         raise ValueError("Requested frame outside study")
-    report = {"status": "rendering", "fingerprint": fingerprint, "provenance": provenance, "spec": spec,
-              "scene": str(scene_path), "scene_sha256": digest(scene_path), "frames_directory": str(directory),
-              "frame_count": count, "rendered": previous.get("rendered", {})}
-    write(manifest, report); write(args.out / "latest.json", {"manifest": str(manifest)})
+    report = {
+        "status": "rendering",
+        "fingerprint": fingerprint,
+        "provenance": provenance,
+        "spec": spec,
+        "scene": str(scene_path),
+        "scene_sha256": digest(scene_path),
+        "frames_directory": str(directory),
+        "frame_count": count,
+        "rendered": previous.get("rendered", {}),
+    }
+    write(manifest, report)
+    write(args.out / "latest.json", {"manifest": str(manifest)})
     for index, frame in enumerate(selected, 1):
         path = directory / f"cloud_{frame:04d}.png"
-        if not valid_png(path, spec["preview_resolution"]) or report["rendered"].get(str(frame), {}).get("sha256") != digest(path):
-            scene.frame_set(frame + 1); bpy.context.view_layer.update()
+        if not valid_png(path, spec["preview_resolution"]) or report["rendered"].get(
+            str(frame), {}
+        ).get("sha256") != digest(path):
+            scene.frame_set(frame + 1)
+            bpy.context.view_layer.update()
             temporary = directory / f"rendering_{frame:04d}.png"
-            scene.render.filepath = str(temporary); started = time.monotonic()
+            scene.render.filepath = str(temporary)
+            started = time.monotonic()
             bpy.ops.render.render(write_still=True)
             if not valid_png(temporary, spec["preview_resolution"]):
                 raise RuntimeError("Invalid Blender weather render")
             temporary.replace(path)
-            report["rendered"][str(frame)] = {"seconds": round(time.monotonic() - started, 3), "sha256": digest(path)}
+            report["rendered"][str(frame)] = {
+                "seconds": round(time.monotonic() - started, 3),
+                "sha256": digest(path),
+            }
             write(manifest, report)
         print("CLOUD_PASSAGE_PROGRESS", index, len(selected), "sample", frame, flush=True)
-    report["status"] = "complete" if all(valid_png(directory / f"cloud_{f:04d}.png", spec["preview_resolution"]) for f in range(count)) else "proofs_complete"
+    report["status"] = (
+        "complete"
+        if all(
+            valid_png(directory / f"cloud_{f:04d}.png", spec["preview_resolution"])
+            for f in range(count)
+        )
+        else "proofs_complete"
+    )
     write(manifest, report)
     print("CLOUD_PASSAGE_READY", str(manifest), flush=True)
 

@@ -1,10 +1,20 @@
 """Compile state pairs and authored transition recipes into immutable plans."""
+
 from dataclasses import asdict
 import copy
 import hashlib
 import json
 
-from .composition import Component, EffectRegistry, EffectType, Parameter, Pulse, Track, WeatherPlan, seconds
+from .composition import (
+    Component,
+    EffectRegistry,
+    EffectType,
+    Parameter,
+    Pulse,
+    Track,
+    WeatherPlan,
+    seconds,
+)
 
 
 def _strength(value):
@@ -21,10 +31,21 @@ class WeatherLibrary:
             raise ValueError("Unsupported weather library version")
         self.registry = EffectRegistry()
         for item in self._spec["effects"]:
-            parameters = tuple(Parameter(name, value["default"], value["min"], value["max"])
-                               for name, value in sorted(item.get("parameters", {}).items()))
-            self.registry.register(EffectType(item["id"], item["version"], item["role"], item["space"],
-                item["layer"], parameters, tuple(item.get("capabilities", []))))
+            parameters = tuple(
+                Parameter(name, value["default"], value["min"], value["max"])
+                for name, value in sorted(item.get("parameters", {}).items())
+            )
+            self.registry.register(
+                EffectType(
+                    item["id"],
+                    item["version"],
+                    item["role"],
+                    item["space"],
+                    item["layer"],
+                    parameters,
+                    tuple(item.get("capabilities", [])),
+                )
+            )
         self.states = tuple(self._spec["states"])
         self._routes = {}
         for route in self._spec["routes"]:
@@ -43,12 +64,25 @@ class WeatherLibrary:
 
     def _component(self, instance_id, value, replacements):
         original = self.registry.get(value["effect"])
-        effect = self.registry.replacement(original, replacements[instance_id]) if instance_id in replacements else original
-        return Component(instance_id, effect, _strength(value["strength"]), effect.resolve(value.get("parameters", {})))
+        effect = (
+            self.registry.replacement(original, replacements[instance_id])
+            if instance_id in replacements
+            else original
+        )
+        return Component(
+            instance_id,
+            effect,
+            _strength(value["strength"]),
+            effect.resolve(value.get("parameters", {})),
+        )
 
     def _components(self, state, replacements, disabled):
         definition = self._spec["states"][state]
-        components = {key: self._component(key, value, replacements) for key, value in definition["components"].items() if key not in disabled}
+        components = {
+            key: self._component(key, value, replacements)
+            for key, value in definition["components"].items()
+            if key not in disabled
+        }
         active = [component for component in components.values() if component.strength > 0]
         if {component.effect.space for component in active} != {"screen_2d", "world_3d"}:
             raise ValueError(f"Weather {state} needs both 2D and 3D components")
@@ -60,13 +94,17 @@ class WeatherLibrary:
     def compile(self, source, target, *, at=0, seed=1, replacements=None, disabled=()):
         if source not in self.states or target not in self.states:
             raise ValueError("Source and target must be explicit known weather states")
-        return self._compile(source, target, at=at, seed=seed, replacements=replacements, disabled=disabled)
+        return self._compile(
+            source, target, at=at, seed=seed, replacements=replacements, disabled=disabled
+        )
 
     def compile_entry(self, target, *, at=0, seed=1, replacements=None, disabled=()):
         """Enter the first scene without inventing a previous weather observation."""
         if target not in self.states:
             raise ValueError("Target must be an explicit known weather state")
-        return self._compile(None, target, at=at, seed=seed, replacements=replacements, disabled=disabled)
+        return self._compile(
+            None, target, at=at, seed=seed, replacements=replacements, disabled=disabled
+        )
 
     def _compile(self, source, target, *, at, seed, replacements, disabled):
         start = seconds(at)
@@ -75,11 +113,25 @@ class WeatherLibrary:
         replacements, disabled = dict(replacements or {}), frozenset(disabled)
         old = self._components(source, replacements, disabled) if source else {}
         new = self._components(target, replacements, disabled)
-        entry_recipes = {"sunny": "break_clouds", "partly_cloudy": "gather_clouds", "overcast": "gather_clouds",
-                         "rain": "rain_entry", "snow": "snow_entry"}
-        recipe_id = entry_recipes[target] if source is None else "continue" if source == target else self._routes[(source, target)]
+        entry_recipes = {
+            "sunny": "break_clouds",
+            "partly_cloudy": "gather_clouds",
+            "overcast": "gather_clouds",
+            "rain": "rain_entry",
+            "snow": "snow_entry",
+        }
+        recipe_id = (
+            entry_recipes[target]
+            if source is None
+            else "continue"
+            if source == target
+            else self._routes[(source, target)]
+        )
         recipe = self._spec["recipes"][recipe_id]
-        lead, duration, content_open = (seconds(recipe[key]) for key in ("lead_seconds", "duration_seconds", "content_open_seconds"))
+        lead, duration, content_open = (
+            seconds(recipe[key])
+            for key in ("lead_seconds", "duration_seconds", "content_open_seconds")
+        )
         if not 0 <= lead <= content_open <= duration or (source != target and lead <= 0):
             raise ValueError("Recipe must lead with 2D, then open content and settle")
         windows = recipe.get("windows", {})
@@ -118,17 +170,44 @@ class WeatherLibrary:
             if not 0 <= begin < peak <= release < end <= duration:
                 raise ValueError("Invalid transition pulse envelope")
             pulses.append(Pulse(component, begin, peak, release, end))
-        available = set(old) | set(self._spec["states"][target]["components"]) | {x["instance_id"] for x in recipe.get("pulses", [])}
+        available = (
+            set(old)
+            | set(self._spec["states"][target]["components"])
+            | {x["instance_id"] for x in recipe.get("pulses", [])}
+        )
         if source:
             available |= set(self._spec["states"][source]["components"])
         if (set(replacements) | disabled) - available or set(replacements) & disabled:
             raise ValueError("Overrides must refer to enabled, known component instances")
         if source != target:
-            persistent_lead = any(t.source.effect.space == "screen_2d" and t.begin < lead and t.source != t.target for t in tracks)
+            persistent_lead = any(
+                t.source.effect.space == "screen_2d" and t.begin < lead and t.source != t.target
+                for t in tracks
+            )
             if not persistent_lead and not any(p.begin < lead for p in pulses):
                 raise ValueError("Removing these effects would leave no 2D transition lead")
-        payload = {"library": self._spec, "source": source, "target": target, "start": str(start), "seed": seed,
-                   "tracks": [asdict(track) for track in tracks], "pulses": [asdict(pulse) for pulse in pulses]}
-        fingerprint = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
-        return WeatherPlan(source or "entry", target, recipe_id, start, lead, duration, content_open,
-                           seed, tuple(tracks), tuple(pulses), fingerprint)
+        payload = {
+            "library": self._spec,
+            "source": source,
+            "target": target,
+            "start": str(start),
+            "seed": seed,
+            "tracks": [asdict(track) for track in tracks],
+            "pulses": [asdict(pulse) for pulse in pulses],
+        }
+        fingerprint = hashlib.sha256(
+            json.dumps(payload, sort_keys=True, default=str).encode()
+        ).hexdigest()
+        return WeatherPlan(
+            source or "entry",
+            target,
+            recipe_id,
+            start,
+            lead,
+            duration,
+            content_open,
+            seed,
+            tuple(tracks),
+            tuple(pulses),
+            fingerprint,
+        )

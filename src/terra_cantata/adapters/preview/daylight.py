@@ -1,4 +1,5 @@
 """Light/atmosphere compositing study; terrain light transport is not recomputed."""
+
 from functools import lru_cache
 import math
 
@@ -13,9 +14,10 @@ def corner_light(size):
     values = []
     for y in range(height):
         for x in range(width):
-            distance = ((x / width + .12) / .85) ** 2 + ((y / height + .16) / .9) ** 2
+            distance = ((x / width + 0.12) / 0.85) ** 2 + ((y / height + 0.16) / 0.9) ** 2
             values.append(round(255 * math.exp(-distance * 2.1)))
-    mask = Image.new("L", (width, height)); mask.putdata(values)
+    mask = Image.new("L", (width, height))
+    mask.putdata(values)
     return mask.resize(size, Image.Resampling.BICUBIC)
 
 
@@ -43,10 +45,14 @@ def apply_daylight(image, clouds, config, time):
         shifted = Image.new("L", small.size)
         shifted.paste(small, (15, 17))
         alpha = shifted.resize(image.size, Image.Resampling.BILINEAR).point(
-            [round(v * shadow_strength) for v in range(256)])
-        shade = Image.new("RGBA", image.size, (38, 61, 77, 0)); shade.putalpha(alpha)
+            [round(v * shadow_strength) for v in range(256)]
+        )
+        shade = Image.new("RGBA", image.size, (38, 61, 77, 0))
+        shade.putalpha(alpha)
         result.alpha_composite(shade)
     glow = Image.new("RGBA", image.size, (255, 240, 208, 0))
-    glow.putalpha(corner_light(image.size).point([round(v * config["glow"] * entry) for v in range(256)]))
+    glow.putalpha(
+        corner_light(image.size).point([round(v * config["glow"] * entry) for v in range(256)])
+    )
     result.alpha_composite(glow)
     return result

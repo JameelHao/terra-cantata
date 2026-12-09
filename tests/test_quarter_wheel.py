@@ -1,4 +1,5 @@
 """Behavioral checks for arrival state, chapter boundaries and independent seeking."""
+
 from copy import deepcopy
 from fractions import Fraction
 import json
@@ -8,7 +9,11 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-from terra_cantata.presentation.timeline.quarter_wheel import calendar_positions, compile_wheel, seconds
+from terra_cantata.presentation.timeline.quarter_wheel import (
+    calendar_positions,
+    compile_wheel,
+    seconds,
+)
 
 
 class QuarterWheelTests(unittest.TestCase):
@@ -20,7 +25,14 @@ class QuarterWheelTests(unittest.TestCase):
     def test_cues_match_independently_recorded_v12(self):
         expected = json.loads((ROOT / "examples/alps-six-stops/expected-cues.json").read_text())
         for stop in self.plan.stops:
-            for cue in ("travel_start", "arrival", "photo_start", "photo_end", "photo_exit", "clip_end"):
+            for cue in (
+                "travel_start",
+                "arrival",
+                "photo_start",
+                "photo_end",
+                "photo_exit",
+                "clip_end",
+            ):
                 self.assertEqual(getattr(stop, cue), seconds(expected["clips"][stop.clip_id][cue]))
         self.assertEqual(self.plan.duration, expected["duration_seconds"])
         self.assertEqual(self.plan.frame_count, expected["frame_count"])
@@ -117,7 +129,7 @@ class QuarterWheelTests(unittest.TestCase):
     def test_rational_fps_and_short_travel(self):
         project = deepcopy(self.project)
         project["render"]["fps"] = {"numerator": 30000, "denominator": 1001}
-        project["sequence"]["clips"][1]["timing"]["travel_seconds"] = .2
+        project["sequence"]["clips"][1]["timing"]["travel_seconds"] = 0.2
         plan = compile_wheel(project, self.theme)
         stop = plan.stops[1]
         self.assertEqual(plan.fps, Fraction(30000, 1001))

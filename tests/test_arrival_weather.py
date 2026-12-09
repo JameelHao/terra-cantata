@@ -1,4 +1,5 @@
 """Keep travel visible and reveal weather/photos only at the arrived place."""
+
 from fractions import Fraction
 import json
 from pathlib import Path
@@ -12,7 +13,9 @@ from terra_cantata.weather.arrival import ArrivalWeatherCue
 class ArrivalWeatherTests(unittest.TestCase):
     def setUp(self):
         preset = json.loads((ROOT / "presets/cloud-arrival.v2.json").read_text())
-        self.clip = json.loads((ROOT / "examples/alps-six-stops/expected-cues.json").read_text())["clips"]["clip-neuschwanstein"]
+        self.clip = json.loads((ROOT / "examples/alps-six-stops/expected-cues.json").read_text())[
+            "clips"
+        ]["clip-neuschwanstein"]
         self.cue = ArrivalWeatherCue.from_clip("neuschwanstein", self.clip, preset)
 
     def test_travel_and_flag_arrival_have_no_foreground_cloud_or_photo(self):
@@ -33,12 +36,21 @@ class ArrivalWeatherTests(unittest.TestCase):
 
     def test_travel_cannot_be_used_as_cloud_transition(self):
         with self.assertRaises(ValueError):
-            ArrivalWeatherCue("neuschwanstein", Fraction(24), Fraction(23), Fraction(25), Fraction(26), Fraction(27))
+            ArrivalWeatherCue(
+                "neuschwanstein",
+                Fraction(24),
+                Fraction(23),
+                Fraction(25),
+                Fraction(26),
+                Fraction(27),
+            )
 
     def test_random_seek_preserves_the_arrival_gate(self):
         frames = [648, 540, 608, 576, 640, 594, 540]
         sequential = {f: self.cue.evaluate(Fraction(f, 24)) for f in sorted(set(frames))}
-        self.assertEqual([self.cue.evaluate(Fraction(f, 24)) for f in frames], [sequential[f] for f in frames])
+        self.assertEqual(
+            [self.cue.evaluate(Fraction(f, 24)) for f in frames], [sequential[f] for f in frames]
+        )
 
 
 if __name__ == "__main__":

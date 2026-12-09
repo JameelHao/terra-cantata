@@ -1,4 +1,5 @@
 """Weather entry/exit and photo-associated snowfall must survive random seeking."""
+
 import json
 from pathlib import Path
 import sys
@@ -15,15 +16,19 @@ class CloudPassageTests(unittest.TestCase):
     def test_clouds_are_absent_at_the_start_and_clear_the_photo_at_the_end(self):
         for bank in self.spec["banks"]:
             self.assertEqual(bank_pose(bank, 0).strength, 0)
-            self.assertEqual(bank_pose(bank, self.spec["duration"] - 1 / self.spec["fps"]).strength, 0)
+            self.assertEqual(
+                bank_pose(bank, self.spec["duration"] - 1 / self.spec["fps"]).strength, 0
+            )
 
     def test_banks_enter_from_opposite_sides_and_travel_past_each_other(self):
         for bank in self.spec["banks"]:
             start, end = bank_pose(bank, bank["start"]), bank_pose(bank, bank["end"])
             if bank["side"] < 0:
-                self.assertLess(start.screen_x, 0); self.assertGreater(end.screen_x, 1)
+                self.assertLess(start.screen_x, 0)
+                self.assertGreater(end.screen_x, 1)
             else:
-                self.assertGreater(start.screen_x, 1); self.assertLess(end.screen_x, 0)
+                self.assertGreater(start.screen_x, 1)
+                self.assertLess(end.screen_x, 0)
 
     def test_snow_waits_for_the_confirmed_german_photo(self):
         snow = self.spec["snow"]

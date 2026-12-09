@@ -1,4 +1,5 @@
 """Optional pixel checks for the user's fixed-year regression and panel crop."""
+
 import json
 from pathlib import Path
 import sys

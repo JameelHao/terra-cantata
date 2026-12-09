@@ -3,6 +3,7 @@
 The original world/overlay files are read-only inputs. All new scenes, frames
 and manifests go into an isolated, content-keyed output directory.
 """
+
 import argparse
 import hashlib
 import json
@@ -56,11 +57,17 @@ def validate_baseline(plan, project, legacy, config_path, base_status):
         raise ValueError("Legacy world render is incomplete")
     if (plan.width, plan.height) != tuple(legacy["resolution"]) or plan.fps != legacy["fps"]:
         raise ValueError("Cached world requires the original resolution and frame rate")
-    if plan.duration != seconds(legacy["duration_seconds"]) or len(plan.stops) != len(legacy["stops"]):
+    if plan.duration != seconds(legacy["duration_seconds"]) or len(plan.stops) != len(
+        legacy["stops"]
+    ):
         raise ValueError("Cached world requires the original duration and stop count")
     assets = {asset["id"]: asset for asset in project["assets"]}
     for index, (stop, original) in enumerate(zip(plan.stops, legacy["stops"])):
-        if (stop.name, stop.country, stop.period) != (original["name"], original["country"], original["quarter"]):
+        if (stop.name, stop.country, stop.period) != (
+            original["name"],
+            original["country"],
+            original["quarter"],
+        ):
             raise ValueError("Stop content differs from the cached world/photographs")
         for cue in ("travel_start", "arrival", "photo_start", "photo_end"):
             if getattr(stop, cue) != seconds(original[cue]):
@@ -78,15 +85,27 @@ def remove_legacy_graphics(scene):
     timeline = bpy.data.node_groups.get("Timeline")
     removed = []
     for obj in list(scene.objects):
-        uses_timeline = any(
-            material and material.use_nodes and any(
-                node.type == "GROUP" and node.node_tree == timeline
-                for node in material.node_tree.nodes
-            ) for material in getattr(obj.data, "materials", ())
-        ) if timeline else False
-        old_caption = obj.name.startswith((
-            "V12 caption panel ", "V12 photo title ", "V12 photo period ", "V12 photo weather ",
-        ))
+        uses_timeline = (
+            any(
+                material
+                and material.use_nodes
+                and any(
+                    node.type == "GROUP" and node.node_tree == timeline
+                    for node in material.node_tree.nodes
+                )
+                for material in getattr(obj.data, "materials", ())
+            )
+            if timeline
+            else False
+        )
+        old_caption = obj.name.startswith(
+            (
+                "V12 caption panel ",
+                "V12 photo title ",
+                "V12 photo period ",
+                "V12 photo weather ",
+            )
+        )
         if uses_timeline or old_caption:
             removed.append(obj.name)
             bpy.data.objects.remove(obj, do_unlink=True)
@@ -107,7 +126,7 @@ def main():
     parser.add_argument("--proof-frames", help="Comma-separated one-based Blender frame numbers")
     parser.add_argument("--start", default="0", help="Inclusive time in seconds")
     parser.add_argument("--end", help="Exclusive time in seconds")
-    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     project, theme, fonts = read(args.project), read(args.theme), read(args.fonts)
     legacy, base_status = read(args.source_config), read(args.base_status)
     plan = compile_wheel(project, theme)
@@ -121,8 +140,10 @@ def main():
         "base_manifest_sha256": digest(args.base_status),
         "base_blend_sha256": base_status["blend_sha256"],
         "fonts": {role: digest(Path(path).expanduser()) for role, path in fonts.items()},
-        "code": {str(path.relative_to(ROOT)): digest(path)
-                 for path in sorted((ROOT / "src").rglob("*.py"))},
+        "code": {
+            str(path.relative_to(ROOT)): digest(path)
+            for path in sorted((ROOT / "src").rglob("*.py"))
+        },
         "script_sha256": digest(Path(__file__)),
         "blender": bpy.app.version_string,
     }
@@ -149,7 +170,11 @@ def main():
 
     manifest_path = directory / "manifest.json"
     prior = read(manifest_path) if manifest_path.exists() else {}
-    if scene_path.exists() and prior.get("fingerprint") == fingerprint and prior.get("scene_sha256") == digest(scene_path):
+    if (
+        scene_path.exists()
+        and prior.get("fingerprint") == fingerprint
+        and prior.get("scene_sha256") == digest(scene_path)
+    ):
         bpy.ops.wm.open_mainfile(filepath=str(scene_path))
         removed = prior["removed_legacy_objects"]
     else:
@@ -157,7 +182,9 @@ def main():
             bpy.ops.wm.open_mainfile(filepath=str(args.source_overlay.resolve()))
         scene = bpy.context.scene
         removed = remove_legacy_graphics(scene)
-        adapter = CombinationWheelOverlay if theme.get("layout") == "independent-drums" else WheelOverlay
+        adapter = (
+            CombinationWheelOverlay if theme.get("layout") == "independent-drums" else WheelOverlay
+        )
         overlay = adapter(scene, plan, theme, fonts).build().bake()
         scene.frame_set(1)
         scene.render.use_persistent_data = False
@@ -167,12 +194,20 @@ def main():
     scene = bpy.context.scene
     scene.render.use_persistent_data = False
     report = {
-        **prior, "status": "rendering", "fingerprint": fingerprint,
-        "provenance": provenance, "scene": str(scene_path), "scene_sha256": digest(scene_path),
-        "frames_directory": str(frames), "base_frames_directory": str(base_directory),
-        "resolution": [plan.width, plan.height], "fps": str(plan.fps),
-        "frame_count": plan.frame_count, "requested_frames": requested,
-        "removed_legacy_objects": removed, "plan": plan_summary(plan),
+        **prior,
+        "status": "rendering",
+        "fingerprint": fingerprint,
+        "provenance": provenance,
+        "scene": str(scene_path),
+        "scene_sha256": digest(scene_path),
+        "frames_directory": str(frames),
+        "base_frames_directory": str(base_directory),
+        "resolution": [plan.width, plan.height],
+        "fps": str(plan.fps),
+        "frame_count": plan.frame_count,
+        "requested_frames": requested,
+        "removed_legacy_objects": removed,
+        "plan": plan_summary(plan),
         "frame_timings": prior.get("frame_timings", {}),
         "photo_policy": "Original V12 photo geometry and motion retained; old caption bars replaced by the new place caption.",
     }
@@ -198,13 +233,23 @@ def main():
             if index % 12 == 0 or index == len(requested):
                 report["elapsed_seconds"] = round(time.monotonic() - begun, 2)
                 write(manifest_path, report)
-                print("QUARTER_WHEEL_PROGRESS", json.dumps({
-                    "completed": index, "requested": len(requested), "frame": frame,
-                    "elapsed_seconds": report["elapsed_seconds"],
-                }), flush=True)
+                print(
+                    "QUARTER_WHEEL_PROGRESS",
+                    json.dumps(
+                        {
+                            "completed": index,
+                            "requested": len(requested),
+                            "frame": frame,
+                            "elapsed_seconds": report["elapsed_seconds"],
+                        }
+                    ),
+                    flush=True,
+                )
         report["status"] = "requested_frames_complete"
-        report["available_frames"] = sum(valid_png(frames / f"frame_{frame:04d}.png", plan.width, plan.height)
-                                         for frame in range(1, plan.frame_count + 1))
+        report["available_frames"] = sum(
+            valid_png(frames / f"frame_{frame:04d}.png", plan.width, plan.height)
+            for frame in range(1, plan.frame_count + 1)
+        )
         if report["available_frames"] == plan.frame_count:
             report["status"] = "all_frames_complete"
         write(manifest_path, report)

@@ -1,4 +1,5 @@
 """Regression coverage for the user's unchanged-year and photo-date requirements."""
+
 from fractions import Fraction
 from pathlib import Path
 import sys
@@ -9,9 +10,18 @@ from terra_cantata.presentation.timeline.date_wheel import DateWheelPlan, PhotoD
 
 class DateWheelTests(unittest.TestCase):
     def setUp(self):
-        self.plan = DateWheelPlan(tuple(PhotoDateCue(a, d, Fraction(t)) for a, d, t in (
-            ("salzburg", "2026-01-24", 0), ("hallstatt", "2026-01-25", 3),
-            ("germany", "2026-02-01", 6))), Fraction(24), Fraction(8))
+        self.plan = DateWheelPlan(
+            tuple(
+                PhotoDateCue(a, d, Fraction(t))
+                for a, d, t in (
+                    ("salzburg", "2026-01-24", 0),
+                    ("hallstatt", "2026-01-25", 3),
+                    ("germany", "2026-02-01", 6),
+                )
+            ),
+            Fraction(24),
+            Fraction(8),
+        )
 
     def test_year_never_moves_across_both_transitions(self):
         reference = self.plan.evaluate(0)[:4]
@@ -46,8 +56,14 @@ class DateWheelTests(unittest.TestCase):
             self.assertEqual(self.plan.evaluate_frame(i), sequential[i])
 
     def test_cross_year_preserves_202_prefix(self):
-        plan = DateWheelPlan((PhotoDateCue("como", "2025-12-07", Fraction(0)),
-                              PhotoDateCue("salzburg", "2026-01-24", Fraction(3))), Fraction(24), Fraction(4))
+        plan = DateWheelPlan(
+            (
+                PhotoDateCue("como", "2025-12-07", Fraction(0)),
+                PhotoDateCue("salzburg", "2026-01-24", Fraction(3)),
+            ),
+            Fraction(24),
+            Fraction(4),
+        )
         self.assertEqual(plan.evaluate(0)[:3], plan.evaluate("2.6")[:3])
         self.assertEqual((plan.evaluate("2.6")[3].old, plan.evaluate("2.6")[3].new), ("5", "6"))
 
@@ -61,7 +77,11 @@ class DateWheelTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.plan.evaluate_frame(i)
         with self.assertRaises(ValueError):
-            DateWheelPlan((self.plan.cues[0], PhotoDateCue("later", "2026-02-01", Fraction(1, 2))), Fraction(24), Fraction(8))
+            DateWheelPlan(
+                (self.plan.cues[0], PhotoDateCue("later", "2026-02-01", Fraction(1, 2))),
+                Fraction(24),
+                Fraction(8),
+            )
 
 
 if __name__ == "__main__":

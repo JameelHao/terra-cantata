@@ -1,4 +1,5 @@
 """Destination weather starts after arrival; it never controls geographic travel."""
+
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -22,8 +23,17 @@ class ArrivalWeatherCue:
     departure: Fraction
 
     def __post_init__(self):
-        if not self.place_id or not self.arrival < self.cloud_start < self.photo_start < self.photo_full < self.departure:
-            raise ValueError("Weather must follow arrival, reveal that place's photo, and end before departure")
+        if (
+            not self.place_id
+            or not self.arrival
+            < self.cloud_start
+            < self.photo_start
+            < self.photo_full
+            < self.departure
+        ):
+            raise ValueError(
+                "Weather must follow arrival, reveal that place's photo, and end before departure"
+            )
 
     @classmethod
     def from_clip(cls, place_id, clip, preset):
@@ -33,8 +43,14 @@ class ArrivalWeatherCue:
         arrival = seconds(clip["arrival"])
         begin = arrival + seconds(trigger["delay_seconds"])
         reveal = trigger["photo_reveal"]
-        cue = cls(place_id, arrival, begin, begin + seconds(reveal[0]),
-                  begin + seconds(reveal[1]), seconds(clip["clip_end"]))
+        cue = cls(
+            place_id,
+            arrival,
+            begin,
+            begin + seconds(reveal[0]),
+            begin + seconds(reveal[1]),
+            seconds(clip["clip_end"]),
+        )
         if seconds(preset["duration"]) != cue.departure - cue.cloud_start:
             raise ValueError("Weather render duration must match the destination dwell")
         return cue

@@ -1,4 +1,5 @@
 """Seekable, independent date glyph turns; no counting through invented dates."""
+
 from dataclasses import dataclass
 from datetime import date
 from fractions import Fraction
@@ -104,7 +105,11 @@ class DateWheelPlan:
 
 def plan_from_spec(spec):
     return DateWheelPlan(
-        tuple(PhotoDateCue(c["asset_id"], c["date"], seconds(c["settled_at"])) for c in spec["cues"]),
-        seconds(spec["fps"]), seconds(spec["duration"]),
-        seconds(spec["turn_seconds"]), seconds(spec["stagger_seconds"]),
+        tuple(
+            PhotoDateCue(c["asset_id"], c["date"], seconds(c["settled_at"])) for c in spec["cues"]
+        ),
+        seconds(spec["fps"]),
+        seconds(spec["duration"]),
+        seconds(spec["turn_seconds"]),
+        seconds(spec["stagger_seconds"]),
     )

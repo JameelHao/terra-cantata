@@ -3,6 +3,7 @@
 Render only unique date states in a tight transparent crop. The scene includes
 all baked frames, so it can also be opened and scrubbed independently.
 """
+
 import argparse
 from dataclasses import asdict
 import hashlib
@@ -27,11 +28,11 @@ def digest(path):
 
 
 def linear(rgb):
-    return tuple(v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in rgb) + (1,)
+    return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb) + (1,)
 
 
 def srgb(value):
-    return tuple(int(value.lstrip("#")[i:i+2], 16) / 255 for i in (0, 2, 4))
+    return tuple(int(value.lstrip("#")[i : i + 2], 16) / 255 for i in (0, 2, 4))
 
 
 def write(path, data):
@@ -54,26 +55,35 @@ def material(name, sprite, center_y, height, color):
     geometry = nodes.new("ShaderNodeNewGeometry")
     split = nodes.new("ShaderNodeSeparateXYZ")
     links.new(geometry.outputs["Position"], split.inputs[0])
-    delta = nodes.new("ShaderNodeMath"); delta.operation = "SUBTRACT"
-    links.new(split.outputs["Y"], delta.inputs[0]); delta.inputs[1].default_value = center_y
-    absolute = nodes.new("ShaderNodeMath"); absolute.operation = "ABSOLUTE"
+    delta = nodes.new("ShaderNodeMath")
+    delta.operation = "SUBTRACT"
+    links.new(split.outputs["Y"], delta.inputs[0])
+    delta.inputs[1].default_value = center_y
+    absolute = nodes.new("ShaderNodeMath")
+    absolute.operation = "ABSOLUTE"
     links.new(delta.outputs[0], absolute.inputs[0])
     window = nodes.new("ShaderNodeMapRange")
-    window.clamp = True; window.interpolation_type = "SMOOTHERSTEP"
-    window.inputs["From Min"].default_value = height * .51
-    window.inputs["From Max"].default_value = height * .60
+    window.clamp = True
+    window.interpolation_type = "SMOOTHERSTEP"
+    window.inputs["From Min"].default_value = height * 0.51
+    window.inputs["From Max"].default_value = height * 0.60
     window.inputs["To Min"].default_value = 1
     window.inputs["To Max"].default_value = 0
     links.new(absolute.outputs[0], window.inputs["Value"])
-    alpha = nodes.new("ShaderNodeMath"); alpha.operation = "MULTIPLY"
-    links.new(texture.outputs["Alpha"], alpha.inputs[0]); links.new(window.outputs[0], alpha.inputs[1])
-    emission = nodes.new("ShaderNodeEmission"); emission.name = "Ink"
+    alpha = nodes.new("ShaderNodeMath")
+    alpha.operation = "MULTIPLY"
+    links.new(texture.outputs["Alpha"], alpha.inputs[0])
+    links.new(window.outputs[0], alpha.inputs[1])
+    emission = nodes.new("ShaderNodeEmission")
+    emission.name = "Ink"
     emission.inputs["Color"].default_value = color
     transparent = nodes.new("ShaderNodeBsdfTransparent")
     mix = nodes.new("ShaderNodeMixShader")
-    links.new(alpha.outputs[0], mix.inputs[0]); links.new(transparent.outputs[0], mix.inputs[1])
+    links.new(alpha.outputs[0], mix.inputs[0])
+    links.new(transparent.outputs[0], mix.inputs[1])
     links.new(emission.outputs[0], mix.inputs[2])
-    output = nodes.new("ShaderNodeOutputMaterial"); links.new(mix.outputs[0], output.inputs[0])
+    output = nodes.new("ShaderNodeOutputMaterial")
+    links.new(mix.outputs[0], output.inputs[0])
     return mat, emission.inputs["Color"]
 
 
@@ -93,7 +103,8 @@ def make_glyph(slot, symbol, spec, width, height):
         item.uv = uv
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
-    obj.parent = root; obj.location.z = radius
+    obj.parent = root
+    obj.location.z = radius
     sprite = spec["sprites"][slot["glyph_set"]][symbol]
     if digest(sprite["path"]) != sprite["sha256"]:
         raise ValueError(f"Glyph input changed: {name}")
@@ -110,7 +121,8 @@ def build(spec, plan):
     scene.render.resolution_x = width = spec["crop"][2] - spec["crop"][0]
     scene.render.resolution_y = height = spec["crop"][3] - spec["crop"][1]
     scene.render.resolution_percentage = 100
-    scene.render.fps = plan.fps.numerator; scene.render.fps_base = plan.fps.denominator
+    scene.render.fps = plan.fps.numerator
+    scene.render.fps_base = plan.fps.denominator
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.image_settings.color_depth = "8"
@@ -121,13 +133,18 @@ def build(spec, plan):
     scene.eevee.taa_render_samples = 64
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
-    scene.view_settings.exposure = 0; scene.view_settings.gamma = 1
+    scene.view_settings.exposure = 0
+    scene.view_settings.gamma = 1
     camera = bpy.data.objects.new("Calendar camera", bpy.data.cameras.new("Calendar camera"))
-    scene.collection.objects.link(camera); scene.camera = camera
-    camera.data.type = "ORTHO"; camera.data.ortho_scale = width
-    camera.data.sensor_fit = "HORIZONTAL"; camera.data.clip_end = 5000
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+    camera.data.type = "ORTHO"
+    camera.data.ortho_scale = width
+    camera.data.sensor_fit = "HORIZONTAL"
+    camera.data.clip_end = 5000
     camera.location = (0, 0, 1000)
-    scene.frame_start = 1; scene.frame_end = plan.frame_count
+    scene.frame_start = 1
+    scene.frame_end = plan.frame_count
     glyphs = {}
     for slot in spec["slots"]:
         chars = sorted({cue.digits[slot["slot"]] for cue in plan.cues})
@@ -142,12 +159,16 @@ def build(spec, plan):
             visible = char in (turn.old, turn.new)
             angle = 0
             if visible and turn.moving:
-                angle = (turn.progress if char == turn.old else turn.progress - 1) * step * turn.direction
+                angle = (
+                    (turn.progress if char == turn.old else turn.progress - 1)
+                    * step
+                    * turn.direction
+                )
             root.rotation_euler[0] = -angle
             root.keyframe_insert("rotation_euler", frame=frame)
             obj.hide_render = not visible
             obj.keyframe_insert("hide_render", frame=frame)
-            amount = min(1, abs(angle) / step) ** 1.5 * .65
+            amount = min(1, abs(angle) / step) ** 1.5 * 0.65
             color.default_value = linear(tuple(a + (b - a) * amount for a, b in zip(ink, receding)))
             color.keyframe_insert("default_value", frame=frame)
     for block in [*bpy.data.objects, *(mat.node_tree for mat in bpy.data.materials)]:
@@ -161,7 +182,9 @@ def build(spec, plan):
                     if bag:
                         for curve in bag.fcurves:
                             for point in curve.keyframe_points:
-                                point.interpolation = "CONSTANT" if curve.data_path == "hide_render" else "LINEAR"
+                                point.interpolation = (
+                                    "CONSTANT" if curve.data_path == "hide_render" else "LINEAR"
+                                )
     scene.frame_set(1)
     bpy.ops.file.pack_all()
     return scene
@@ -170,12 +193,18 @@ def build(spec, plan):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--spec", type=Path, required=True)
-    parser.add_argument("--proof-frames", help="Zero-based sample frames; omit to render every distinct state")
-    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
-    spec = json.loads(args.spec.read_text()); plan = plan_from_spec(spec)
-    provenance = {"spec": digest(args.spec), "renderer": digest(__file__),
-                  "plan": digest(ROOT / "src/terra_cantata/presentation/timeline/date_wheel.py"),
-                  "blender": bpy.app.version_string}
+    parser.add_argument(
+        "--proof-frames", help="Zero-based sample frames; omit to render every distinct state"
+    )
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+    spec = json.loads(args.spec.read_text())
+    plan = plan_from_spec(spec)
+    provenance = {
+        "spec": digest(args.spec),
+        "renderer": digest(__file__),
+        "plan": digest(ROOT / "src/terra_cantata/presentation/timeline/date_wheel.py"),
+        "blender": bpy.app.version_string,
+    }
     fingerprint = hashlib.sha256(json.dumps(provenance, sort_keys=True).encode()).hexdigest()
     directory = args.spec.parent / ("blender-" + fingerprint[:12])
     directory.mkdir(exist_ok=True)
@@ -183,7 +212,8 @@ def main():
     report_path = directory / "manifest.json"
     previous = json.loads(report_path.read_text()) if report_path.exists() else {}
     if scene_path.exists() and previous.get("scene_sha256") == digest(scene_path):
-        bpy.ops.wm.open_mainfile(filepath=str(scene_path)); scene = bpy.context.scene
+        bpy.ops.wm.open_mainfile(filepath=str(scene_path))
+        scene = bpy.context.scene
     else:
         scene = build(spec, plan)
         bpy.ops.wm.save_as_mainfile(filepath=str(scene_path))
@@ -193,28 +223,51 @@ def main():
         if key not in unique:
             unique[key] = frame
         mapping.append(unique[key])
-    selected = sorted(set(mapping)) if not args.proof_frames else sorted(set(int(f) for f in args.proof_frames.split(",")))
+    selected = (
+        sorted(set(mapping))
+        if not args.proof_frames
+        else sorted(set(int(f) for f in args.proof_frames.split(",")))
+    )
     if any(f < 0 or f >= plan.frame_count for f in selected):
         raise ValueError("Proof frame outside preview")
-    report = {"status": "rendering", "fingerprint": fingerprint, "provenance": provenance,
-              "scene": str(scene_path), "scene_sha256": digest(scene_path), "spec": str(args.spec.resolve()),
-              "crop": spec["crop"], "frame_count": plan.frame_count, "unique_frames": len(unique),
-              "frame_map": [f"date_{f:04d}.png" for f in mapping], "rendered": previous.get("rendered", {})}
+    report = {
+        "status": "rendering",
+        "fingerprint": fingerprint,
+        "provenance": provenance,
+        "scene": str(scene_path),
+        "scene_sha256": digest(scene_path),
+        "spec": str(args.spec.resolve()),
+        "crop": spec["crop"],
+        "frame_count": plan.frame_count,
+        "unique_frames": len(unique),
+        "frame_map": [f"date_{f:04d}.png" for f in mapping],
+        "rendered": previous.get("rendered", {}),
+    }
     write(report_path, report)
     write(args.spec.parent / "latest.json", {"manifest": str(report_path)})
     for index, frame in enumerate(selected):
         path = directory / f"date_{frame:04d}.png"
-        if not path.exists() or report["rendered"].get(str(frame), {}).get("sha256") != digest(path):
-            scene.frame_set(frame + 1); bpy.context.view_layer.update()
+        if not path.exists() or report["rendered"].get(str(frame), {}).get("sha256") != digest(
+            path
+        ):
+            scene.frame_set(frame + 1)
+            bpy.context.view_layer.update()
             temporary = directory / f"rendering_{frame:04d}.png"
             scene.render.filepath = str(temporary)
             started = time.monotonic()
             bpy.ops.render.render(write_still=True)
             temporary.replace(path)
-            report["rendered"][str(frame)] = {"seconds": round(time.monotonic() - started, 3), "sha256": digest(path)}
+            report["rendered"][str(frame)] = {
+                "seconds": round(time.monotonic() - started, 3),
+                "sha256": digest(path),
+            }
             write(report_path, report)
         print("ALMANAC_PROGRESS", index + 1, len(selected), "sample", frame, flush=True)
-    report["status"] = "complete" if all((directory / file).exists() for file in report["frame_map"]) else "proofs_complete"
+    report["status"] = (
+        "complete"
+        if all((directory / file).exists() for file in report["frame_map"])
+        else "proofs_complete"
+    )
     write(report_path, report)
     print("ALMANAC_READY", str(report_path), flush=True)
 
