@@ -39,7 +39,7 @@ python -m unittest discover -s tests -q
 ruff check . && ruff format --check .
 ```
 
-Tests and plain tools import the installed `terra_cantata` package. Scripts run by Blender add `src/` to the path themselves, because Blender's bundled Python does not see the editable install. GitHub Actions runs the same lint, contract and test steps on Python 3.11 (minimum), 3.13 (current Blender's bundled version) and 3.14. To keep `git blame` useful across the bulk formatting commit, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
+Tests and plain tools import the installed `terra_cantata` package. Scripts run by Blender add `src/` to the path themselves, because Blender's bundled Python does not see the editable install. When `blender` is on the path, the tests also build the six-stop date drums in a real Blender scene and check their baked motion (about 5 seconds; set `TERRA_CANTATA_SKIP_BLENDER=1` to skip). GitHub Actions has no Blender and runs the same lint, contract and test steps on Python 3.11 (minimum), 3.13 (current Blender's bundled version) and 3.14. To keep `git blame` useful across the bulk formatting commit, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
 ## Build the film
 

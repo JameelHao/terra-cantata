@@ -42,7 +42,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # Blender scripts and tests bootstrap sys.path before importing project modules.
 "tools/*.py" = ["E402"]
-"tests/*.py" = ["E402"]
+"tests/**/*.py" = ["E402"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["terra_cantata"]
