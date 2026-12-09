@@ -7,7 +7,7 @@ from fractions import Fraction
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'src'));sys.path.insert(0,str(ROOT/'tools'))
+sys.path.insert(0,str(ROOT/'tools'))
 from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.sequence import compile_journey
 from build_weather_film import render_commands

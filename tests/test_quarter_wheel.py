@@ -8,7 +8,6 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 from terra_cantata.presentation.timeline.quarter_wheel import calendar_positions, compile_wheel, seconds
 
 

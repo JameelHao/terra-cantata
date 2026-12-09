@@ -3,7 +3,10 @@ import argparse,hashlib,json,sys,time
 from pathlib import Path
 import bpy
 from mathutils import Vector
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
+# Blender runs this script with its bundled Python, which cannot see the editable
+# install, so the source tree is added to the import path explicitly.
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'src'))
 from terra_cantata.adapters.blender.cloud_passage import cloud_material,area_light
 
 

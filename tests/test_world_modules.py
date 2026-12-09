@@ -8,7 +8,7 @@ import unittest
 import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'src'));sys.path.insert(0,str(ROOT/'tools'))
+sys.path.insert(0,str(ROOT/'tools'))
 from terra_cantata.geography.surface import Globe,triangles_sample,lod_state
 from terra_cantata.geography.assets import acquire,contained,digest
 from terra_cantata.geography.cache import geometry_input,validate_prepared_geometry,validate_route_sources

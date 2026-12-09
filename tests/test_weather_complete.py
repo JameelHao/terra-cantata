@@ -3,7 +3,7 @@ import sys
 import unittest
 from fractions import Fraction
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
+ROOT=Path(__file__).resolve().parents[1]
 from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.sequence import compile_journey
 from terra_cantata.adapters.preview.weather import ScreenWeatherRenderer

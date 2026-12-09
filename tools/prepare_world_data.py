@@ -5,7 +5,6 @@ from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'src'))
 from terra_cantata.geography.assets import acquire, digest
 from terra_cantata.geography.cache import geometry_input, validate_prepared_geometry, validate_route_sources
 from terra_cantata.scene.plan import compile_scene

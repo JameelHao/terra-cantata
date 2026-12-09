@@ -16,7 +16,6 @@ import sys
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 from terra_cantata.presentation.timeline.quarter_wheel import compile_wheel
 from terra_cantata.presentation.photos.metadata import photo_date
 

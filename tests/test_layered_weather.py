@@ -7,7 +7,6 @@ import unittest
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 from terra_cantata.adapters.preview.layered import compose_weather_depth
 from terra_cantata.adapters.preview.daylight import daylight_state
 from terra_cantata.presentation.photos.card_motion import card_pose

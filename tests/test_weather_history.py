@@ -6,7 +6,7 @@ import sys
 import unittest
 from urllib.parse import parse_qs, urlsplit
 
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
+ROOT=Path(__file__).resolve().parents[1]
 from terra_cantata.weather.history import (
     UnresolvedCaptureTime, archive_url, capture_time, model_sample,
     require_render_weather, resolve_weather, station_hour_samples, wmo_condition,

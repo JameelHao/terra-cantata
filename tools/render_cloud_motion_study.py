@@ -7,7 +7,10 @@ import argparse,hashlib,json,sys,time
 from pathlib import Path
 from dataclasses import asdict
 import bpy
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
+# Blender runs this script with its bundled Python, which cannot see the editable
+# install, so the source tree is added to the import path explicitly.
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'src'))
 from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.cloud_choreography import CloudChoreography
 from terra_cantata.adapters.blender.weather import WorldWeatherRenderer

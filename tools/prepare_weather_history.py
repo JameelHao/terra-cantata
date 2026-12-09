@@ -9,7 +9,6 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'src'))
 from terra_cantata.geography.assets import digest
 from terra_cantata.presentation.photos.metadata import photo_date
 from terra_cantata.weather.history import archive_url, capture_time, model_sample, resolve_weather, station_hour_samples, UnresolvedCaptureTime

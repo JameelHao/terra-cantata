@@ -7,6 +7,8 @@ import time
 import struct
 
 ROOT=Path(__file__).resolve().parents[1]
+# Blender runs this script with its bundled Python, which cannot see the editable
+# install, so the source tree is added to the import path explicitly.
 sys.path.insert(0,str(ROOT/'src'))
 from terra_cantata.geography.assets import digest
 

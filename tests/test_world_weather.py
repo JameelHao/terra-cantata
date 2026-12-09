@@ -6,7 +6,6 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 from terra_cantata.weather.world import validate_world_clouds
 from terra_cantata.weather.arrival import ArrivalWeatherCue
 from terra_cantata.presentation.photos.card_motion import card_pose

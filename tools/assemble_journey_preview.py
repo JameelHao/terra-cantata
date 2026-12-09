@@ -9,7 +9,7 @@ import subprocess
 import sys
 from PIL import Image,ImageFilter,ImageStat
 
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
+ROOT=Path(__file__).resolve().parents[1]
 from terra_cantata.geography.assets import digest
 from terra_cantata.scene.preview import PreviewTimeline
 from terra_cantata.weather.library import WeatherLibrary

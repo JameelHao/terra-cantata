@@ -8,7 +8,10 @@ import sys
 import time
 from fractions import Fraction
 
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
+# Blender runs this script with its bundled Python, which cannot see the editable
+# install, so the source tree is added to the import path explicitly.
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'src'))
 from terra_cantata.geography.assets import digest
 from terra_cantata.scene.preview import PreviewTimeline
 from terra_cantata.weather.library import WeatherLibrary
