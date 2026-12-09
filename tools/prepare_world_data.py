@@ -11,6 +11,7 @@ from terra_cantata.geography.cache import (
     validate_prepared_geometry,
     validate_route_sources,
 )
+from terra_cantata.media.library import AssetLibrary
 from terra_cantata.scene.plan import compile_scene
 
 
@@ -18,6 +19,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data-root", type=Path, default=ROOT / ".local/world")
     p.add_argument("--import-from", type=Path)
+    p.add_argument(
+        "--library",
+        nargs="?",
+        const="",
+        type=str,
+        help="Also take verified files from the asset library (optionally give its root)",
+    )
     p.add_argument("--download", action="store_true")
     p.add_argument("--rebuild", action="store_true")
     p.add_argument("--project", type=Path, default=ROOT / "examples/alps-six-stops/project.json")
@@ -33,6 +41,7 @@ def main():
         import_from=args.import_from,
         download=args.download,
         sources_only=args.rebuild,
+        library=None if args.library is None else AssetLibrary(args.library or None),
     )
     plan = compile_scene(read(args.project), read(args.preset))
     validate_route_sources(plan, read(root / "assets/production-v11/route-sources.json")["sources"])

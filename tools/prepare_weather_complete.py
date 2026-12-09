@@ -7,6 +7,7 @@ from pathlib import Path
 
 from design_date_studies import ROOT, Studies, compile_wheel, photo_date, read, sha256
 
+from terra_cantata.media.resolve import asset_path, load_bindings
 from terra_cantata.presentation.timeline.glyph_assets import calendar_art
 from terra_cantata.scene.plan import compile_scene
 from terra_cantata.weather.library import WeatherLibrary
@@ -72,7 +73,7 @@ def main():
     library_path = ROOT / "presets/weather-library.v1.json"
     library = WeatherLibrary(read(library_path))
     project = read(args.project)
-    bindings = read(ROOT / ".local/asset-bindings.json")
+    bindings = load_bindings(ROOT / ".local/asset-bindings.json")
     plan = compile_scene(project, read(ROOT / "presets/world/alps-world.v1.json"))
     baseline = {
         "clips": {
@@ -177,7 +178,7 @@ def main():
             "reference_frame": reference,
         }
         asset = project["sequence"]["clips"][i]["photo_asset_ids"][0]
-        path = Path(bindings["assets"][asset])
+        path = asset_path(asset, project, bindings)
         capture = photo_date(path)
         expected = next(a["sha256"] for a in project["assets"] if a["id"] == asset)
         if sha256(path) != expected:

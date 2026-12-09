@@ -11,7 +11,7 @@ Keep scripts at their current paths. Documentation, orchestrators and cache rece
 | Script | | Purpose |
 | --- | --- | --- |
 | `build_weather_film.py` | | Orchestrates the full animated journey |
-| `prepare_world_data.py` | | Acquires public inputs and builds geography |
+| `prepare_world_data.py` | | Acquires public inputs and builds geography; `--library` takes verified files from the asset library |
 | `build_world.py` | B | Builds the complete world from verified geography |
 | `render_world_base.py` | B | Renders the world with verified per-frame resume |
 | `render_cloud_bank_assets.py` | B | Renders isolated Cycles cloud banks |
@@ -72,8 +72,9 @@ See [quarter wheel](../docs/quarter-wheel.md) and [date design](../design/date-d
 | `review_terrain_weather.py` | | Verifies terrain clouds in the layered preview |
 | `compare_weather_reviews.py` | | Places weather studies side by side |
 
-## Repository
+## Assets and repository
 
 | Script | | Purpose |
 | --- | --- | --- |
+| `asset_library.py` | | Fills, checks and materializes the shared [asset library](../docs/asset-library.md) |
 | `setup_repository.py` | | Installs the checkout and publishes it to the private repository |

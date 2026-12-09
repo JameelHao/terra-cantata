@@ -10,6 +10,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 from terra_cantata.geography.assets import digest
+from terra_cantata.media.resolve import asset_path, load_bindings
 from terra_cantata.presentation.photos.metadata import photo_date
 from terra_cantata.weather.history import (
     UnresolvedCaptureTime,
@@ -69,7 +70,7 @@ def main():
         if args.camera_timezone
         else inputs.get("camera_timezone_basis", "provided_camera_timezone")
     )
-    bindings = read(ROOT / ".local/asset-bindings.json")["assets"]
+    bindings = load_bindings(ROOT / ".local/asset-bindings.json")
     cache = read(args.cache_manifest)["requests"] if args.cache_manifest.exists() else []
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -93,7 +94,7 @@ def main():
         visit = next(v for v in project["visits"] if v["place_id"] == place_id)
         clip = next(c for c in project["sequence"]["clips"] if c["visit_id"] == visit["id"])
         asset_id = clip["photo_asset_ids"][0]
-        photo = Path(bindings[asset_id])
+        photo = asset_path(asset_id, project, bindings)
         expected = next(a["sha256"] for a in project["assets"] if a["id"] == asset_id)
         if digest(photo) != expected:
             raise ValueError("Photograph changed: " + asset_id)

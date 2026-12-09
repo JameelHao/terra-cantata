@@ -19,8 +19,22 @@ def contained(root, relative):
     return path
 
 
-def acquire(manifest, root, repository, *, import_from=None, download=False, sources_only=False):
-    """Never execute data or overwrite a changed file; publish only verified bytes."""
+def acquire(
+    manifest,
+    root,
+    repository,
+    *,
+    import_from=None,
+    download=False,
+    sources_only=False,
+    library=None,
+):
+    """Never execute data or overwrite a changed file; publish only verified bytes.
+
+    Sources are tried in order: bundled repository file, ``import_from`` cache,
+    content-addressed ``library`` (a terra_cantata.media.library.AssetLibrary),
+    then download.
+    """
     records = []
     for item in manifest["files"]:
         if sources_only and item["kind"] != "source":
@@ -36,6 +50,8 @@ def acquire(manifest, root, repository, *, import_from=None, download=False, sou
             if item.get("bundled")
             else (contained(import_from, item["path"]) if import_from else None)
         )
+        if (source is None or not source.is_file()) and library is not None:
+            source = library.find(item["sha256"])
         destination.parent.mkdir(parents=True, exist_ok=True)
         temporary = destination.with_suffix(destination.suffix + ".partial")
         try:
