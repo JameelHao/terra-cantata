@@ -50,7 +50,7 @@ python3 tools/assemble_cloud_passage.py --review artifacts/terrain-weather-v2/re
 python3 tools/review_terrain_weather.py
 ```
 
-Run Blender sequentially. Cloud passes are native 1280 × 720; photos, text and map are 2560 × 1440 at 24 fps. Only distinct photo poses require rendering. The historical run reused validated date frames with `--date-manifest artifacts/layered-weather-v1/blender-8c98011f6abf/manifest.json`. Pixel checks require `requirements-preview.txt`.
+Run Blender sequentially. Cloud passes are native 1280 × 720; photos, text and map are 2560 × 1440 at 24 fps. Only distinct photo poses require rendering. The historical run reused validated date frames with `--date-manifest artifacts/layered-weather-v1/blender-8c98011f6abf/manifest.json`. Pixel checks require Pillow (installed by `pip install -e .`).
 
 Historical verification passed 47 tests, retained all 53 flight frames, held the year fixed and decoded all 144 frames without black intervals. Ten frames showed clouds both behind and in front of the photo. Six encoded cloud-region checks at 2.75, 4.75 and 5.25 seconds passed and were inspected visually.
 

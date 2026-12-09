@@ -32,7 +32,7 @@ The setup script defaults to `~/codes/terra-cantata` and the private `JameelHao/
 Install the validation, preview and geographic-preparation dependencies:
 
 ```sh
-python3 -m pip install -r requirements-design.txt -r requirements-geography.txt
+python3 -m pip install -e '.[dev]'
 python3 tools/check_contracts.py
 python3 -m unittest discover -s tests -q
 ```

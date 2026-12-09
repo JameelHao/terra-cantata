@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "terra-cantata"
+version = "0.1.0"
+description = "Cinematic journeys through terrain, seasons, weather and photographs."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy==2.4.5",
+    "Pillow==12.2.0",
+    "scipy==1.17.1",
+    "shapely==2.1.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "jsonschema==4.26.0",
+    "ruff==0.14.10",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["design"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E501",  # long lines are left to the formatter
+    "E731",  # small lambda assignments are used deliberately in plans
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["terra_cantata"]

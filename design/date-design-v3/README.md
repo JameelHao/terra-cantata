@@ -51,7 +51,7 @@ One photo does not establish the start and end dates of a whole visit. Quarter-l
 
 ## Generate and review
 
-Requirements: Pillow from `requirements-preview.txt`, `.local/asset-bindings.json`, cached V12 base frames, and the five declared font files in `.local/date-design/fonts/`.
+Requirements: Pillow (installed by `pip install -e .`), `.local/asset-bindings.json`, cached V12 base frames, and the five declared font files in `.local/date-design/fonts/`.
 
 ```sh
 python3 tools/design_date_studies.py

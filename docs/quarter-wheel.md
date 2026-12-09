@@ -35,7 +35,7 @@ Old adapters and `presets/quarter-wheel.v1.json` remain available. Each render d
 Bind `serif` and `sans` in the ignored `.local/presentation-fonts.json`, following `examples/local-fonts.example.json`. Optional `digits` defaults to `sans`. A CJK font is no longer required by the English presentation. Font collections can choose an unexpected first face; use a standalone Regular font when needed.
 
 ```sh
-python3 -m pip install -r requirements-design.txt -r requirements-preview.txt
+python3 -m pip install -e '.[dev]'
 python3 tools/check_contracts.py
 python3 -m unittest discover -s tests -v
 ```

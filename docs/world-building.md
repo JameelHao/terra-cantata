@@ -36,7 +36,7 @@ Install the preparation dependencies in a local environment:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-geography.txt -r requirements-design.txt
+.venv/bin/python -m pip install -e '.[dev]'
 ```
 
 On a fresh clone, acquire public source images and tiles, then rebuild every derived geographic asset:
