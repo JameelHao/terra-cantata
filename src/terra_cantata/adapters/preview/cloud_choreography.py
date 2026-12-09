@@ -1,7 +1,8 @@
 """Independently moving cloud banks from lit, isolated volume sprites."""
 
 from functools import lru_cache
-from PIL import Image, ImageFilter, ImageEnhance
+
+from PIL import Image, ImageEnhance, ImageFilter
 
 
 class ScreenCloudRenderer:

@@ -5,8 +5,9 @@ coordinates describe composition; the Blender adapter projects world poses
 onto actual elevated Earth coordinates and uses terrain depth occlusion.
 """
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
+
 from .cloud_passage import smooth
 
 

@@ -4,12 +4,14 @@ Cloud veils use declared, pre-rendered RGBA texture assets. Persistent world
 clouds are supplied by the native Blender adapter, never substituted here.
 """
 
-from dataclasses import replace
-from functools import lru_cache
 import math
 import random
+from dataclasses import replace
+from functools import lru_cache
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+
 from terra_cantata.weather.composition import RendererBindings
 
 

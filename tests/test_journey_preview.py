@@ -1,17 +1,16 @@
 """The short review must retain travel and a readable photo at every place."""
 
 import copy
-from fractions import Fraction
 import json
-from pathlib import Path
-import sys
 import unittest
+from fractions import Fraction
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 from terra_cantata.scene.preview import PreviewTimeline, three_stop_cut
 from terra_cantata.weather.library import WeatherLibrary
-from terra_cantata.weather.sequence import compile_journey
 from terra_cantata.weather.lighting import weather_light
+from terra_cantata.weather.sequence import compile_journey
 
 
 class PreviewTests(unittest.TestCase):

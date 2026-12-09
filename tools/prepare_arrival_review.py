@@ -5,7 +5,8 @@ from dataclasses import asdict
 from fractions import Fraction
 from pathlib import Path
 
-from design_date_studies import ROOT, read, sha256, photo_date
+from design_date_studies import ROOT, photo_date, read, sha256
+
 from terra_cantata.weather.arrival import ArrivalWeatherCue
 
 

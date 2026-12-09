@@ -1,10 +1,9 @@
 """Keep travel visible and reveal weather/photos only at the arrived place."""
 
-from fractions import Fraction
 import json
-from pathlib import Path
-import sys
 import unittest
+from fractions import Fraction
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 from terra_cantata.weather.arrival import ArrivalWeatherCue

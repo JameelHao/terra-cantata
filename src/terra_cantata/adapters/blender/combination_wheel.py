@@ -12,6 +12,7 @@ from mathutils import Vector
 
 from terra_cantata.presentation.captions.place import caption_for_stop
 from terra_cantata.presentation.timeline.quarter_wheel import smooth
+
 from .quarter_wheel import WheelOverlay
 
 

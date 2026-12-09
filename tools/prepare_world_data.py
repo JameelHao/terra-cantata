@@ -3,7 +3,6 @@
 import argparse
 import json
 from pathlib import Path
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 from terra_cantata.geography.assets import acquire, digest
@@ -38,7 +37,7 @@ def main():
     plan = compile_scene(read(args.project), read(args.preset))
     validate_route_sources(plan, read(root / "assets/production-v11/route-sources.json")["sources"])
     if args.rebuild:
-        from terra_cantata.geography import panorama, globe, relief, focus
+        from terra_cantata.geography import focus, globe, panorama, relief
 
         for stage in (panorama, globe, relief):
             print("PREPARING", stage.__name__, flush=True)

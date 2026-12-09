@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass
 
-
 COUNTRIES = {
     "IT": "ITALY",
     "AT": "AUSTRIA",

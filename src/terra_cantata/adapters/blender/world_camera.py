@@ -1,8 +1,10 @@
 """Globe opening, terrain-following travel and a complete panorama ending."""
 
 import math
+
 import numpy as np
 from mathutils import Vector
+
 from terra_cantata.geography.surface import Globe, smooth
 
 

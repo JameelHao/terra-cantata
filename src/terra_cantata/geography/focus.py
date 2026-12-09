@@ -1,13 +1,12 @@
 """Native DEM focus meshes stitched into the existing globe LOD5 surface."""
 
-import hashlib
 import json
 import math
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import map_coordinates, gaussian_filter1d
+from scipy.ndimage import gaussian_filter1d, map_coordinates
 
 
 def prepare(root, cfg):

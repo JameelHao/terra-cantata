@@ -4,14 +4,13 @@ import argparse
 import copy
 import json
 from pathlib import Path
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 from terra_cantata.geography.assets import digest
 from terra_cantata.scene.preview import PreviewTimeline, three_stop_cut
+from terra_cantata.weather.history import require_render_weather
 from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.sequence import compile_journey
-from terra_cantata.weather.history import require_render_weather
 
 
 def read(p):

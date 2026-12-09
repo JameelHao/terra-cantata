@@ -6,7 +6,6 @@ they are not a claim to reconstruct radiometry at the capture location.
 
 from .cloud_passage import smooth
 
-
 LOOKS = {
     "sunny": {
         "energy_factor": 1.08,

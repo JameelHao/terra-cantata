@@ -1,15 +1,15 @@
 """Prepare read-only photo inputs and high-resolution glyphs for Blender."""
 
-from dataclasses import asdict
-from fractions import Fraction
 import argparse
 import json
 import math
+from dataclasses import asdict
+from fractions import Fraction
 from pathlib import Path
 
+from design_date_studies import ROOT, Studies, compile_wheel, photo_date, read, sha256
 from PIL import Image, ImageDraw
 
-from design_date_studies import ROOT, Studies, compile_wheel, read, sha256, photo_date
 from terra_cantata.presentation.timeline.date_wheel import plan_from_spec
 
 

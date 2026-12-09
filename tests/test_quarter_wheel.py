@@ -1,12 +1,11 @@
 """Behavioral checks for arrival state, chapter boundaries and independent seeking."""
 
-from copy import deepcopy
-from fractions import Fraction
 import json
 import math
-from pathlib import Path
-import sys
 import unittest
+from copy import deepcopy
+from fractions import Fraction
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 from terra_cantata.presentation.timeline.quarter_wheel import (

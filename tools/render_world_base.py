@@ -2,10 +2,10 @@
 
 import argparse
 import json
-from pathlib import Path
+import struct
 import sys
 import time
-import struct
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # Blender runs this script with its bundled Python, which cannot see the editable
@@ -16,6 +16,7 @@ from terra_cantata.geography.assets import digest
 
 def main():
     import bpy
+
     from terra_cantata.adapters.blender.world_lighting import configure_cycles
 
     p = argparse.ArgumentParser(description=__doc__)

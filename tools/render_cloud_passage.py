@@ -3,10 +3,10 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import struct
 import sys
 import time
+from pathlib import Path
 
 import bpy
 

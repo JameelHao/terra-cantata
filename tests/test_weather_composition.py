@@ -1,11 +1,10 @@
 """Weather fragments compose without photos and cannot lose their depth contract."""
 
-from dataclasses import replace
 import copy
 import json
-from pathlib import Path
-import sys
 import unittest
+from dataclasses import replace
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 from terra_cantata.weather.composition import RendererBindings

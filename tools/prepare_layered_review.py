@@ -3,11 +3,12 @@
 import argparse
 import copy
 import json
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
-from design_date_studies import ROOT, Studies, read, sha256, compile_wheel
+from design_date_studies import ROOT, Studies, compile_wheel, read, sha256
+
 from terra_cantata.weather.world import validate_world_clouds
 
 

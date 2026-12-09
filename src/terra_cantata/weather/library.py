@@ -1,9 +1,9 @@
 """Compile state pairs and authored transition recipes into immutable plans."""
 
-from dataclasses import asdict
 import copy
 import hashlib
 import json
+from dataclasses import asdict
 
 from .composition import (
     Component,

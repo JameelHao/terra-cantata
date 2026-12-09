@@ -1,9 +1,8 @@
 """Weather entry/exit and photo-associated snowfall must survive random seeking."""
 
 import json
-from pathlib import Path
-import sys
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 from terra_cantata.weather.cloud_passage import bank_pose, snow_strength

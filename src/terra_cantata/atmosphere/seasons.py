@@ -1,6 +1,7 @@
 """One seasonal state for the globe, mountains, snow line and key light."""
 
 from dataclasses import dataclass
+
 from terra_cantata.geography.surface import smooth
 
 

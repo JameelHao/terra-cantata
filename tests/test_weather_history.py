@@ -1,10 +1,9 @@
 """Preserve time inference provenance and correctly align historical evidence."""
 
 import copy
+import unittest
 from datetime import datetime
 from pathlib import Path
-import sys
-import unittest
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]

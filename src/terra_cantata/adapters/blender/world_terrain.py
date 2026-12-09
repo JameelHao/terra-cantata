@@ -2,9 +2,11 @@
 
 import bpy
 import numpy as np
-from .world_mesh import mesh_grid, mesh_indexed, mesh, material
-from .world_materials import build_palette, build_focus_material, rescale_normals
+
 from terra_cantata.geography.surface import Globe
+
+from .world_materials import build_focus_material, build_palette, rescale_normals
+from .world_mesh import mesh_grid, mesh_indexed
 
 
 def build_terrain(scene, data_root, geo, prepared, cfg):

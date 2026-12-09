@@ -1,9 +1,7 @@
 """Regression coverage for the user's unchanged-year and photo-date requirements."""
 
-from fractions import Fraction
-from pathlib import Path
-import sys
 import unittest
+from fractions import Fraction
 
 from terra_cantata.presentation.timeline.date_wheel import DateWheelPlan, PhotoDateCue
 

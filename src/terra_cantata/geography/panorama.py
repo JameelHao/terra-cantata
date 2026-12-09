@@ -2,13 +2,16 @@
 Run with the temporary geospatial venv (numpy, Pillow, scipy, shapely).
 """
 
-import json, math, re
+import json
+import math
+import re
 from pathlib import Path
+
 import numpy as np
+import shapely
 from PIL import Image
 from scipy.ndimage import map_coordinates
-import shapely
-from shapely.geometry import Polygon, MultiLineString, shape, box, mapping
+from shapely.geometry import MultiLineString, Polygon, box, mapping, shape
 from shapely.ops import polygonize, unary_union
 
 

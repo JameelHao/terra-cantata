@@ -1,11 +1,10 @@
 """Freeze historical evidence before rendering; unresolved weather stays unresolved."""
 
 import argparse
-from datetime import datetime, timezone
 import hashlib
 import json
+from datetime import UTC, datetime
 from pathlib import Path
-import sys
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 
@@ -13,12 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 from terra_cantata.geography.assets import digest
 from terra_cantata.presentation.photos.metadata import photo_date
 from terra_cantata.weather.history import (
+    UnresolvedCaptureTime,
     archive_url,
     capture_time,
     model_sample,
     resolve_weather,
     station_hour_samples,
-    UnresolvedCaptureTime,
 )
 
 
@@ -156,7 +155,7 @@ def main():
                         "url": url,
                         "output": str(path),
                         "sha256": hashlib.sha256(raw).hexdigest(),
-                        "fetched_at_utc": datetime.now(timezone.utc).isoformat(),
+                        "fetched_at_utc": datetime.now(UTC).isoformat(),
                     }
                 )
             request["cached"] = response is not None
@@ -210,8 +209,8 @@ def main():
         if response and instant and response.get("daily", {}).get("sunrise"):
             rise, setting = response["daily"]["sunrise"][0], response["daily"]["sunset"][0]
             daylight = {
-                "sunrise_utc": datetime.fromtimestamp(rise, timezone.utc).isoformat(),
-                "sunset_utc": datetime.fromtimestamp(setting, timezone.utc).isoformat(),
+                "sunrise_utc": datetime.fromtimestamp(rise, UTC).isoformat(),
+                "sunset_utc": datetime.fromtimestamp(setting, UTC).isoformat(),
                 "inferred_capture_between_sunrise_and_sunset": rise <= instant["epoch"] <= setting,
             }
         records[place_id] = {

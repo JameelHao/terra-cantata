@@ -2,12 +2,11 @@
 
 import argparse
 import json
-from pathlib import Path
 import subprocess
-
-from PIL import Image, ImageDraw, ImageFont
+from pathlib import Path
 
 from design_date_studies import ROOT, read, sha256
+from PIL import Image, ImageDraw, ImageFont
 
 
 def main():

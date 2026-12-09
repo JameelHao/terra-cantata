@@ -1,6 +1,8 @@
 """Whole-globe Cycles lighting and explicit device selection."""
 
-import bpy, math
+import math
+
+import bpy
 from mathutils import Vector
 
 

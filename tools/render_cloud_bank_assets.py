@@ -1,15 +1,18 @@
 """Render four isolated, softly lit Cycles cloud banks, one worker."""
 
-import argparse, hashlib, json, sys, time
+import argparse
+import hashlib
+import json
+import sys
 from pathlib import Path
+
 import bpy
-from mathutils import Vector
 
 # Blender runs this script with its bundled Python, which cannot see the editable
 # install, so the source tree is added to the import path explicitly.
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from terra_cantata.adapters.blender.cloud_passage import cloud_material, area_light
+from terra_cantata.adapters.blender.cloud_passage import area_light, cloud_material
 
 
 def main():

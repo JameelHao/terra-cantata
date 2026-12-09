@@ -1,10 +1,9 @@
 """Compile the modular weather contract without photos, Blender or FFmpeg."""
 
 import argparse
-from dataclasses import asdict
 import json
+from dataclasses import asdict
 from pathlib import Path
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 from terra_cantata.weather.library import WeatherLibrary

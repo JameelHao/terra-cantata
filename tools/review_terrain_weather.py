@@ -7,15 +7,14 @@ sources, under the same 2D lighting. Provenance alone cannot prove visibility.
 
 import argparse
 import json
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 import numpy as np
+from design_date_studies import ROOT, SIZE, read, sha256
 from PIL import Image, ImageDraw, ImageFont
 
-from design_date_studies import ROOT, SIZE, read, sha256
 from terra_cantata.adapters.preview.daylight import apply_daylight
-
 
 REGIONS = {
     "terrain_cloud_left": (0.325, 0.22, 0.42, 0.35),

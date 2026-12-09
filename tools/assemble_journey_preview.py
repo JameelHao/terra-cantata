@@ -1,24 +1,24 @@
 """Compose the short native journey with its existing weather, photos and date drums."""
 
 import argparse
-from fractions import Fraction
-from functools import lru_cache
 import json
-from pathlib import Path
 import re
 import subprocess
-import sys
+from fractions import Fraction
+from functools import lru_cache
+from pathlib import Path
+
 from PIL import Image, ImageFilter, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
+from terra_cantata.adapters.preview.cloud_choreography import ScreenCloudRenderer
+from terra_cantata.adapters.preview.weather import ScreenWeatherRenderer
 from terra_cantata.geography.assets import digest
+from terra_cantata.presentation.timeline.date_wheel import plan_from_spec
 from terra_cantata.scene.preview import PreviewTimeline
+from terra_cantata.weather.cloud_passage import smooth
 from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.sequence import compile_journey
-from terra_cantata.weather.cloud_passage import smooth
-from terra_cantata.adapters.preview.weather import ScreenWeatherRenderer
-from terra_cantata.adapters.preview.cloud_choreography import ScreenCloudRenderer
-from terra_cantata.presentation.timeline.date_wheel import plan_from_spec
 
 
 def read(p):

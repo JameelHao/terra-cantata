@@ -1,9 +1,8 @@
 """Fair weather leaves the centre open and never creates snowfall or early light."""
 
 import json
-from pathlib import Path
-import sys
 import unittest
+from pathlib import Path
 
 from PIL import Image
 

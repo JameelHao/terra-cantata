@@ -1,7 +1,9 @@
 """Native Blender cloud materials and deterministic weather envelopes."""
 
-import bpy, math
-from mathutils import Vector, Matrix
+import math
+
+import bpy
+from mathutils import Matrix, Vector
 
 
 def smooth(x):

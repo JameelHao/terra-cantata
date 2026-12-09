@@ -1,12 +1,11 @@
 """Composite the Blender date pass with A's three photo/layout study plates."""
 
 import argparse
-from fractions import Fraction
 import hashlib
 import json
-from pathlib import Path
 import subprocess
-import sys
+from fractions import Fraction
+from pathlib import Path
 
 from PIL import Image
 

@@ -7,10 +7,13 @@ is not a second shaded terrain, and cannot darken the cached ground twice.
 
 import math
 import random
+
 import bpy
 from mathutils import Vector
-from .cloud_geometry import cloud_material, point_at_screen, tangent_basis
+
 from terra_cantata.weather.composition import RendererBindings
+
+from .cloud_geometry import cloud_material, point_at_screen, tangent_basis
 
 WORLD_CAPABILITIES = ("world.volumes", "world.depth", "world.particles", "world.lighting")
 

@@ -1,7 +1,6 @@
 """Verified, sequential source acquisition and optional local cache import."""
 
 import hashlib
-import json
 import shutil
 from pathlib import Path
 from urllib.request import Request, urlopen

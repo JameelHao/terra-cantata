@@ -1,15 +1,19 @@
 """Assemble two eight-second studies from actual native Cycles passes."""
 
-import argparse, json, subprocess
+import argparse
+import json
+import subprocess
 from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
-from PIL import Image, ImageFilter
+
 from design_date_studies import ROOT, Studies, read, sha256
-from terra_cantata.weather.cloud_choreography import CloudChoreography
-from terra_cantata.weather.cloud_passage import smooth
+from PIL import Image, ImageFilter
+
 from terra_cantata.adapters.preview.cloud_choreography import ScreenCloudRenderer
 from terra_cantata.adapters.preview.weather import ScreenWeatherRenderer
+from terra_cantata.weather.cloud_choreography import CloudChoreography
+from terra_cantata.weather.cloud_passage import smooth
 from terra_cantata.weather.library import WeatherLibrary
 
 

@@ -1,9 +1,14 @@
 """Check encoded frames and both independent cloud movement layers."""
 
-import argparse, json, re, subprocess
+import argparse
+import json
+import re
+import subprocess
 from pathlib import Path
-from PIL import Image, ImageStat
+
 from design_date_studies import ROOT, read, sha256
+from PIL import Image, ImageStat
+
 from terra_cantata.weather.cloud_choreography import CloudChoreography
 
 

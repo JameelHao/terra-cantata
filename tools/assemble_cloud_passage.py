@@ -1,18 +1,18 @@
 """Compose arrival weather over every original world frame, never over place stills."""
 
 import argparse
-from fractions import Fraction
 import json
-from pathlib import Path
 import subprocess
+from fractions import Fraction
+from pathlib import Path
 
+from design_date_studies import ROOT, SIZE, Studies, compile_wheel, photo_date, read, sha256
 from PIL import Image, ImageStat
 
-from design_date_studies import ROOT, SIZE, Studies, read, sha256, compile_wheel, photo_date
-from terra_cantata.weather.arrival import ArrivalWeatherCue
-from terra_cantata.presentation.timeline.quarter_wheel import smooth
 from terra_cantata.adapters.preview.daylight import apply_daylight
 from terra_cantata.adapters.preview.layered import compose_weather_depth
+from terra_cantata.presentation.timeline.quarter_wheel import smooth
+from terra_cantata.weather.arrival import ArrivalWeatherCue
 from terra_cantata.weather.world import validate_world_clouds
 
 

@@ -1,13 +1,13 @@
 """Composite existing Cycles frames with the new Blender presentation layer."""
 
 import argparse
-from fractions import Fraction
 import hashlib
 import json
 import math
-from pathlib import Path
 import struct
 import subprocess
+from fractions import Fraction
+from pathlib import Path
 
 
 def digest(path):

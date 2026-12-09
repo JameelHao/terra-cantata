@@ -9,11 +9,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from terra_cantata.weather.library import WeatherLibrary
-from terra_cantata.weather.sequence import compile_journey
 from build_weather_film import render_commands
 from render_weather_world import requests
 from review_weather_complete import check_route_frames
+
+from terra_cantata.weather.library import WeatherLibrary
+from terra_cantata.weather.sequence import compile_journey
 
 
 class FullCloudIntegrationTests(unittest.TestCase):

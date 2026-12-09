@@ -2,9 +2,12 @@
 
 import json
 import math
+
 import numpy as np
-from .world_mesh import mesh, material
+
 from terra_cantata.geography.surface import Globe
+
+from .world_mesh import material, mesh
 
 
 def build_water(scene, data_root, geo, exaggeration):

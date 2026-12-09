@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
+
 from terra_cantata.weather.composition import seconds
 
 

@@ -1,9 +1,9 @@
 """Seekable, independent date glyph turns; no counting through invented dates."""
 
+import math
 from dataclasses import dataclass
 from datetime import date
 from fractions import Fraction
-import math
 
 from .quarter_wheel import seconds, smooth
 

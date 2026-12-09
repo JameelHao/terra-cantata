@@ -3,9 +3,10 @@
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from math import ceil
-from .composition import WeatherFrame, seconds
-from .cloud_passage import smooth
+
 from .cloud_choreography import CloudChoreography
+from .cloud_passage import smooth
+from .composition import seconds
 
 
 @dataclass(frozen=True)

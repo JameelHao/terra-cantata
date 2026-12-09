@@ -1,8 +1,9 @@
 """Compile scene timing and locations from the same editable travel project."""
 
 import copy
-from math import ceil
 from fractions import Fraction
+from math import ceil
+
 from terra_cantata.atmosphere.seasons import evaluate_season
 
 

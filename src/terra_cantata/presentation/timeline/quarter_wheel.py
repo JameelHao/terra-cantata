@@ -4,11 +4,11 @@ This is a presentation compiler for the existing Project contract, not the
 general scene compiler. Time is kept rational until continuous easing is sampled.
 """
 
+import math
+import re
 from dataclasses import asdict, dataclass
 from datetime import date
 from fractions import Fraction
-import math
-import re
 
 
 def seconds(value):

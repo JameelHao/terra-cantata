@@ -5,13 +5,13 @@ all baked frames, so it can also be opened and scrubbed independently.
 """
 
 import argparse
-from dataclasses import asdict
 import hashlib
 import json
 import math
-from pathlib import Path
 import sys
 import time
+from dataclasses import asdict
+from pathlib import Path
 
 import bpy
 

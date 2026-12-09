@@ -1,11 +1,15 @@
 """Audit the encoded films and the layers that made them."""
 
-import argparse, json, re, subprocess
+import argparse
+import json
+import re
+import subprocess
 from fractions import Fraction
 from pathlib import Path
-from statistics import mean
-from PIL import Image, ImageStat
+
 from design_date_studies import ROOT, read, sha256
+from PIL import Image, ImageStat
+
 from terra_cantata.presentation.timeline.date_wheel import plan_from_spec
 from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.sequence import compile_journey

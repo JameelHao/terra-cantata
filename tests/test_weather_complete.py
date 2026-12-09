@@ -1,13 +1,12 @@
 import json
-import sys
 import unittest
 from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+from terra_cantata.adapters.preview.weather import ScreenWeatherRenderer
 from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.sequence import compile_journey
-from terra_cantata.adapters.preview.weather import ScreenWeatherRenderer
 
 
 class CompleteWeatherTests(unittest.TestCase):

@@ -1,6 +1,9 @@
 """Procedural tapered poles and stitched, animated triangular cloth."""
 
-import bpy, math
+import math
+
+import bpy
+
 from .world_mesh import material, mesh
 
 

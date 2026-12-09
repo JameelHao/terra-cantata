@@ -1,8 +1,10 @@
 """Terrain-following road illustrations with finite geometry and fading tails."""
 
-import bpy, math
+
+import bpy
 import numpy as np
 from mathutils import Vector
+
 from .world_mesh import material, mesh
 
 

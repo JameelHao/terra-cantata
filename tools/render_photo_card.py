@@ -1,12 +1,12 @@
 """Render a neutral-colour photo card with real perspective in Blender."""
 
 import argparse
-from dataclasses import asdict
 import hashlib
 import json
 import math
-from pathlib import Path
 import sys
+from dataclasses import asdict
+from pathlib import Path
 
 import bpy
 
@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # Blender runs this script with its bundled Python, which cannot see the editable
 # install, so the source tree is added to the import path explicitly.
 sys.path.insert(0, str(ROOT / "src"))
-from terra_cantata.presentation.photos.card_motion import card_pose
 from terra_cantata.adapters.blender.cloud_passage import set_linear
+from terra_cantata.presentation.photos.card_motion import card_pose
 
 
 def digest(path):

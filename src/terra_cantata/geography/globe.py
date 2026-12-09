@@ -1,11 +1,13 @@
 """Resample the cached Alps DEM for a sphere-conforming regional mesh."""
 
-import json, math
+import json
+import math
 from pathlib import Path
+
 import numpy as np
-from scipy.ndimage import map_coordinates
 import shapely
-from shapely.geometry import shape, box
+from scipy.ndimage import map_coordinates
+from shapely.geometry import box, shape
 from shapely.ops import unary_union
 
 

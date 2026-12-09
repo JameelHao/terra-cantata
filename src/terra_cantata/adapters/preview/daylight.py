@@ -1,7 +1,7 @@
 """Light/atmosphere compositing study; terrain light transport is not recomputed."""
 
-from functools import lru_cache
 import math
+from functools import lru_cache
 
 from PIL import Image, ImageEnhance, ImageFilter
 

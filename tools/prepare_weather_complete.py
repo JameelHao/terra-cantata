@@ -4,11 +4,13 @@ import argparse
 import json
 from dataclasses import asdict
 from pathlib import Path
+
 from design_date_studies import ROOT, Studies, compile_wheel, photo_date, read, sha256
-from terra_cantata.weather.library import WeatherLibrary
-from terra_cantata.weather.sequence import compile_journey
+
 from terra_cantata.presentation.timeline.glyph_assets import calendar_art
 from terra_cantata.scene.plan import compile_scene
+from terra_cantata.weather.library import WeatherLibrary
+from terra_cantata.weather.sequence import compile_journey
 
 DEFAULT_OUT = ROOT / "artifacts/weather-complete-v3"
 PAIRS = [

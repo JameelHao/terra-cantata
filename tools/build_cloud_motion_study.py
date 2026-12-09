@@ -1,6 +1,9 @@
 """Sequential native rendering and assembly of the two-layer cloud study."""
 
-import argparse, json, subprocess, sys
+import argparse
+import json
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

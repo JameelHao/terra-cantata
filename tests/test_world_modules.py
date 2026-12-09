@@ -2,24 +2,26 @@
 
 import copy
 import json
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from pathlib import Path
+
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from terra_cantata.geography.surface import Globe, triangles_sample, lod_state
+from build_weather_film import scene_ready, world_commands
+
+from terra_cantata.atmosphere.seasons import STATES, evaluate_season
 from terra_cantata.geography.assets import acquire, contained, digest
 from terra_cantata.geography.cache import (
     geometry_input,
     validate_prepared_geometry,
     validate_route_sources,
 )
+from terra_cantata.geography.surface import Globe, lod_state, triangles_sample
 from terra_cantata.scene.plan import compile_scene
-from terra_cantata.atmosphere.seasons import STATES, evaluate_season
-from build_weather_film import world_commands, scene_ready
 
 
 class SurfaceTests(unittest.TestCase):

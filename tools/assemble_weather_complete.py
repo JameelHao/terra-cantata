@@ -1,18 +1,20 @@
 """Compose a full journey and album-free directed weather anthology."""
 
 import argparse
-from functools import lru_cache
-from fractions import Fraction
 import json
-from pathlib import Path
 import subprocess
-from PIL import Image, ImageDraw, ImageStat, ImageFilter
+from fractions import Fraction
+from functools import lru_cache
+from pathlib import Path
+
 from design_date_studies import ROOT, Studies, read, sha256
+from PIL import Image, ImageFilter
+
+from terra_cantata.adapters.preview.cloud_choreography import ScreenCloudRenderer
+from terra_cantata.adapters.preview.weather import ScreenWeatherRenderer
+from terra_cantata.weather.cloud_passage import smooth
 from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.sequence import compile_journey
-from terra_cantata.weather.cloud_passage import smooth
-from terra_cantata.adapters.preview.weather import ScreenWeatherRenderer
-from terra_cantata.adapters.preview.cloud_choreography import ScreenCloudRenderer
 
 LABELS = {
     "sunny": "Sunny",

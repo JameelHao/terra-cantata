@@ -4,13 +4,15 @@ Run with the geospatial Python environment. No network access is needed here.
 Each level starts exactly on the previous level's triangles, then geomorphs.
 """
 
-import json, math
+import json
+import math
 from pathlib import Path
+
 import numpy as np
-from PIL import Image
-from scipy.ndimage import map_coordinates, gaussian_filter
 import shapely
-from shapely.geometry import shape, box
+from PIL import Image
+from scipy.ndimage import gaussian_filter, map_coordinates
+from shapely.geometry import box, shape
 from shapely.ops import unary_union
 
 

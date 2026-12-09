@@ -3,9 +3,9 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # Blender runs this script with its bundled Python, which cannot see the editable
@@ -106,6 +106,7 @@ def inspect_world(built, cfg):
 
 def main():
     import bpy
+
     from terra_cantata.adapters.blender.world import build_world
 
     p = argparse.ArgumentParser(description=__doc__)

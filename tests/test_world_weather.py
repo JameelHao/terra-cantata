@@ -2,14 +2,13 @@
 
 import copy
 import json
-from pathlib import Path
-import sys
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-from terra_cantata.weather.world import validate_world_clouds
-from terra_cantata.weather.arrival import ArrivalWeatherCue
 from terra_cantata.presentation.photos.card_motion import card_pose
+from terra_cantata.weather.arrival import ArrivalWeatherCue
+from terra_cantata.weather.world import validate_world_clouds
 
 
 class WorldWeatherTests(unittest.TestCase):

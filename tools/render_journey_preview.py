@@ -4,10 +4,10 @@ import argparse
 import hashlib
 import json
 import math
-from pathlib import Path
 import sys
 import time
 from fractions import Fraction
+from pathlib import Path
 
 # Blender runs this script with its bundled Python, which cannot see the editable
 # install, so the source tree is added to the import path explicitly.
@@ -16,8 +16,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from terra_cantata.geography.assets import digest
 from terra_cantata.scene.preview import PreviewTimeline
 from terra_cantata.weather.library import WeatherLibrary
-from terra_cantata.weather.sequence import compile_journey
 from terra_cantata.weather.lighting import weather_light
+from terra_cantata.weather.sequence import compile_journey
 
 
 def read(p):
@@ -32,8 +32,9 @@ def write(p, value):
 
 def main():
     import bpy
-    from terra_cantata.adapters.blender.world_lighting import configure_cycles, apply_weather_light
+
     from terra_cantata.adapters.blender.weather import WorldWeatherRenderer
+    from terra_cantata.adapters.blender.world_lighting import apply_weather_light, configure_cycles
 
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--spec", type=Path, required=True)

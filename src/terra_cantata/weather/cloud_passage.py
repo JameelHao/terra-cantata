@@ -1,7 +1,7 @@
 """Deterministic camera-near cloud passage, independent of Blender."""
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 
 
 def smooth(value):

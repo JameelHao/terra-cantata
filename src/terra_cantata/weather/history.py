@@ -4,11 +4,10 @@ Provider values remain estimates/observations with their original provenance.
 Unknown capture time, missing data and user exclusions never become defaults.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from math import asin, cos, isfinite, radians, sin, sqrt
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
-
 
 OPEN_METEO_ENDPOINT = "https://archive-api.open-meteo.com/v1/archive"
 HOURLY_FIELDS = (
@@ -67,7 +66,7 @@ def capture_time(
         candidates = {}
         for fold in (0, 1):
             aware = wall.replace(tzinfo=zone, fold=fold)
-            utc = aware.astimezone(timezone.utc)
+            utc = aware.astimezone(UTC)
             if utc.astimezone(zone).replace(tzinfo=None) == wall:
                 candidates[utc] = aware
         if len(candidates) != 1:
@@ -82,7 +81,7 @@ def capture_time(
         )
     local = moment.astimezone(ZoneInfo(destination_timezone))
     return {
-        "utc": moment.astimezone(timezone.utc).isoformat(),
+        "utc": moment.astimezone(UTC).isoformat(),
         "local": local.isoformat(),
         "epoch": int(moment.timestamp()),
         "destination_timezone": destination_timezone,
@@ -132,8 +131,8 @@ def station_hour_samples(response, metadata, instant, latitude, longitude):
                 "longitude": station["lon"],
                 "elevation_m": station["altitude"],
                 "distance_km": round(distance, 3),
-                "interval_start_utc": datetime.fromtimestamp(end - 3600, timezone.utc).isoformat(),
-                "interval_end_utc": datetime.fromtimestamp(end, timezone.utc).isoformat(),
+                "interval_start_utc": datetime.fromtimestamp(end - 3600, UTC).isoformat(),
+                "interval_end_utc": datetime.fromtimestamp(end, UTC).isoformat(),
                 "values": values,
                 "units": {name: p["unit"] for name, p in parameters.items()},
                 "limitation": "A nearby station supports the interpretation; it does not measure cloud cover at the photograph.",
@@ -235,9 +234,9 @@ def model_sample(response, instant):
         "grid_longitude": response.get("longitude"),
         "elevation_m": response.get("elevation"),
         "capture": instant,
-        "instant_sample_utc": datetime.fromtimestamp(times[index], timezone.utc).isoformat(),
-        "interval_start_utc": datetime.fromtimestamp(times[index], timezone.utc).isoformat(),
-        "interval_end_utc": datetime.fromtimestamp(times[index] + 3600, timezone.utc).isoformat(),
+        "instant_sample_utc": datetime.fromtimestamp(times[index], UTC).isoformat(),
+        "interval_start_utc": datetime.fromtimestamp(times[index], UTC).isoformat(),
+        "interval_end_utc": datetime.fromtimestamp(times[index] + 3600, UTC).isoformat(),
         "interval_complete": following is not None,
         "instantaneous": instantaneous,
         "preceding_hour_totals_or_means": interval,

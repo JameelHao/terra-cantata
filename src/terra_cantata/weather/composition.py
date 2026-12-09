@@ -4,11 +4,11 @@ This module produces control values, not rendered pixels. Renderer bindings are
 explicit so an unavailable world-space effect cannot silently become an overlay.
 """
 
-from dataclasses import dataclass
-from fractions import Fraction
 import hashlib
 import math
-from typing import Callable
+from collections.abc import Callable
+from dataclasses import dataclass
+from fractions import Fraction
 
 from .cloud_passage import smooth
 

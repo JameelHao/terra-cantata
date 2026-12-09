@@ -1,7 +1,12 @@
 """Render the full calendar and six photo cards in one sequential Blender job."""
 
-import argparse, hashlib, json, runpy, sys
+import argparse
+import hashlib
+import json
+import runpy
+import sys
 from pathlib import Path
+
 import bpy
 
 ROOT = Path(__file__).resolve().parents[1]

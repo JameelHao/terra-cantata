@@ -5,20 +5,19 @@ Original photographs, the project contract and Blender scenes stay read-only.
 """
 
 import argparse
-from datetime import datetime
-from fractions import Fraction
-from functools import lru_cache
 import hashlib
 import json
 import math
+from datetime import datetime
+from fractions import Fraction
+from functools import lru_cache
 from pathlib import Path
-import sys
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-from terra_cantata.presentation.timeline.quarter_wheel import compile_wheel
 from terra_cantata.presentation.photos.metadata import photo_date
+from terra_cantata.presentation.timeline.quarter_wheel import compile_wheel
 
 SCALE = 2
 SIZE = (2560, 1440)
