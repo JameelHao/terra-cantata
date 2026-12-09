@@ -1,0 +1,23 @@
+{
+  "engine": "CYCLES",
+  "purpose": "2D cloud choreography assets; world clouds are separate native volumes",
+  "generator": "tools/render_cloud_bank_assets.py",
+  "sprites": [
+    {
+      "file": "cloud-bank-0.png",
+      "sha256": "daff50c1a58f61ea5313263180b56d5d5340f21228de4ad74da0eded12fbdc1f"
+    },
+    {
+      "file": "cloud-bank-1.png",
+      "sha256": "780dfe465bb850d3f0cb5b8d19776655fc0750ff045665d2799b8ed7006556dc"
+    },
+    {
+      "file": "cloud-bank-2.png",
+      "sha256": "33446f703ad6e8daeb8fbc0d1acc47c0a7ae4196c74e8842c36cd11a3d06ffe4"
+    },
+    {
+      "file": "cloud-bank-3.png",
+      "sha256": "fd7fe3b5a2ef6ffeed655e04d8447b69d61293b5160c34a8ef80c38c0cf1f5fd"
+    }
+  ]
+}

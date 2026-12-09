@@ -15,7 +15,7 @@ Set `TERRA_CANTATA_LIBRARY` to keep the library elsewhere, such as on an externa
 | Assets | Manifest | Rights |
 | --- | --- | --- |
 | Personal photographs | `examples/alps-six-stops/project.json` (`assets[]`) | Private: do not share the library publicly |
-| Geography sources and prepared geometry (807 files, about 565 MB) | `presets/world/assets.v1.json` | Public sources; keep the attribution listed in the manifest |
+| Geography sources and prepared geometry (807 files, about 565 MB) | `presets/world/assets.v1.json` | Public sources; keep the attribution listed in the manifest. The sources are also committed (`data/alps/world/`), and derived files are rebuilt with `--rebuild` |
 | Presentation fonts | `design/date-design-v3/font-sources.json` | SIL OFL 1.1 |
 
 Rendered frames and videos are outputs, not assets; they stay in `artifacts/`. System fonts bound in `.local/presentation-fonts.json` are not added.

@@ -10,6 +10,42 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "artifacts/weather-complete-v3"
 DEFAULT_SPRITES = ROOT / "artifacts/cloud-choreography-v2/sprites/manifest.json"
+BUNDLED_SPRITES = ROOT / "data/clouds/cloud-banks-v2/bundle.json"
+
+
+def install_bundled_sprites(manifest, bundle_path=BUNDLED_SPRITES):
+    """Place the committed cloud banks where render_cloud_bank_assets.py would write them.
+
+    Writes the same files and manifest format as that renderer. Never replaces an
+    existing file, and does nothing if the committed copies are LFS pointers or
+    otherwise fail their digests. Returns True when the sprites were installed.
+    """
+    bundle = json.loads(bundle_path.read_text())
+    output = manifest.resolve().parent
+    targets = [output / item["file"] for item in bundle["sprites"]]
+    if manifest.exists() or any(target.exists() for target in targets):
+        return False
+    payloads = []
+    for item in bundle["sprites"]:
+        data = (bundle_path.parent / item["file"]).read_bytes()
+        if hashlib.sha256(data).hexdigest() != item["sha256"]:
+            return False
+        payloads.append(data)
+    output.mkdir(parents=True, exist_ok=True)
+    for target, data in zip(targets, payloads, strict=True):
+        temporary = target.with_name(target.name + ".partial")
+        temporary.write_bytes(data)
+        temporary.replace(target)
+    rendered = {
+        "engine": bundle["engine"],
+        "purpose": bundle["purpose"],
+        "sprites": [
+            {"path": str(target), "sha256": item["sha256"]}
+            for target, item in zip(targets, bundle["sprites"], strict=True)
+        ],
+    }
+    manifest.write_text(json.dumps(rendered, indent=2) + "\n")
+    return True
 
 
 def cloud_assets_ready(manifest):
@@ -207,6 +243,10 @@ def main():
                 subprocess.run(commands[1], cwd=ROOT, check=True)
         elif not ready:
             p.error("A complete base is required; --prepare-only never starts Blender")
+        if not cloud_assets_ready(args.cloud_sprites) and install_bundled_sprites(
+            args.cloud_sprites
+        ):
+            print("CLOUD_SPRITES_INSTALLED", args.cloud_sprites.resolve(), flush=True)
         if not cloud_assets_ready(args.cloud_sprites):
             if args.prepare_only:
                 p.error("--prepare-only requires existing cloud sprites; it never starts Blender")

@@ -28,12 +28,14 @@ def acquire(
     download=False,
     sources_only=False,
     library=None,
+    bundled_root=None,
 ):
     """Never execute data or overwrite a changed file; publish only verified bytes.
 
     Sources are tried in order: bundled repository file, ``import_from`` cache,
-    content-addressed ``library`` (a terra_cantata.media.library.AssetLibrary),
-    then download.
+    ``bundled_root`` (the repository's copy of public sources, laid out like the
+    data root), content-addressed ``library`` (a
+    terra_cantata.media.library.AssetLibrary), then download.
     """
     records = []
     for item in manifest["files"]:
@@ -50,6 +52,11 @@ def acquire(
             if item.get("bundled")
             else (contained(import_from, item["path"]) if import_from else None)
         )
+        if (source is None or not source.is_file()) and bundled_root is not None:
+            candidate = contained(bundled_root, item["path"])
+            # Without `git lfs pull` the checkout holds small pointer files instead.
+            if candidate.is_file() and candidate.stat().st_size == item["bytes"]:
+                source = candidate
         if (source is None or not source.is_file()) and library is not None:
             source = library.find(item["sha256"])
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -65,7 +72,8 @@ def acquire(
                 raise FileNotFoundError(
                     "Missing asset: "
                     + item["path"]
-                    + "; import a verified cache or download source inputs and prepare geography"
+                    + "; run `git lfs pull`, import a verified cache or download source inputs"
+                    + " and prepare geography"
                 )
             if temporary.stat().st_size != item["bytes"] or digest(temporary) != item["sha256"]:
                 raise ValueError("Asset checksum mismatch: " + item["path"])

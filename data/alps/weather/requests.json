@@ -1,0 +1,75 @@
+{
+  "status": "fetched_and_parsed",
+  "requests": [
+    {
+      "id": "como",
+      "lat": 45.8081,
+      "lon": 9.0852,
+      "date": "2025-12-07",
+      "tz": "Europe/Rome",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=45.8081&longitude=9.0852&start_date=2025-12-07&end_date=2025-12-07&timezone=Europe/Rome&timeformat=unixtime&models=ecmwf_ifs&hourly=temperature_2m,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation,rain,snowfall,sunshine_duration,direct_radiation,wind_speed_10m,wind_direction_10m,is_day&daily=sunrise,sunset,sunshine_duration,precipitation_sum,snowfall_sum",
+      "output": "data/alps/weather/como-2025-12-07-ifs.json",
+      "provider": "open-meteo",
+      "kind": "gridded_model_archive",
+      "sha256": "2a72d2dadee57a03fd7822caa52c1ab133af901a73e47f5d99372e8686938eaf",
+      "fetched_at_utc": "2026-12-09T11:17:07.905113+00:00"
+    },
+    {
+      "id": "salzburg",
+      "lat": 47.8,
+      "lon": 13.045,
+      "date": "2026-01-24",
+      "tz": "Europe/Vienna",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=47.8&longitude=13.045&start_date=2026-01-24&end_date=2026-01-24&timezone=Europe/Vienna&timeformat=unixtime&models=ecmwf_ifs&hourly=temperature_2m,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation,rain,snowfall,sunshine_duration,direct_radiation,wind_speed_10m,wind_direction_10m,is_day&daily=sunrise,sunset,sunshine_duration,precipitation_sum,snowfall_sum",
+      "output": "data/alps/weather/salzburg-2026-01-24-ifs.json",
+      "provider": "open-meteo",
+      "kind": "gridded_model_archive",
+      "sha256": "f59c601cc357f4d299b4871acbb7d780c3a3c032007dc27512d1badec094c943",
+      "fetched_at_utc": "2026-12-09T11:17:07.787059+00:00"
+    },
+    {
+      "id": "hallstatt",
+      "lat": 47.562,
+      "lon": 13.646,
+      "date": "2026-01-25",
+      "tz": "Europe/Vienna",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=47.562&longitude=13.646&start_date=2026-01-25&end_date=2026-01-25&timezone=Europe/Vienna&timeformat=unixtime&models=ecmwf_ifs&hourly=temperature_2m,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation,rain,snowfall,sunshine_duration,direct_radiation,wind_speed_10m,wind_direction_10m,is_day&daily=sunrise,sunset,sunshine_duration,precipitation_sum,snowfall_sum",
+      "output": "data/alps/weather/hallstatt-2026-01-25-ifs.json",
+      "provider": "open-meteo",
+      "kind": "gridded_model_archive",
+      "sha256": "60e26b451af00a55a249860f8a3c3b210279468672b6d134d69e92f8a84cf56c",
+      "fetched_at_utc": "2026-12-09T11:17:07.884971+00:00"
+    },
+    {
+      "id": "hallstatt-stations",
+      "date": "2026-01-25",
+      "ids": "9,132",
+      "url": "https://dataset.api.hub.geosphere.at/v1/station/historical/klima-v2-1h?parameters=so_h,so_h_flag,cglo,cglo_flag,rr,rr_flag,tl,tl_flag,ff,dd,sh&station_ids=9,132&start=2026-01-25T00%3A00%3A00Z&end=2026-01-25T23%3A00%3A00Z",
+      "output": "data/alps/weather/hallstatt-stations-2026-01-25-geosphere.json",
+      "provider": "geosphere-austria",
+      "kind": "nearby_station_observation",
+      "sha256": "91a886e3dd7dddb53fef8ea24521527c8cdd8b2743cdfb3e3bcfad2dd0aa9f71",
+      "fetched_at_utc": "2026-12-09T11:18:56.538274+00:00"
+    },
+    {
+      "id": "salzburg-stations",
+      "date": "2026-01-24",
+      "ids": "145,131",
+      "url": "https://dataset.api.hub.geosphere.at/v1/station/historical/klima-v2-1h?parameters=so_h,so_h_flag,cglo,cglo_flag,rr,rr_flag,tl,tl_flag,ff,dd,sh&station_ids=145,131&start=2026-01-24T00%3A00%3A00Z&end=2026-01-24T23%3A00%3A00Z",
+      "output": "data/alps/weather/salzburg-stations-2026-01-24-geosphere.json",
+      "provider": "geosphere-austria",
+      "kind": "nearby_station_observation",
+      "sha256": "c275104856707306a3dc9c93ab51b484e1b021b57705fbc4376e3c49f605587d",
+      "fetched_at_utc": "2026-12-09T11:18:56.562855+00:00"
+    },
+    {
+      "id": "geosphere-metadata",
+      "provider": "geosphere-austria",
+      "kind": "station_metadata",
+      "url": "https://dataset.api.hub.geosphere.at/v1/station/historical/klima-v2-1h/metadata",
+      "output": "data/alps/weather/geosphere-hourly-metadata.json",
+      "sha256": "4d26e8d71ae693ecb7206e2c3afc39807479e78c3a0fd4ab11568159dbada39f",
+      "fetched_at_utc": "2026-12-09T11:18:02.335413+00:00"
+    }
+  ]
+}

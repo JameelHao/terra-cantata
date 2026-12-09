@@ -43,10 +43,11 @@ Tests and plain tools import the installed `terra_cantata` package. Scripts run 
 
 ## Build the film
 
-Prepare public geographic inputs, then build a saved scene and four small proof images:
+The public geography sources, historical weather responses and cloud sprites are committed (binaries through Git LFS); personal photographs never are. Fetch them, rebuild the derived geography (about 30 seconds, no download), then build a saved scene and four small proof images:
 
 ```sh
-python3 tools/prepare_world_data.py --download --rebuild
+git lfs pull
+python3 tools/prepare_world_data.py --rebuild
 blender --background --factory-startup --python-exit-code 1 \
   --python tools/build_world.py -- --proof
 ```
@@ -75,7 +76,7 @@ The independent V12 timing baseline remains 44 seconds, 24 fps and 1056 frames: 
 - [Globe, terrain, seasons, routes and flags](docs/world-building.md)
 - [Three-place preview](docs/journey-preview.md)
 - [Historical weather evidence](docs/historical-weather.md)
-- [Public geographic data and attribution](data/alps/README.md)
+- [Public geographic and weather data, and attribution](data/alps/README.md)
 - [Photos, captions and the film timeline](src/terra_cantata/presentation/README.md)
 - [Independent combination-lock date drums](docs/quarter-wheel.md)
 - [Photo dates, typography and presentation studies](design/date-design-v3/README.md)

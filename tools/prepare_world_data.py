@@ -42,6 +42,7 @@ def main():
         download=args.download,
         sources_only=args.rebuild,
         library=None if args.library is None else AssetLibrary(args.library or None),
+        bundled_root=ROOT / "data/alps/world",
     )
     plan = compile_scene(read(args.project), read(args.preset))
     validate_route_sources(plan, read(root / "assets/production-v11/route-sources.json")["sources"])

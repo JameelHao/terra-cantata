@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+BUNDLED_WEATHER = "data/alps/weather/requests.json"
 from terra_cantata.geography.assets import digest
 from terra_cantata.media.resolve import asset_path, load_bindings
 from terra_cantata.presentation.photos.metadata import photo_date
@@ -49,7 +50,8 @@ def main():
     parser.add_argument(
         "--cache-manifest",
         type=Path,
-        default=ROOT / "artifacts/historical-weather-research/requests.json",
+        help="Cached responses; defaults to the research cache in artifacts/ when present, "
+        "otherwise the public responses committed in data/alps/weather/",
     )
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/weather-history-v1")
     parser.add_argument(
@@ -71,6 +73,9 @@ def main():
         else inputs.get("camera_timezone_basis", "provided_camera_timezone")
     )
     bindings = load_bindings(ROOT / ".local/asset-bindings.json")
+    if args.cache_manifest is None:
+        research = ROOT / "artifacts/historical-weather-research/requests.json"
+        args.cache_manifest = research if research.exists() else ROOT / BUNDLED_WEATHER
     cache = read(args.cache_manifest)["requests"] if args.cache_manifest.exists() else []
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
