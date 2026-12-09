@@ -1,5 +1,5 @@
 {
-  "status": "world_migration_verified_full_v3_film_render_pending",
+  "status": "revised_three_place_preview_rendered_verified",
   "mode_assumption": "local-browser-editor-with-single-blender-worker",
   "implemented": [
     "local Git repository",
@@ -26,7 +26,13 @@
     "blank-scene globe, terrain, water, camera, route and flag construction",
     "shared seasonal state and Cycles lighting",
     "packed float-texture round-trip validation",
-    "repository-owned resumable base rendering"
+    "repository-owned resumable base rendering",
+    "retimed three-place native journey preview",
+    "historical Open-Meteo client and verified offline cache",
+    "explicit camera timezone and daylight-saving normalization",
+    "weather evidence resolver with user exclusions",
+    "24-second three-place timing with three clear photo seconds per place",
+    "shared Cycles ground and native-cloud weather lighting"
   ],
   "not_yet_implemented": [
     "browser editor",
@@ -38,7 +44,7 @@
     "additional photo themes"
   ],
   "legacy_project_modified": false,
-  "next_step": "Render and review the complete v3 film when requested. World migration has passed geographic rebuild, saved-scene, native-frame and weather integration checks.",
+  "next_step": "Review the new 24-second three-place preview. Keep the documented Asia/Shanghai camera-timezone inference and user weather observations; the full six-place film remains a separate pending output.",
   "weather_design_requirements": {
     "recorded_on": "2026-12-08",
     "source": "explicit_user_instruction",
@@ -802,5 +808,165 @@
       "Weather renderer remains Cycles/Metal; base-world device discovery is implemented.",
       "Film presentation and encoded checks target the six-stop 24 fps 1440p example."
     ]
+  },
+  "journey_preview": {
+    "status": "rejected_weather_and_pacing",
+    "updated_at_utc": "2026-12-09T10:26:52.271515+00:00",
+    "guide": "docs/journey-preview.md",
+    "artifact": "artifacts/three-cities-v1/terra-cantata-three-cities-10s-1080p.mp4",
+    "verification": "artifacts/three-cities-v1/verification.json",
+    "sha256": "ec602db7fc762474f58cba95bcc99e74784c8c88c24d59d7e4e1ee6c4755f5fd",
+    "places": [
+      "Como",
+      "Salzburg",
+      "Hallstatt"
+    ],
+    "duration_seconds": 10,
+    "fps": 24,
+    "frame_count": 240,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "source_blend_sha256": "21bc8e027b4901bcf980c3749059d0b160b63f8308446b008d3a82c70945f18c",
+    "native_fingerprint": "2c17871694c985135670721fe3e539f2b5cda7409f3cfdde9df1da268fd9ecf7",
+    "fresh_world_frames": 240,
+    "fresh_native_weather_frames": 157,
+    "world_samples": 16,
+    "weather_resolution": [
+      960,
+      540
+    ],
+    "weather_samples": 16,
+    "renderer": "Blender Cycles / Metal, one worker",
+    "full_decode": "passed",
+    "minimum_encoded_luma": 135.876,
+    "minimum_base_luma": 134.368125,
+    "readable_photo_frames": {
+      "clip-como": 26,
+      "clip-salzburg": 27,
+      "clip-hallstatt": 26
+    },
+    "ending_flags": [
+      "como",
+      "hallstatt",
+      "salzburg"
+    ],
+    "year_2026_fixed": true,
+    "unit_tests_passed": 103,
+    "encoded_review": "artifacts/three-cities-v1/encoded-review/contact-sheet.jpg",
+    "visual_inspection": "Twelve decoded frames reviewed: cloud entry, three photographs, two unobscured route flights, flags and date changes.",
+    "visual_approval": false,
+    "silent": true,
+    "scope": "Retimed first three winter visits from the rebuilt world; the complete six-place film is not rendered.",
+    "user_feedback": [
+      "Hallstatt was not overcast.",
+      "The preview is too fast.",
+      "Use historical weather data instead of unsupported weather art direction."
+    ]
+  },
+  "historical_weather": {
+    "status": "preview_rendered_with_frozen_evidence",
+    "guide": "docs/historical-weather.md",
+    "request_manifest": "artifacts/historical-weather-research/requests.json",
+    "research_report": "artifacts/historical-weather-research/research-summary.json",
+    "successful_model_requests": 3,
+    "successful_station_requests": 2,
+    "camera_timezone": "Asia/Shanghai",
+    "hallstatt_excluded_conditions": [
+      "overcast"
+    ],
+    "hallstatt_positive_condition": "sunny",
+    "renderer_integrated": true,
+    "proposed_preview_seconds": 24,
+    "proposed_minimum_photo_hold_seconds": 3,
+    "updated_at_utc": "2026-12-09T14:31:11.370701+00:00",
+    "integration_scope": "three-place preview only; full-film pipeline unchanged",
+    "evidence_manifest": "artifacts/weather-history-v1/evidence.json",
+    "inputs": "examples/alps-six-stops/weather-inputs.json",
+    "unit_tests": 117,
+    "camera_timezone_basis": "inferred_from_photo_daylight",
+    "hallstatt_condition_basis": "photo_and_nearby_station_inference"
+  },
+  "journey_preview_revised": {
+    "status": "rendered_verified",
+    "guide": "docs/journey-preview.md",
+    "output_directory": "artifacts/three-cities-v2",
+    "expected_video": "artifacts/three-cities-v2/terra-cantata-three-cities-24s-1080p.mp4",
+    "video_exists": true,
+    "render_started": true,
+    "duration_seconds": 24,
+    "fps": 24,
+    "frame_count": 576,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "minimum_clear_photo_frames_per_place": 72,
+    "flight_seconds": [
+      2.5,
+      2.0
+    ],
+    "timing_check": "artifacts/three-cities-v2/timing-review.json",
+    "native_light_check": "artifacts/weather-history-v1/native-lighting-check.json",
+    "native_light_check_scope": "Two synthetic condition controls, not a Hallstatt weather selection",
+    "source_blend_written": false,
+    "preparation_smoke": "passed with frozen real evidence",
+    "unresolved_preflight": "resolved using documented photographic inference and hourly station evidence",
+    "unit_tests": 117,
+    "contracts": "passed",
+    "run_command": "python3 tools/build_journey_preview.py",
+    "visual_approval": false,
+    "updated_at_utc": "2026-12-09T14:31:11.370701+00:00",
+    "proof_frames": [
+      96,
+      196,
+      312,
+      400,
+      448,
+      504
+    ],
+    "proof_contact_sheet": "artifacts/three-cities-v2/proof-contact-sheet.jpg",
+    "native_manifest": "artifacts/three-cities-v2/native-251117d45e14/manifest.json",
+    "render_started_at_utc": "2026-12-09T13:29:25.798598+00:00",
+    "base_frames_complete": 576,
+    "ending_flags": [
+      "como",
+      "hallstatt",
+      "salzburg"
+    ],
+    "cloud_frames_complete": 408,
+    "video": "/Users/haoxing/movie/terra-cantata/artifacts/three-cities-v2/terra-cantata-three-cities-24s-1080p.mp4",
+    "sha256": "7219ae11530e52e0d01a1ae43dc9e714fc3bd871560449ee6d2397853ba7e83e",
+    "video_bytes": 16580228,
+    "verification": "artifacts/three-cities-v2/verification.json",
+    "encoded_visual_review": {
+      "status": "passed",
+      "contact_sheet": "/Users/haoxing/movie/terra-cantata/artifacts/three-cities-v2/encoded-review/contact-sheet.jpg",
+      "frames": [
+        24,
+        52,
+        100,
+        190,
+        236,
+        262,
+        312,
+        400,
+        440,
+        466,
+        504,
+        575
+      ]
+    },
+    "playback_url": "http://127.0.0.1:3002/api/projects/alps-loop/preview/assets/terra-cantata-three-cities-24s-1080p.mp4",
+    "http_full_get_verified": true,
+    "http_range_verified": true,
+    "unobscured_photo_frames": {
+      "clip-como": 72,
+      "clip-salzburg": 72,
+      "clip-hallstatt": 72
+    },
+    "year_2026_fixed": true,
+    "shared_weather_lighting": true
   }
 }

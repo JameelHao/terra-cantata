@@ -4,7 +4,7 @@ Cinematic journeys through terrain, seasons, weather and photographs.
 
 Terra Cantata turns travel locations, personal photos and capture dates into Blender films. The current six-stop Alps workflow includes a globe opening, terrain-following fading route trails, arrival flags, seasonal change, photographs and an independently rotating date display.
 
-The complete world-generation pipeline now lives in this repository: it builds the globe, terrain, lakes, seasons, lighting, camera, routes and flags from an empty Blender scene. Layered clouds, photographs and date drums connect to that scene. **101 tests pass; geographic rebuilding, saved-scene proofs and native weather integration have been checked. The revised complete film has not yet been rendered.** Existing films remain historical outputs.
+The complete world-generation pipeline now lives in this repository: it builds the globe, terrain, lakes, seasons, lighting, camera, routes and flags from an empty Blender scene. Layered clouds, photographs and date drums connect to that scene. **117 tests pass; geographic rebuilding, saved-scene proofs and native weather integration have been checked. The revised complete film has not yet been rendered.** The [three-place preview](docs/journey-preview.md) now has 24-second timing, historical-weather evidence and shared terrain/cloud lighting. Its corrected 24-second MP4 is rendered and verified, using a documented camera-timezone inference and sunlit Hallstatt evidence; the ten-second study was rejected for weather and pacing. Earlier complete films remain historical outputs.
 
 The selected presentation is **The Traveller's Almanac**, with Fraunces and Space Grotesk. All current copy, captions, presets and documentation are in English. Only changed date digits rotate. Existing videos keep their original typography until regenerated.
 
@@ -67,6 +67,8 @@ The independent V12 timing baseline remains 44 seconds, 24 fps and 1056 frames: 
 
 - [Application architecture and module boundaries](docs/architecture.md)
 - [Globe, terrain, seasons, routes and flags](docs/world-building.md)
+- [Three-place preview](docs/journey-preview.md)
+- [Historical weather evidence](docs/historical-weather.md)
 - [Public geographic data and attribution](data/alps/README.md)
 - [Photos, captions and the film timeline](src/terra_cantata/presentation/README.md)
 - [Independent combination-lock date drums](docs/quarter-wheel.md)

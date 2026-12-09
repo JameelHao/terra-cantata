@@ -71,3 +71,22 @@ def configure_cycles(scene, settings, device=None):
     scene.render.image_settings.file_format = 'PNG'; scene.render.image_settings.color_mode = 'RGB'
     scene.render.image_settings.color_depth = '8'; scene.render.image_settings.compression = 15
     return chosen
+
+
+def apply_weather_light(scene, values, *, seasonal_energy=None):
+    """Apply identical world lighting to terrain and its transparent weather pass."""
+    sun = next((o for o in scene.objects if o.get('tc.role') == 'key_light'), None)
+    if sun is None: sun = bpy.data.objects['V9 / broad seasonal key sun']
+    values = dict(values)
+    if seasonal_energy is not None:
+        values['key_energy'] = seasonal_energy*values['energy_factor']
+    if 'key_energy' not in values:
+        raise ValueError('Weather shading needs the matching terrain light state')
+    sun.data.energy = values['key_energy']
+    sun.data.color = values['sun_color']
+    sun.data.angle = math.radians(values['sun_angle_degrees'])
+    ambient = scene.world.node_tree.nodes.get('Background')
+    if ambient is None: raise ValueError('The shared world ambient light is missing')
+    ambient.inputs['Color'].default_value = values['sky_color']
+    ambient.inputs['Strength'].default_value = values['sky_strength']
+    return values

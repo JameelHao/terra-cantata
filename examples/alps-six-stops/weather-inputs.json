@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "camera_timezone": "Asia/Shanghai",
+  "camera_timezone_basis": "inferred_from_photo_daylight",
+  "places": {
+    "como": {
+      "destination_timezone": "Europe/Rome",
+      "condition": "overcast",
+      "basis": "user_confirmed",
+      "note": "The user explicitly confirmed overcast weather in Como.",
+      "photo_observation": "Daylight on the lake and buildings; the camera wall clock is 23:02."
+    },
+    "salzburg": {
+      "destination_timezone": "Europe/Vienna",
+      "condition": "overcast",
+      "basis": "user_confirmed",
+      "note": "The user explicitly confirmed overcast weather in Salzburg.",
+      "photo_observation": "Diffuse daylight over the city; the camera wall clock is 21:40."
+    },
+    "hallstatt": {
+      "destination_timezone": "Europe/Vienna",
+      "condition": "sunny",
+      "excluded_conditions": [
+        "overcast"
+      ],
+      "note": "Sunlit presentation inferred from visible sunlight and shadows, the user rejection of overcast, and nearby station sunshine at the inferred capture hour. Sunny names the existing rendering profile; exact on-site cloud fraction is unknown.",
+      "photo_observation": "Daylight, illuminated snow and building surfaces, visible shadows; little or no sky in frame.",
+      "basis": "photo_and_nearby_station_inference",
+      "station_support": {
+        "station_id": 9,
+        "maximum_distance_km": 10,
+        "minimum_sunshine_hours": 0.5
+      }
+    }
+  },
+  "camera_timezone_inference": {
+    "status": "inferred_not_EXIF_confirmed",
+    "authorization": "The user requested inference from photograph daylight and camera timestamps on 2026-12-09.",
+    "reason": "All six reviewed photographs are daylight scenes. Asia/Shanghai converts the winter evening wall clocks to European daylight and the Turin 22:21 clock to 16:21 summer time. The three preview captures also lie between cached local sunrise and sunset.",
+    "limitation": "Daylight alone does not uniquely identify a timezone or prove an unchanged camera clock. Asia/Shanghai is the working hypothesis suggested by the user, not an EXIF offset or GPS location.",
+    "reviewed_photographs": [
+      {
+        "asset_id": "photo-como",
+        "sha256": "7e215978b1854250da6759ce10503b0fffd57e6e464f28bda7b999523d0a4b7d",
+        "camera_recorded_datetime": "2025:12:07 23:02:33",
+        "inferred_local_datetime": "2025-12-07T16:02:33+01:00",
+        "daylight_observed": true,
+        "observation": "Daylight on the lake and buildings; the camera wall clock is 23:02."
+      },
+      {
+        "asset_id": "photo-salzburg",
+        "sha256": "77461346c62c5188ee4f1496b46edfa586693b7d1132bd1f383b0f425dedef53",
+        "camera_recorded_datetime": "2026:01:24 21:40:58",
+        "inferred_local_datetime": "2026-01-24T14:40:58+01:00",
+        "daylight_observed": true,
+        "observation": "Diffuse daylight over the city; the camera wall clock is 21:40."
+      },
+      {
+        "asset_id": "photo-hallstatt",
+        "sha256": "af471a5aa555d15ab6f8653128e3f3d006e8dc4cb00f1306a8a33c6057231b2c",
+        "camera_recorded_datetime": "2026:01:25 17:13:45",
+        "inferred_local_datetime": "2026-01-25T10:13:45+01:00",
+        "daylight_observed": true,
+        "observation": "Daylight, illuminated snow and building surfaces, visible shadows; little or no sky in frame."
+      },
+      {
+        "asset_id": "photo-neuschwanstein",
+        "sha256": "6ac3b7413e5f79ccbcdfaecd6c2fda3cacbf62c3e492bc274ce92451c9a1fd8f",
+        "camera_recorded_datetime": "2026:02:01 20:39:06",
+        "inferred_local_datetime": "2026-02-01T13:39:06+01:00",
+        "daylight_observed": true,
+        "observation": "Daylit castle and snowy landscape under cloud; the camera wall clock is 20:39."
+      },
+      {
+        "asset_id": "photo-turin",
+        "sha256": "de76222297d77b1e466ac1c7f88c1c3a114bb4324f4015e1afd8453349f37dbe",
+        "camera_recorded_datetime": "2026:05:16 22:21:12",
+        "inferred_local_datetime": "2026-05-16T16:21:12+02:00",
+        "daylight_observed": true,
+        "observation": "Sunlit stadium and cars with shadows under blue sky and clouds; the camera wall clock is 22:21."
+      },
+      {
+        "asset_id": "photo-lake-maggiore",
+        "sha256": "42efaebb1b49317777002f8405410009f2f631a691d714e81f4a91394deb68be",
+        "camera_recorded_datetime": "2026:05:17 18:15:26",
+        "inferred_local_datetime": "2026-05-17T12:15:26+02:00",
+        "daylight_observed": true,
+        "observation": "Sunlit lake and landscape, blue sky and scattered clouds."
+      }
+    ]
+  }
+}
