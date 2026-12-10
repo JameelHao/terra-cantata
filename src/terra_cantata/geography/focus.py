@@ -8,10 +8,13 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter1d, map_coordinates
 
+from terra_cantata.geography.tiles import parent_grid, tile_path, tiles_for_regions
 
-def prepare(root, cfg):
+
+def prepare(root, cfg, prepared="assets/production-v11"):
     ROOT = Path(root).resolve()
-    OUT = ROOT / "assets/production-v11"
+    OUT = ROOT / prepared
+    OUT.mkdir(parents=True, exist_ok=True)
     CFG = cfg
     GEO = json.loads((ROOT / "assets/cinematic/lod-config.json").read_text())
     EXAG = cfg["vertical_exaggeration"]
@@ -74,15 +77,18 @@ def prepare(root, cfg):
     def uv_from_lonlat(lon, lat):
         return np.stack([(lon + 180) / 360, (lat + 90) / 180], axis=-1).astype(np.float32)
 
-    cache = OUT / "dem-z11"
-    manifest = json.loads((cache / "manifest.json").read_text())
+    needed = tiles_for_regions(CFG["focus_regions"], parent_grid(ROOT))
+    absent = [t for t in needed if not tile_path(ROOT, *t).is_file()]
+    if absent:
+        raise FileNotFoundError(
+            f"{len(absent)} DEM tiles are missing; run prepare_world_data.py --download"
+        )
     tiles = {}
-    for job in manifest["jobs"]:
-        file = cache / job["file"]
-        with Image.open(file) as im:
+    for x, y in needed:
+        with Image.open(tile_path(ROOT, x, y)) as im:
             assert im.size == (256, 256)
             rgb = np.asarray(im.convert("RGB")).astype(np.float32)
-        tiles[(job["x"], job["y"])] = rgb[:, :, 0] * 256 + rgb[:, :, 1] + rgb[:, :, 2] / 256 - 32768
+        tiles[(x, y)] = rgb[:, :, 0] * 256 + rgb[:, :, 1] + rgb[:, :, 2] / 256 - 32768
     print("V11_DEM_VERIFIED", len(tiles), flush=True)
 
     parent = rescale(np.load(ROOT / "assets/cinematic/level-5.npz")["target"])
@@ -252,6 +258,12 @@ def prepare(root, cfg):
         )
 
     routes = []
+    listing = OUT / "routes.json"
+    sources = (
+        [leg["source"] for leg in json.loads(listing.read_text())["legs"]]
+        if listing.is_file()
+        else ["osrm_bundled"] * (len(CFG["stops"]) - 1)
+    )
     for i, (a, b) in enumerate(zip(CFG["stops"][:-1], CFG["stops"][1:])):
         data = json.loads((OUT / f"road-{i}.json").read_text())
         assert data["code"] == "Ok"
@@ -299,7 +311,8 @@ def prepare(root, cfg):
         "stops": stop_positions,
         "routes": routes,
         "globe_join": "Original single-surface globe boundary retained. Focus geometry replaces parent faces and begins on their exact triangles.",
-        "route_note": "OSRM/OpenStreetMap road-network illustrations, reprojected onto displayed terrain. Not recorded travel GPS.",
+        "route_sources": sources,
+        "route_note": "OSRM/OpenStreetMap road-network illustrations or direct great-circle lines (see route_sources), reprojected onto displayed terrain. Not recorded travel GPS.",
     }
     (OUT / "preparation.json").write_text(json.dumps(report, indent=2) + "\n")
     print("V11_DATA_READY", flush=True)

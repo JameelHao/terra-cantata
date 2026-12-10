@@ -110,8 +110,8 @@ def main():
     from terra_cantata.adapters.blender.world import build_world
 
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--inputs", type=Path, default=ROOT / ".local/world/world-inputs.json")
-    p.add_argument("--output", type=Path, default=ROOT / "artifacts/world-v1")
+    p.add_argument("--inputs", type=Path, required=True)
+    p.add_argument("--output", type=Path, required=True)
     p.add_argument(
         "--device",
         choices=("AUTO", "CPU", "METAL", "OPTIX", "CUDA", "HIP", "ONEAPI"),
@@ -135,7 +135,11 @@ def main():
     cfg = inputs["scene_plan"]
     begun = time.monotonic()
     built = build_world(
-        cfg, data_root, device=args.device, prepared_geometry=inputs.get("prepared_geometry")
+        cfg,
+        data_root,
+        device=args.device,
+        prepared_geometry=inputs.get("prepared_geometry"),
+        prepared_cache=inputs.get("prepared_cache", "assets/production-v11"),
     )
     audit = inspect_world(built, cfg)
     modules = [

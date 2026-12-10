@@ -146,7 +146,7 @@ class FullCloudIntegrationTests(unittest.TestCase):
         jobs = list(requests(self.spec, self.library))
         self.assertTrue(jobs)
         self.assertEqual(len({j[0] for j in jobs}), len(jobs))
-        for key, anchor, source, frame, motion, clock in jobs:
+        for key, anchor, source, frame, motion, clock, clouds in jobs:
             visit = self.journey.active(clock)
             self.assertGreaterEqual(clock, visit.arrival)
             if motion is not None:
@@ -155,6 +155,7 @@ class FullCloudIntegrationTests(unittest.TestCase):
             self.assertEqual(source, round(self.journey.source_time(clock) * 24) + 1)
             self.assertEqual(anchor, visit.id.removeprefix("clip-"))
             self.assertEqual(motion, visit.cloud_motion)
+            self.assertEqual(clouds, visit.cloud_layout)
             self.assertTrue(all(e.time_seconds == float(clock) for e in frame.effects))
 
     def test_optional_anthology_keeps_its_own_clock_without_album_cues(self):
@@ -162,9 +163,10 @@ class FullCloudIntegrationTests(unittest.TestCase):
         spec["gallery"]["pairs"] = [["sunny", "rain"]]
         gallery = [j for j in requests(spec, self.library) if j[0].startswith("gallery_")]
         self.assertEqual(len(gallery), 67)
-        for i, (_, anchor, source, _frame, motion, clock) in enumerate(gallery):
+        for i, (_, anchor, source, _frame, motion, clock, clouds) in enumerate(gallery):
             self.assertEqual(clock, Fraction(i, 12))
             self.assertIsNone(motion)
+            self.assertIsNone(clouds)
             self.assertEqual(anchor, "lake-maggiore")
             self.assertEqual(source, 900)
 

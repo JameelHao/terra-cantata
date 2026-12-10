@@ -20,7 +20,7 @@ def main():
     from terra_cantata.adapters.blender.world_lighting import configure_cycles
 
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--manifest", type=Path, default=ROOT / "artifacts/world-v1/scene-manifest.json")
+    p.add_argument("--manifest", type=Path, required=True)
     p.add_argument("--frames", help="Optional comma-separated native frames for partial review")
     args = p.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     source = json.loads(args.manifest.read_text())

@@ -9,7 +9,7 @@ from .world_materials import build_focus_material, build_palette, rescale_normal
 from .world_mesh import mesh_grid, mesh_indexed
 
 
-def build_terrain(scene, data_root, geo, prepared, cfg):
+def build_terrain(scene, data_root, geo, prepared, cfg, prepared_dir):
     globe_map = Globe(geo)
     EXAG = cfg["vertical_exaggeration"]
     landmat = build_palette(data_root, geo)
@@ -46,7 +46,7 @@ def build_terrain(scene, data_root, geo, prepared, cfg):
     all_materials = [landmat]
     for region in prepared["regions"]:
         mat, blend = build_focus_material(landmat, region, geo, EXAG)
-        with np.load(data_root / "assets/production-v11" / region["file"]) as data:
+        with np.load(prepared_dir / region["file"]) as data:
             obj = mesh_indexed(
                 scene,
                 "TC / focus / " + region["name"],

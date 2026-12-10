@@ -52,6 +52,56 @@
         "north"
       ]
     },
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional terrain choices. Without focus_regions they are derived from the places; without prepared_cache the cache is assets/itineraries/<project id>.",
+      "properties": {
+        "focus_regions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "bounds",
+              "place_ids"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bounds": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "place_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "prepared_cache": {
+          "type": "string",
+          "pattern": "^assets/[A-Za-z0-9._/-]+$"
+        }
+      }
+    },
     "assets": {
       "type": "array",
       "items": {
@@ -457,7 +507,10 @@
               "format": "date"
             },
             "basis": {
-              "const": "user_confirmed"
+              "enum": [
+                "user_confirmed",
+                "photo_exif"
+              ]
             }
           },
           "required": [
@@ -498,14 +551,19 @@
             "rainfall",
             "fog",
             "clear",
-            "overcast"
+            "overcast",
+            "sunny",
+            "partly_cloudy",
+            "rain",
+            "snow"
           ]
         },
         "basis": {
           "enum": [
             "user_confirmed",
             "photo_observed",
-            "external_record"
+            "external_record",
+            "photo_model_inference"
           ]
         },
         "note": {
@@ -611,12 +669,20 @@
           "enum": [
             "user_confirmed",
             "photo_art_direction",
-            "creative_override"
+            "creative_override",
+            "photo_model_inference",
+            "draft_default"
           ]
         },
         "reference_asset_id": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "visibility_km": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100,
+          "description": "Known visibility; overrides the estimate from the photograph"
         },
         "overrides": {
           "type": "object",

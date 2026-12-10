@@ -11,6 +11,7 @@ import random
 import bpy
 from mathutils import Vector
 
+from terra_cantata.weather.cloud_layout import MAX_CLOUDS
 from terra_cantata.weather.composition import RendererBindings
 
 from .cloud_geometry import cloud_material, point_at_screen, tangent_basis
@@ -94,6 +95,8 @@ class WorldWeatherRenderer:
         self.original_sun = (self.sun.data.energy, self.sun.data.angle)
         self.sun.data.animation_data_clear()
         self.owned = {}
+        self.cloud_motion = None
+        self.cloud_layout = None
         self.live = set()
         self.anchor = None
         self.current = []
@@ -154,10 +157,11 @@ class WorldWeatherRenderer:
                 obj.hide_render = True
         bpy.context.view_layer.update()
 
-    def apply(self, frame, *, cloud_motion=None):
+    def apply(self, frame, *, cloud_motion=None, cloud_layout=None):
         from dataclasses import replace
 
         self.cloud_motion = cloud_motion
+        self.cloud_layout = cloud_layout
         self.bindings.dispatch(
             replace(frame, effects=tuple(e for e in frame.effects if e.space == "world_3d"))
         )
@@ -172,7 +176,7 @@ class WorldWeatherRenderer:
         if key not in self.owned:
             objects = []
             controls = []
-            for i in range(4):
+            for i in range(MAX_CLOUDS):
                 bpy.ops.mesh.primitive_cube_add(size=1)
                 obj = bpy.context.object
                 obj.name = f"Composer / {key} / cumulus {i}"
@@ -180,6 +184,7 @@ class WorldWeatherRenderer:
                     obj.name, 100, (sample.seed % 10000) * 0.001 + i * 0.47
                 )
                 obj.data.materials.append(mat)
+                obj.hide_render = True
                 objects.append(obj)
                 controls.append((strength, noise))
             self.owned[key] = {"objects": objects, "controls": controls}
@@ -194,17 +199,38 @@ class WorldWeatherRenderer:
             (0.14, 0.095, 0.052),
             (0.145, 0.085, 0.048),
         )
+        layout = self.cloud_layout
+        count = len(layout) if layout else len(points)
         motion = self.cloud_motion.world(t) if self.cloud_motion is not None else None
         for i, (obj, (strength, noise)) in enumerate(
             zip(self.owned[key]["objects"], self.owned[key]["controls"])
         ):
-            weight = 1 if i < 2 else max(0, min(1, (coverage - 0.28 - i * 0.06) / 0.40))
+            if i >= count or (motion is not None and i >= len(motion)):
+                obj.hide_render = True
+                continue
+            if layout:
+                # The stop's layout already chose how many clouds coverage needs.
+                slot = layout[i]
+                weight = 1
+                base = point_at_screen(
+                    self.scene,
+                    slot.x,
+                    slot.y,
+                    slot.altitude,
+                    camera_matrix=self.cloud_view[0],
+                    view_frame=self.cloud_view[1],
+                )
+                size = tuple(v * slot.size for v in sizes[i % 4])
+            else:
+                weight = 1 if i < 2 else max(0, min(1, (coverage - 0.28 - i * 0.06) / 0.40))
+                base = points[i]
+                size = sizes[i]
             amount = sample.strength * weight
             obj.hide_render = amount <= 0.0001
             obj.rotation_euler = basis.to_euler()
-            obj.scale = tuple(v * (0.90 + coverage * 0.32) for v in sizes[i])
+            obj.scale = tuple(v * (0.90 + coverage * 0.32) for v in size)
             obj.location = (
-                points[i]
+                base
                 + right * (0.024 * math.sin(t * 0.18 + i * 0.9))
                 + up * ((height - 0.6) * 0.075)
             )

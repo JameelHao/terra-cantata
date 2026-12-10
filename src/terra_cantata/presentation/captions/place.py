@@ -9,6 +9,15 @@ COUNTRIES = {
     "FR": "FRANCE",
     "CH": "SWITZERLAND",
     "SI": "SLOVENIA",
+    "LI": "LIECHTENSTEIN",
+    "MC": "MONACO",
+    "HR": "CROATIA",
+    "CZ": "CZECHIA",
+    "HU": "HUNGARY",
+    "SK": "SLOVAKIA",
+    "BA": "BOSNIA AND HERZEGOVINA",
+    "SM": "SAN MARINO",
+    "VA": "VATICAN CITY",
 }
 
 

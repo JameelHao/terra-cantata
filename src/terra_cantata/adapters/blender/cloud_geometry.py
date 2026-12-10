@@ -38,14 +38,14 @@ def linear(owner):
             )
 
 
-def visibility_window(obj, start, end):
+def visibility_window(obj, start, end, last_frame):
     for frame, hidden in (
         (1, True),
         (start - 1, True),
         (start, False),
         (end, False),
         (end + 1, True),
-        (1056, True),
+        (last_frame, True),
     ):
         obj.hide_render = hidden
         obj.keyframe_insert("hide_render", frame=frame)

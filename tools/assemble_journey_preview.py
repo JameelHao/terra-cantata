@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 from terra_cantata.adapters.preview.cloud_choreography import ScreenCloudRenderer
 from terra_cantata.adapters.preview.weather import ScreenWeatherRenderer
 from terra_cantata.geography.assets import digest
-from terra_cantata.presentation.timeline.date_wheel import plan_from_spec
+from terra_cantata.presentation.timeline.date_wheel import last_year_change, plan_from_spec
 from terra_cantata.scene.preview import PreviewTimeline
 from terra_cantata.weather.cloud_passage import smooth
 from terra_cantata.weather.library import WeatherLibrary
@@ -360,12 +360,13 @@ class PreviewComposition:
                     self.native["base"][str(r["frame"])]["lighting"]
                     == self.native["weather"][str(r["frame"])]["lighting"]
                 ), "Ground and native clouds use different light"
-        assert len(holds) == 3 and min(holds.values()) >= 18
-        assert previous == {"como", "salzburg", "hallstatt"}
+        visits = len(self.date_spec["cues"])
+        assert len(holds) == visits and min(holds.values()) >= 18
+        assert len(previous) == len(set(self.spec["places"]))
         minimum = self.spec.get("minimum_clear_photo_frames", 0)
         if minimum:
-            assert len(clear_holds) == 3 and min(clear_holds.values()) >= minimum
-        year_settled = round(self.date_spec["cues"][1]["settled_at"] * self.fps) + 1
+            assert len(clear_holds) == visits and min(clear_holds.values()) >= minimum
+        year_settled = round(last_year_change(self.date_spec["cues"]) * self.fps) + 1
         assert all(
             not digit.moving
             for f in range(year_settled, count)

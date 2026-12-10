@@ -10,7 +10,7 @@ from pathlib import Path
 from design_date_studies import ROOT, read, sha256
 from PIL import Image, ImageStat
 
-from terra_cantata.presentation.timeline.date_wheel import plan_from_spec
+from terra_cantata.presentation.timeline.date_wheel import last_year_change, plan_from_spec
 from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.sequence import compile_journey
 
@@ -134,8 +134,12 @@ def main():
             results["tests"]["original_flight_frames_without_weather"] = check_route_frames(
                 spec, frames
             )
-            assert [r["source_frame"] for r in frames[closing:]] == list(range(961, 1057))
-            results["tests"]["full_panorama_all_original_96_frames"] = True
+            base = read(spec["baseline"])
+            panorama = range(
+                round(base["closing_start"] * 24) + 1, round(base["duration_seconds"] * 24) + 1
+            )
+            assert [r["source_frame"] for r in frames[closing:]] == list(panorama)
+            results["tests"]["full_panorama_all_original_frames"] = len(panorama)
             for v in spec["visits"]:
                 local = [r for r in frames if r.get("visit") == v["id"]]
                 assert local
@@ -173,7 +177,10 @@ def main():
                 png = Path(world["frames_directory"]) / f"journey_{sample:04d}.png"
                 with Image.open(png) as im:
                     alpha = ImageStat.Stat(im.getchannel("A")).mean[0] / 255
-                assert 0.0001 < alpha < 0.12
+                # Four historical clouds stayed under 0.12; a seeded layout may
+                # hold up to eight, so the ceiling scales with the cloud count.
+                clouds = len(v.get("cloud_layout") or ()) or 4
+                assert 0.0001 < alpha < 0.12 * max(1.0, clouds / 4)
                 results["weather_holds"].append(
                     {
                         "place": v["name"],
@@ -189,15 +196,15 @@ def main():
     # Once 2026 is reached, all four year digits remain mathematically and
     # pixel-identically stationary during the later day/month changes.
     if args.kind != "gallery":
-        first_2026 = round(read(spec["date_spec"])["cues"][1]["settled_at"] * 24) + 1
+        last_year = round(last_year_change(read(spec["date_spec"])["cues"]) * 24) + 1
         pixels = set()
-        for f in range(first_2026, spec["frame_count"]):
+        for f in range(last_year, spec["frame_count"]):
             assert all(not x.moving for x in date.evaluate_frame(f)[:4])
-        for name in {dates["frame_map"][f] for f in range(first_2026, spec["frame_count"])}:
+        for name in {dates["frame_map"][f] for f in range(last_year, spec["frame_count"])}:
             with Image.open(Path(dates["scene"]).parent / name) as im:
                 pixels.add(im.crop((0, 80, 170, 150)).tobytes())
         assert len(pixels) == 1
-        results["tests"]["2026_year_pixels_fixed"] = True
+        results["tests"]["final_year_pixels_fixed"] = True
         results["tests"]["arrival_then_2d_then_3d_then_photo"] = True
     results["status"] = "passed"
     (

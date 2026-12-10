@@ -5,6 +5,7 @@ from fractions import Fraction
 from math import ceil
 
 from terra_cantata.atmosphere.seasons import evaluate_season
+from terra_cantata.geography.regions import auto_focus_regions, check_regions
 
 
 def compile_scene(project, preset):
@@ -51,18 +52,22 @@ def compile_scene(project, preset):
             anchor = change[boundary]
             change[boundary] = cues[anchor["clip_id"]][anchor["cue"]] + anchor["offset_seconds"]
     evaluate_season(seasons, float(cursor))
+    coverage = preset["coverage"]
+    world = project.get("world", {})
+    regions = world.get("focus_regions") or auto_focus_regions(stops, coverage)
     focus = []
-    for region in preset["focus_regions"]:
+    for region in regions:
         members = [i for i, s in enumerate(stops) if s["id"] in region["place_ids"]]
         if members:
             focus.append({**region, "stops": members})
-    if any(sum(i in f["stops"] for f in focus) != 1 for i in range(len(stops))):
-        raise ValueError("Every scene stop needs exactly one prepared focus region")
+    check_regions(focus, stops, coverage)
     fps = Fraction(project["render"]["fps"]["numerator"], project["render"]["fps"]["denominator"])
     if fps <= 0:
         raise ValueError("Frame rate must be positive")
+    # Coverage is a property of the prepared terrain, not of this scene.
+    base = {k: v for k, v in copy.deepcopy(preset).items() if k != "coverage"}
     return {
-        **copy.deepcopy(preset),
+        **base,
         "title": project["title"],
         "stops": stops,
         "focus_regions": focus,
@@ -75,3 +80,8 @@ def compile_scene(project, preset):
         "closing": sequence["closing"],
         "resolution": [project["render"]["resolution"][k] for k in ("width", "height")],
     }
+
+
+def prepared_cache(project):
+    """Data-root folder holding this itinerary's focus meshes and routes."""
+    return project.get("world", {}).get("prepared_cache") or f"assets/itineraries/{project['id']}"

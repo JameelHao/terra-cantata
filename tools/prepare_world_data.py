@@ -6,13 +6,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 from terra_cantata.geography.assets import acquire, digest
-from terra_cantata.geography.cache import (
-    geometry_input,
-    validate_prepared_geometry,
-    validate_route_sources,
+from terra_cantata.geography.cache import geometry_input, validate_prepared_geometry
+from terra_cantata.geography.routes import resolve_routes
+from terra_cantata.geography.tiles import (
+    STORE,
+    download_tiles,
+    missing_tiles,
+    parent_grid,
+    tile_path,
+    tiles_for_regions,
 )
 from terra_cantata.media.library import AssetLibrary
-from terra_cantata.scene.plan import compile_scene
+from terra_cantata.scene.plan import compile_scene, prepared_cache
+
+
+def world_inputs_path(root, project):
+    return Path(root) / "inputs" / f"{project['id']}.json"
 
 
 def main():
@@ -26,7 +35,17 @@ def main():
         type=str,
         help="Also take verified files from the asset library (optionally give its root)",
     )
-    p.add_argument("--download", action="store_true")
+    p.add_argument(
+        "--download",
+        action="store_true",
+        help="Fetch missing public inputs, including DEM tiles for new focus regions",
+    )
+    p.add_argument(
+        "--fetch-roads",
+        action="store_true",
+        help="Ask the public OSRM server for road routes between new stops (sends their "
+        "coordinates); otherwise new legs are drawn as direct great-circle lines",
+    )
     p.add_argument("--rebuild", action="store_true")
     p.add_argument("--project", type=Path, default=ROOT / "examples/alps-six-stops/project.json")
     p.add_argument("--preset", type=Path, default=ROOT / "presets/world/alps-world.v1.json")
@@ -44,19 +63,49 @@ def main():
         library=None if args.library is None else AssetLibrary(args.library or None),
         bundled_root=ROOT / "data/alps/world",
     )
-    plan = compile_scene(read(args.project), read(args.preset))
-    validate_route_sources(plan, read(root / "assets/production-v11/route-sources.json")["sources"])
+    project = read(args.project)
+    plan = compile_scene(project, read(args.preset))
+    cache = prepared_cache(project)
+    preparation = root / cache / "preparation.json"
+    stale = True
+    if preparation.is_file():
+        try:
+            validate_prepared_geometry(plan, read(preparation))
+            stale = False
+        except ValueError:
+            pass
     if args.rebuild:
-        from terra_cantata.geography import focus, globe, panorama, relief
+        from terra_cantata.geography import globe, panorama, relief
 
         for stage in (panorama, globe, relief):
             print("PREPARING", stage.__name__, flush=True)
             stage.prepare(root)
-        (root / "assets/production-v11").mkdir(parents=True, exist_ok=True)
-        focus.prepare(root, plan)
-    prepared = read(root / "assets/production-v11/preparation.json")
+    if args.rebuild or stale:
+        from terra_cantata.geography import focus
+
+        absent = missing_tiles(root, plan["focus_regions"])
+        if absent and not args.download:
+            p.error(f"{len(absent)} DEM tiles are missing for this itinerary; add --download")
+        download_tiles(root, absent, log=lambda m: print(m, flush=True))
+        legs = resolve_routes(root, plan["stops"], root / cache, fetch_roads=args.fetch_roads)
+        print("ROUTES", json.dumps([leg["source"] for leg in legs]), flush=True)
+        focus.prepare(root, plan, cache)
+    prepared = read(preparation)
     validate_prepared_geometry(plan, prepared, manifest.get("prepared_geometry"))
-    output = root / "world-inputs.json"
+    own_tiles = {
+        tile_path(root, *t).relative_to(root).as_posix()
+        for t in tiles_for_regions(plan["focus_regions"], parent_grid(root))
+    }
+
+    def belongs(relative):
+        if relative.startswith("assets/itineraries/"):
+            return relative.startswith(cache + "/")
+        if relative.startswith(STORE + "/") and relative.endswith(".png"):
+            return relative in own_tiles
+        return True
+
+    output = world_inputs_path(root, project)
+    output.parent.mkdir(parents=True, exist_ok=True)
     result = {
         "version": 1,
         "data_root": str(root),
@@ -65,10 +114,15 @@ def main():
         "manifest_sha256": digest(ROOT / "presets/world/assets.v1.json"),
         "acquired": len(records),
         "rebuilt": args.rebuild,
+        "prepared_cache": cache,
         "scene_plan": plan,
         "prepared_geometry": geometry_input(plan),
+        # Shared geography plus this itinerary's own cache and DEM tiles, never
+        # another itinerary's, so preparing one trip never invalidates another.
         "files": {
-            str(f.relative_to(root)): digest(f) for f in (root / "assets").rglob("*") if f.is_file()
+            str(f.relative_to(root)): digest(f)
+            for f in (root / "assets").rglob("*")
+            if f.is_file() and belongs(f.relative_to(root).as_posix())
         },
     }
     output.write_text(json.dumps(result, indent=2) + "\n")

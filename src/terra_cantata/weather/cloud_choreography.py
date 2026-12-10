@@ -39,6 +39,9 @@ class WorldCloudPose:
     active: bool
 
 
+DEFAULT_RESTS = ((0.24, 0.28, 0.23), (0.53, 0.19, 0.31), (0.16, 0.52, 0.17), (0.41, 0.65, 0.21))
+
+
 @dataclass(frozen=True)
 class CloudChoreography:
     """Two authored motions: bank formation and a slower, asymmetric opening.
@@ -52,12 +55,17 @@ class CloudChoreography:
     exit_at: float | None = None
     seed: int = 2026
     world_delay: float = 0.72
+    # Final (x, y, altitude) of each world cloud; a stop's layout replaces
+    # the four historical rests, so stops no longer share one arrangement.
+    rests: tuple = DEFAULT_RESTS
 
     def __post_init__(self):
         if self.kind not in ("gather", "part"):
             raise ValueError("Cloud motion must be gather or part")
         if self.start < 0 or self.world_delay <= 0:
             raise ValueError("Cloud motion needs a nonnegative start and 2D lead")
+        if not self.rests:
+            raise ValueError("Cloud motion needs at least one world cloud")
         if self.exit_at is not None and self.exit_at < self.start + 3.1:
             raise ValueError("Departure must leave time for formation and reveal")
 
@@ -153,10 +161,10 @@ class CloudChoreography:
 
     def world(self, time):
         t = time - self.world_start
+        rests = self.rests
         if t < 0:
-            return tuple(WorldCloudPose(i, 0, 0, 0.2, 0, 0, False) for i in range(4))
+            return tuple(WorldCloudPose(i, 0, 0, 0.2, 0, 0, False) for i in range(len(rests)))
         # Distinct final positions leave the landmark and photograph legible.
-        rests = ((0.24, 0.28, 0.23), (0.53, 0.19, 0.31), (0.16, 0.52, 0.17), (0.41, 0.65, 0.21))
         result = []
         for i, (rx, ry, rh) in enumerate(rests):
             side = -1 if i % 2 == 0 else 1
@@ -167,7 +175,7 @@ class CloudChoreography:
                 sx = -0.16 if side < 0 else 1.13
                 sy = ry + (0.14 if i % 2 == 0 else -0.15)
                 cx = 0.36 + side * 0.075
-                cy = ry + (0.04 if i < 2 else -0.04)
+                cy = ry + (0.04 if i % 4 < 2 else -0.04)
                 x = mix(sx, cx, approach)
                 y = mix(sy, cy, approach)
                 split = smooth((t - 1.05 - i * 0.07) / 1.0)
@@ -177,7 +185,7 @@ class CloudChoreography:
                 # Several billows form one bank, then open at different depths.
                 split = smooth((t - lag) / 1.9)
                 x = mix(0.365 + side * 0.025, rx, split)
-                y = mix(0.40 + (i - 1.5) * 0.035, ry, split)
+                y = mix(0.40 + (i % 4 - 1.5) * 0.035, ry, split)
             drift = max(0, t - 2.2)
             x += 0.014 * math.sin(drift * 0.52 + i) * smooth(drift / 0.7)
             y += 0.009 * math.sin(drift * 0.38 + i * 1.7) * smooth(drift / 0.7)

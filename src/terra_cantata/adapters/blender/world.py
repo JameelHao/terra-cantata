@@ -64,13 +64,16 @@ def flag_overview(
     return rotation, math.exp(math.log(size) * (1 - grow) + math.log(desired) * grow)
 
 
-def build_world(cfg, data_root, *, device=None, prepared_geometry=None):
+def build_world(
+    cfg, data_root, *, device=None, prepared_geometry=None, prepared_cache="assets/production-v11"
+):
     scene = bpy.context.scene
     for obj in list(scene.objects):
         bpy.data.objects.remove(obj, do_unlink=True)
     scene.animation_data_clear()
     geo = json.loads((data_root / "assets/cinematic/lod-config.json").read_text())
-    prepared = json.loads((data_root / "assets/production-v11/preparation.json").read_text())
+    prepared_dir = data_root / prepared_cache
+    prepared = json.loads((prepared_dir / "preparation.json").read_text())
     validate_prepared_geometry(cfg, prepared, prepared_geometry)
     if [s["name"] for s in prepared["stops"]] != [s["name"] for s in cfg["stops"]]:
         raise ValueError("Prepared geography belongs to a different itinerary; rebuild it")
@@ -88,11 +91,11 @@ def build_world(cfg, data_root, *, device=None, prepared_geometry=None):
     scene.render.resolution_x, scene.render.resolution_y = cfg["resolution"]
     scene.render.resolution_percentage = 100
     chosen = configure_cycles(scene, cfg["render"], device)
-    terrain = build_terrain(scene, data_root, geo, prepared, cfg)
+    terrain = build_terrain(scene, data_root, geo, prepared, cfg, prepared_dir)
     waters = build_water(scene, data_root, geo, cfg["vertical_exaggeration"])
     sun = build_lights(scene)
     sun["tc.role"] = "key_light"
-    director = JourneyCamera(cfg, geo, prepared, data_root)
+    director = JourneyCamera(cfg, geo, prepared, prepared_dir)
     bpy.ops.object.camera_add()
     camera = bpy.context.object
     camera.name = "TC / journey camera"

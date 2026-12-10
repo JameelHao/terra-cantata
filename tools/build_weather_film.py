@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_OUTPUT = ROOT / "artifacts/weather-complete-v3"
+DEFAULT_PROJECT = ROOT / "examples/alps-six-stops/project.json"
 DEFAULT_SPRITES = ROOT / "artifacts/cloud-choreography-v2/sprites/manifest.json"
 BUNDLED_SPRITES = ROOT / "data/clouds/cloud-banks-v2/bundle.json"
 
@@ -160,12 +160,16 @@ def scene_ready(path, inputs):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    p.add_argument(
+        "--output", type=Path, help="Film workspace; default artifacts/<project id>/film"
+    )
     p.add_argument("--cloud-sprites", type=Path, default=DEFAULT_SPRITES)
     p.add_argument("--kind", choices=("journey", "gallery", "both"), default="journey")
-    p.add_argument("--project", type=Path, default=ROOT / "examples/alps-six-stops/project.json")
-    p.add_argument("--world-inputs", type=Path, default=ROOT / ".local/world/world-inputs.json")
-    p.add_argument("--world-output", type=Path, default=ROOT / "artifacts/world-v1")
+    p.add_argument("--project", type=Path, default=DEFAULT_PROJECT)
+    p.add_argument(
+        "--world-inputs", type=Path, help="Default .local/world/inputs/<project id>.json"
+    )
+    p.add_argument("--world-output", type=Path, help="Default artifacts/<project id>/world")
     p.add_argument(
         "--base-manifest",
         type=Path,
@@ -192,6 +196,10 @@ def main():
         help="Print build, preparation and render commands; run nothing",
     )
     args = p.parse_args()
+    project_id = json.loads(args.project.read_text())["id"]
+    args.output = args.output or ROOT / "artifacts" / project_id / "film"
+    args.world_inputs = args.world_inputs or ROOT / ".local/world/inputs" / f"{project_id}.json"
+    args.world_output = args.world_output or ROOT / "artifacts" / project_id / "world"
     spec_path = args.output.resolve() / "spec.json"
     world_output = args.world_output.resolve()
     base_path = args.base_manifest or world_output / "base-render-status.json"

@@ -14,7 +14,7 @@ from terra_cantata.adapters.preview.cloud_choreography import ScreenCloudRendere
 from terra_cantata.adapters.preview.weather import ScreenWeatherRenderer
 from terra_cantata.weather.cloud_passage import smooth
 from terra_cantata.weather.library import WeatherLibrary
-from terra_cantata.weather.sequence import compile_journey
+from terra_cantata.weather.sequence import compile_journey, gallery_anchor
 
 LABELS = {
     "sunny": "Sunny",
@@ -38,6 +38,19 @@ def opacity(base, layer, amount):
     copy = layer.copy()
     copy.putalpha(copy.getchannel("A").point([round(x * amount) for x in range(256)]))
     base.alpha_composite(copy)
+
+
+NUMBER_WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+
+
+def count_words(n):
+    return NUMBER_WORDS[n] if n < len(NUMBER_WORDS) else str(n)
+
+
+def year_span(visits):
+    """ "2025 — 2026" from the photographs' own capture dates."""
+    years = sorted({v["capture"]["date"][:4] for v in visits})
+    return years[0] if len(years) == 1 else f"{years[0]} — {years[-1]}"
 
 
 class Composition:
@@ -159,13 +172,20 @@ class Composition:
             self.opening, "A TRAVEL ALMANAC", 59, 591, 14, "grotesk", "#e0e6df", tracking=2
         )
         self.type.text(
-            self.opening, "2025 — 2026  /  TERRA CANTATA", 60, 635, 10, color="#c3d2ce", tracking=2
+            self.opening,
+            f"{year_span(self.spec['visits'])}  /  TERRA CANTATA",
+            60,
+            635,
+            10,
+            color="#c3d2ce",
+            tracking=2,
         )
         self.closing = Image.new("RGBA", self.size)
         self.type.text(self.closing, "Terra Cantata", 53, 47, 42, "fraunces-italic", "#253531")
         self.type.text(
             self.closing,
-            "Six stops through the Alps.",
+            f"{count_words(len(self.spec['visits'])).capitalize()} "
+            f"stop{'s' if len(self.spec['visits']) != 1 else ''} through the Alps.",
             57,
             105,
             17,
@@ -361,7 +381,7 @@ class Composition:
             old, new, at=start + Fraction(str(g["trigger_seconds"])), seed=2026
         )
         frame = plan.evaluate(t)
-        image = self.base_image(self.spec["anchors"]["lake-maggiore"]["reference_frame"])
+        image = self.base_image(self.spec["anchors"][gallery_anchor(self.spec)]["reference_frame"])
         native = Fraction(local * g["native_fps"], g["fps"])
         a = native.numerator // native.denominator
         blend = float(native - a)

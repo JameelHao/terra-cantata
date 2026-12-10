@@ -1,19 +1,20 @@
-"""Prepare the full six-stop host and album-free weather anthology."""
+"""Prepare the full journey host and album-free weather anthology for any project."""
 
 import argparse
 import json
 from dataclasses import asdict
 from pathlib import Path
 
+import numpy as np
 from design_date_studies import ROOT, Studies, compile_wheel, photo_date, read, sha256
 
 from terra_cantata.media.resolve import asset_path, load_bindings
 from terra_cantata.presentation.timeline.glyph_assets import calendar_art
 from terra_cantata.scene.plan import compile_scene
 from terra_cantata.weather.library import WeatherLibrary
-from terra_cantata.weather.sequence import compile_journey
+from terra_cantata.weather.sequence import compile_journey, gallery_anchor
+from terra_cantata.weather.visibility import haze_score, visibility_km, with_weather
 
-DEFAULT_OUT = ROOT / "artifacts/weather-complete-v3"
 PAIRS = [
     ("overcast", "sunny"),
     ("sunny", "overcast"),
@@ -31,11 +32,46 @@ def write(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, default=str) + "\n")
 
 
+def photo_visibility(clip, project, bindings, weather):
+    """Visibility for a stop: the project's value, else estimated from its photo.
+
+    The photograph stays local; only the resulting number enters the spec.
+    """
+    given = clip["weather"].get("visibility_km")
+    if given is not None:
+        return {"visibility_km": float(given), "visibility_basis": "project"}
+    from PIL import Image, ImageOps
+
+    path = asset_path(clip["photo_asset_ids"][0], project, bindings)
+    with Image.open(path) as image:
+        image = ImageOps.exif_transpose(image).convert("RGB")
+        image.thumbnail((960, 960))
+        score = haze_score(np.asarray(image))
+    estimate = visibility_km(score)
+    km = with_weather(estimate, weather)
+    basis = f"photo haze estimate {estimate} km (score {score})"
+    if km != estimate:
+        basis += f", raised to the {weather} floor"
+    return {"visibility_km": km, "visibility_basis": basis}
+
+
+def weather_basis(project, stops):
+    """Where each rendered condition came from, per stop, from the project's own records."""
+    clips = {c["id"]: c for c in project["sequence"]["clips"]}
+    result = {}
+    for stop in stops:
+        basis = clips[stop["clip_id"]]["weather"]["basis"].replace("_", " ")
+        result.setdefault(stop["weather"], []).append(f"{stop['place']}: {basis}")
+    return {k: "; ".join(v) for k, v in result.items()}
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
-        "--reuse-content", type=Path, default=ROOT / "artifacts/weather-complete-v1/spec.json"
+        "--reuse-content",
+        type=Path,
+        help="An earlier spec whose unchanged artwork is reused; default the output's own spec",
     )
     parser.add_argument(
         "--cloud-sprites",
@@ -45,9 +81,7 @@ def main():
     parser.add_argument(
         "--project", type=Path, default=ROOT / "examples/alps-six-stops/project.json"
     )
-    parser.add_argument(
-        "--base-manifest", type=Path, default=ROOT / "artifacts/world-v1/base-render-status.json"
-    )
+    parser.add_argument("--base-manifest", type=Path, required=True)
     parser.add_argument(
         "--source-blend", type=Path, help="Explicit compatibility scene for an older base manifest"
     )
@@ -116,10 +150,17 @@ def main():
             ),
         )
         stops.append(
-            dict(clip_id=clip["id"], place=stop["name"], weather=weather, cloud_motion=motion)
+            dict(
+                clip_id=clip["id"],
+                place=stop["name"],
+                weather=weather,
+                cloud_motion=motion,
+                **photo_visibility(clip, project, bindings, weather),
+            )
         )
     journey = compile_journey(baseline, stops, library, fps=plan["fps"], cloud_choreography=True)
-    previous = read(args.reuse_content) if args.reuse_content.exists() else None
+    reuse = args.reuse_content or OUT / "spec.json"
+    previous = read(reuse) if reuse.exists() else None
     spec = {
         "version": 2,
         "cloud_choreography": True,
@@ -142,12 +183,7 @@ def main():
         "frame_count": round(journey.duration * plan["fps"]),
         "anchors": {},
         "visits": [],
-        "weather_basis": {
-            "sunny": "Lake Maggiore spring-clear-lake design",
-            "overcast": "Como and Salzburg: user-confirmed overcast; Hallstatt: existing cold-air design, not a confirmed weather observation",
-            "snow": "User-confirmed snowfall in Germany",
-            "rain": "Anthology demonstration only; not added to the journey",
-        },
+        "weather_basis": weather_basis(project, stops),
         "gallery": {
             "fps": 24,
             "native_fps": 12,
@@ -258,6 +294,9 @@ def main():
                 "card_spec": str(card_path),
                 "capture": capture,
                 "cloud_motion": asdict(visit.cloud_motion) if visit.cloud_motion else None,
+                "cloud_layout": [asdict(c) for c in visit.cloud_layout or ()],
+                "visibility_km": visit.visibility_km,
+                "visibility_basis": stops[i].get("visibility_basis"),
             }
         )
         date["cues"].append(
@@ -270,6 +309,7 @@ def main():
                 "capture": capture,
             }
         )
+    spec["gallery"]["anchor"] = gallery_anchor(spec)
     spec["closing"] = float(journey.closing)
     # Only the optional historical anthology uses the old whole-frame veils.
     # The full v2 journey uses independently moving cloud banks exclusively.

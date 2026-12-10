@@ -9,6 +9,65 @@
     "east": 17.0,
     "north": 49.0
   },
+  "world": {
+    "focus_regions": [
+      {
+        "id": 1,
+        "name": "Italian lakes",
+        "bounds": [
+          7.95,
+          45.3,
+          9.75,
+          46.35
+        ],
+        "place_ids": [
+          "como",
+          "lake-maggiore"
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Austrian lakes",
+        "bounds": [
+          12.45,
+          47.1,
+          14.15,
+          48.1
+        ],
+        "place_ids": [
+          "salzburg",
+          "hallstatt"
+        ]
+      },
+      {
+        "id": 3,
+        "name": "Bavarian Alps",
+        "bounds": [
+          10.15,
+          47.05,
+          11.45,
+          48.05
+        ],
+        "place_ids": [
+          "neuschwanstein"
+        ]
+      },
+      {
+        "id": 4,
+        "name": "Turin and western Alps",
+        "bounds": [
+          6.95,
+          44.55,
+          8.15,
+          45.65
+        ],
+        "place_ids": [
+          "turin"
+        ]
+      }
+    ],
+    "prepared_cache": "assets/production-v11"
+  },
   "assets": [
     {
       "id": "photo-como",
@@ -369,7 +428,8 @@
           "profile_id": "spring-clear-lake",
           "precipitation": "none",
           "basis": "photo_art_direction",
-          "reference_asset_id": "photo-lake-maggiore"
+          "reference_asset_id": "photo-lake-maggiore",
+          "visibility_km": 40
         }
       }
     ],

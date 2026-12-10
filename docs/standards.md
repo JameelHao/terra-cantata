@@ -1,6 +1,6 @@
 # Automation standards v1
 
-Status: **standard, not yet implemented.** This document fixes the contracts for the three steps that turn a folder of photographs into a film without hand-written specs:
+Status: **standard; intake is implemented by `tools/intake_photos.py` (capture-time inference from daylight, rule 4, and near-duplicate detection are not yet), weather and pipeline jobs are not yet.** This document fixes the contracts for the three steps that turn a folder of photographs into a film without hand-written specs:
 
 1. **Intake** – photographs → places, visits and representative photos.
 2. **Weather** – visits → historical weather evidence and a render condition.
@@ -44,7 +44,7 @@ Problems are reported as `issues: [{code, severity, subject, message}]`. `severi
 
 - The same inputs, options and code produce byte-identical JSON: lists are sorted by a defined key, numbers are rounded as specified, and no output contains the run time except in `generated_at`, which is excluded from cache keys.
 - Reports reference photos by `id` and `sha256`, never by absolute path. Local paths live only in asset bindings (`.local/`), which are never uploaded or committed.
-- Photos leave the machine only for a `cloud-vlm` recognizer the user has consented to (section 2.4); the default recognizer and all weather lookups send no image.
+- Photos leave the machine only for an `agent` or `cloud-vlm` recognizer the user has consented to (section 2.4); all weather lookups send no image.
 - Precise coordinates of photos are kept only in the intake report. Downstream artifacts use place coordinates. A service deletes uploaded originals according to its retention policy; reports remain valid because they hold hashes.
 
 ## 2. Intake standard
@@ -61,7 +61,7 @@ A set of image files (JPEG, HEIC, PNG; others are excluded with `unsupported_for
 | `transit_gap_hours` | 2 | A gap at least this long between consecutive photos may be a journey to another place |
 | `locality_snap_km` | 20 | Photos outside any locality (summits, lakes, viewpoints) snap to the nearest locality within this distance |
 | `min_long_side_px` | 1600 | Smaller photos cannot be representative |
-| `recognizer` | `local-vlm` | Place recognizer backend (section 2.4); `none` disables visual recognition |
+| `recognizer` | `agent` | Place recognizer backend (section 2.4); `none` disables visual recognition |
 | `coverage` | `alps-v1` | Terrain coverage the places must fall inside |
 
 These defaults follow the observed travel pattern: one or two places a day, with journeys of two to four hours between them (for example Salzburg at noon and Munich from 16:30 on the same day), while one stop may spread over ten kilometres of viewpoints (Chamonix and the Aiguille du Midi).
@@ -97,7 +97,8 @@ recognize(image_bytes, context) -> list[Candidate]
 
 | Backend | Runs | Cost | Photos leave the machine |
 | --- | --- | --- | --- |
-| `local-vlm` (default) | An open-weight vision-language model on the user's machine or the service's own GPU | Free | No |
+| `agent` (default) | The coding agent driving the repository (Claude Code, Codex) looks at previews and writes answers; see [agent recognition](agent-recognition.md) | Included in the agent | Yes – previews reach the agent's hosted model, so it needs `recognizer_consent` |
+| `local-vlm` | An open-weight vision-language model on the user's machine or the service's own GPU (not implemented) | Free | No |
 | `cloud-vlm` | A hosted vision model (for example Claude) | Paid per image | Yes – only with the user's explicit consent, recorded as `options.recognizer_consent` |
 | `none` | – | – | – |
 
@@ -105,7 +106,7 @@ Rules:
 
 - Each result is cached by `(photo sha256, backend, model id, prompt version)` and stored in the report as `recognition`, so a rerun is deterministic and free.
 - Recognize at most 3 photos per segment, choosing landmark-like photos first (the highest-scored representative candidates, 2.6); the other photos follow the segment vote.
-- Candidates are reverse-matched to a gazetteer locality (GeoNames `cities1000`); a candidate whose coordinates are more than 25 km from its named locality is discarded as inconsistent.
+- Candidates are reverse-matched to a gazetteer locality (GeoNames populated places in the coverage, `data/alps/gazetteer/`); a candidate whose coordinates are more than 25 km from its named locality is discarded as inconsistent.
 - The model's free text never becomes a fact by itself: `evidence` is kept for review only.
 
 ### 2.5 Places

@@ -113,3 +113,12 @@ def plan_from_spec(spec):
         seconds(spec["turn_seconds"]),
         seconds(spec["stagger_seconds"]),
     )
+
+
+def last_year_change(cues):
+    """Seconds at which the last year turn has settled; year digits never move after it."""
+    settled = 0.0
+    for before, cue in zip(cues, cues[1:]):
+        if cue["date"][:4] != before["date"][:4]:
+            settled = cue["settled_at"]
+    return settled

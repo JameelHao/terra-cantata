@@ -9,7 +9,7 @@ from terra_cantata.geography.surface import Globe, smooth
 
 
 class JourneyCamera:
-    def __init__(self, cfg, geo, prepared, data_root):
+    def __init__(self, cfg, geo, prepared, prepared_dir):
         self.cfg, self.geo, self.prepared = cfg, geo, prepared
         self.center = Vector((0, 0, -geo["radius"]))
         self.stops = cfg["stops"]
@@ -23,7 +23,7 @@ class JourneyCamera:
         kernel = np.exp(-(np.linspace(-3, 3, 151) ** 2) / 2)
         kernel /= kernel.sum()
         for record in prepared["routes"]:
-            with np.load(data_root / "assets/production-v11" / record["file"]) as data:
+            with np.load(prepared_dir / record["file"]) as data:
                 paths = {k: data[k].copy() for k in data.files if k != "lonlat"}
             cameras = {
                 k: np.column_stack(

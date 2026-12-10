@@ -5,8 +5,10 @@ from fractions import Fraction
 from math import ceil
 
 from .cloud_choreography import CloudChoreography
+from .cloud_layout import layout, stable_seed
 from .cloud_passage import smooth
 from .composition import seconds
+from .visibility import haze_for
 
 # Clear skies never get a cloud curtain: the camera simply lands in the light.
 CLEAR_SKIES = ("sunny", "partly_cloudy")
@@ -34,6 +36,10 @@ class Visit:
     photo_fade: Fraction
     photo_end: Fraction
     cloud_motion: CloudChoreography | None = None
+    # Per-stop native cloud arrangement; None keeps the adapter's default.
+    cloud_layout: tuple | None = None
+    # Visibility in km sets the 2D air haze; None keeps the weather default.
+    visibility_km: float | None = None
 
     def source_time(self, time):
         t = seconds(time)
@@ -68,6 +74,16 @@ class Visit:
                 # Position and formation control the cloud reveal and exit;
                 # do not fade the entire bank away during departure.
                 amount = float(lead <= t < self.departure)
+            if (
+                self.visibility_km is not None
+                and effect.role == "air_haze"
+                and not effect.instance_id.startswith("transition.")
+            ):
+                strength, distance = haze_for(self.visibility_km)
+                params = dict(effect.parameters) | {"distance": distance}
+                effect = replace(
+                    effect, strength=strength, parameters=tuple(sorted(params.items()))
+                )
             samples.append(replace(effect, strength=effect.strength * amount))
         return replace(frame, effects=tuple(samples), content_ready=t >= self.photo_open)
 
@@ -138,6 +154,12 @@ def compile_journey(
                 except ValueError:
                     pass
         photo_open = max(start + plan.content_open, arrival + tick(1.25))
+        clouds = None
+        if cloud_choreography:
+            clouds = layout(
+                stable_seed(seed, stop["clip_id"], stop.get("date", "")),
+                library.cloud_coverage(weather),
+            )
         motion = None
         if cloud_choreography and uses_cloud_curtain(weather, plan.recipe_id):
             following = stops[index + 1]["weather"] if index + 1 < len(stops) else None
@@ -152,6 +174,7 @@ def compile_journey(
                 ),
                 seed=seed,
                 world_delay=max(0.72, float(plan.lead_end)),
+                rests=tuple((c.x, c.y, c.altitude) for c in clouds),
             )
             reveal_frame = ceil(motion.reveal_at * fps - 1e-9)
             photo_open = max(photo_open, Fraction(reveal_frame, fps))
@@ -178,6 +201,8 @@ def compile_journey(
                 photo_fade,
                 photo_end,
                 motion,
+                clouds,
+                stop.get("visibility_km"),
             )
         )
         previous = stop["weather"]
@@ -186,3 +211,16 @@ def compile_journey(
     return Journey(
         tuple(visits), cursor, cursor + tick(baseline["duration_seconds"]) - closing, closing
     )
+
+
+def gallery_anchor(spec):
+    """The stop the weather studies play over: the clearest one, so every state reads."""
+    chosen = spec.get("gallery", {}).get("anchor")
+    if chosen:
+        return chosen
+    visits = spec.get("visits") or []
+    for weather in ("sunny", "partly_cloudy"):
+        for visit in visits:
+            if visit["weather"] == weather:
+                return visit["anchor"]
+    return visits[-1]["anchor"] if visits else list(spec["anchors"])[-1]

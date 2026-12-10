@@ -154,7 +154,11 @@ class ScreenWeatherRenderer:
     def air_haze(self, sample):
         if sample.strength <= 0:
             return
-        warm = dict(sample.parameters)["warmth"]
+        params = dict(sample.parameters)
+        warm = params["warmth"]
+        # Visibility adds aerial perspective: the far (upper) terrain fades
+        # into the air colour more than the near ground does.
+        distance = params.get("distance", 0)
         t = sample.time_seconds
         color = (round(230 + warm * 15), round(237 + warm * 3), round(240 - warm * 20))
         # Slow lateral ribbons preserve the terrain silhouette in the centre.
@@ -162,6 +166,9 @@ class ScreenWeatherRenderer:
         ribbon = 0.35 + 0.30 * np.sin(x * 4 + y * 5 + t * 0.14) ** 2 + 0.2 * (1 - y)
         transient = sample.instance_id.startswith("transition.")
         mask = ribbon * sample.strength * (0.95 if transient else 0.55)
+        if distance:
+            far = (1 - y) ** 1.3 * (0.55 + 0.45 * ribbon)
+            mask = mask * (1 - distance * 0.5) + far * sample.strength * distance * 1.6
         self.add(sample, self.tint(mask, color))
 
     @lru_cache(maxsize=32)

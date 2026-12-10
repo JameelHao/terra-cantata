@@ -91,6 +91,13 @@ class WeatherLibrary:
             raise ValueError(f"Weather {state} is missing required roles")
         return components
 
+    def cloud_coverage(self, state):
+        """Coverage of the state's native terrain clouds, 0 when it has none."""
+        for value in self._spec["states"][state]["components"].values():
+            if value["effect"] == "world.cloud_volume":
+                return float(value.get("parameters", {}).get("coverage", 0))
+        return 0.0
+
     def compile(self, source, target, *, at=0, seed=1, replacements=None, disabled=()):
         if source not in self.states or target not in self.states:
             raise ValueError("Source and target must be explicit known weather states")

@@ -58,6 +58,7 @@
         },
         "recognizer": {
           "enum": [
+            "agent",
             "local-vlm",
             "cloud-vlm",
             "none"
@@ -595,6 +596,7 @@
       "properties": {
         "backend": {
           "enum": [
+            "agent",
             "local-vlm",
             "cloud-vlm"
           ]
@@ -613,6 +615,43 @@
           "items": {
             "$ref": "#/$defs/candidate"
           }
+        },
+        "sky": {
+          "description": "The weather visible in the photo, judged by the same backend (weather standard 3.4, photo_model_inference).",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "condition",
+                "confidence",
+                "evidence"
+              ],
+              "properties": {
+                "condition": {
+                  "enum": [
+                    "sunny",
+                    "partly_cloudy",
+                    "overcast",
+                    "rain",
+                    "snow"
+                  ]
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ]
         }
       }
     },

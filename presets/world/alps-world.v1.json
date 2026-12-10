@@ -2,61 +2,11 @@
   "version": 1,
   "id": "alps-world-v1",
   "vertical_exaggeration": 1.8,
-  "focus_regions": [
-    {
-      "id": 1,
-      "name": "Italian lakes",
-      "bounds": [
-        7.95,
-        45.3,
-        9.75,
-        46.35
-      ],
-      "place_ids": [
-        "como",
-        "lake-maggiore"
-      ]
-    },
-    {
-      "id": 2,
-      "name": "Austrian lakes",
-      "bounds": [
-        12.45,
-        47.1,
-        14.15,
-        48.1
-      ],
-      "place_ids": [
-        "salzburg",
-        "hallstatt"
-      ]
-    },
-    {
-      "id": 3,
-      "name": "Bavarian Alps",
-      "bounds": [
-        10.15,
-        47.05,
-        11.45,
-        48.05
-      ],
-      "place_ids": [
-        "neuschwanstein"
-      ]
-    },
-    {
-      "id": 4,
-      "name": "Turin and western Alps",
-      "bounds": [
-        6.95,
-        44.55,
-        8.15,
-        45.65
-      ],
-      "place_ids": [
-        "turin"
-      ]
-    }
+  "coverage": [
+    4.7,
+    43.25,
+    17.0,
+    49.0
   ],
   "camera": {
     "front_lonlat": [

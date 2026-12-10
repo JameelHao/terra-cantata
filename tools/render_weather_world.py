@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from terra_cantata.weather.library import WeatherLibrary
-from terra_cantata.weather.sequence import compile_journey
+from terra_cantata.weather.sequence import compile_journey, gallery_anchor
 
 
 def read(path):
@@ -59,6 +59,7 @@ def requests(spec, library):
             frame,
             v.cloud_motion,
             t,
+            v.cloud_layout,
         )
     g = spec["gallery"]
     n = round(g["segment_seconds"] * g["native_fps"])
@@ -69,11 +70,12 @@ def requests(spec, library):
             t = start + Fraction(f, g["native_fps"])
             yield (
                 f"gallery_{index:02d}_{f:03d}",
-                "lake-maggiore",
-                spec["anchors"]["lake-maggiore"]["reference_frame"],
+                gallery_anchor(spec),
+                spec["anchors"][gallery_anchor(spec)]["reference_frame"],
                 plan.evaluate(t),
                 None,
                 t,
+                None,
             )
 
 
@@ -128,17 +130,21 @@ def main():
         checks = []
         for visit in spec["visits"]:
             local = [j for j in jobs if j[0].startswith("journey_") and j[1] == visit["anchor"]]
-            held = min(local, key=lambda j: abs(float(j[-1]) - visit["photo_full"] - 0.25))
-            for key, anchor, source_frame, frame, motion, clock in (local[0], held, local[-1]):
+            held = min(local, key=lambda j: abs(float(j[5]) - visit["photo_full"] - 0.25))
+            for key, anchor, source_frame, frame, motion, clock, clouds in (
+                local[0],
+                held,
+                local[-1],
+            ):
                 renderer.begin(anchor, source_frame)
-                actors = renderer.apply(frame, cloud_motion=motion)
+                actors = renderer.apply(frame, cloud_motion=motion, cloud_layout=clouds)
                 assert all(math.isfinite(v) for actor in actors for v in actor.get("location", []))
                 if key == held[0]:
                     volumes = [actor for actor in actors if actor["kind"] == "volume"]
                     assert volumes, "No native cloud actors during the photo hold"
                     # Moving the camera must not drag the world clouds with it.
                     renderer.begin(anchor, local[-1][2])
-                    again = renderer.apply(frame, cloud_motion=motion)
+                    again = renderer.apply(frame, cloud_motion=motion, cloud_layout=clouds)
                     assert [a["location"] for a in again if a["kind"] == "volume"] == [
                         a["location"] for a in volumes
                     ]
@@ -230,13 +236,13 @@ def main():
     begun = time.monotonic()
     done = 0
     reused = 0
-    for key, anchor, source_frame, frame, motion, clock in selected:
+    for key, anchor, source_frame, frame, motion, clock, clouds in selected:
         path = out / (key + ".png")
         cached = report["rendered"].get(key)
         if cached and path.exists() and digest(path) == cached["sha256"]:
             continue
         renderer.begin(anchor, source_frame)
-        actors = renderer.apply(frame, cloud_motion=motion)
+        actors = renderer.apply(frame, cloud_motion=motion, cloud_layout=clouds)
         content_key = hashlib.sha256(
             json.dumps(
                 {

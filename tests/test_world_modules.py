@@ -121,9 +121,85 @@ class ScenePlanTests(unittest.TestCase):
             validate_route_sources(plan, roads[:-1])
 
     def test_unknown_region_fails_before_constructing_a_wrong_surface(self):
-        self.preset["focus_regions"] = self.preset["focus_regions"][:1]
+        world = self.project["world"]
+        world["focus_regions"] = world["focus_regions"][:1]
         with self.assertRaisesRegex(ValueError, "focus region"):
             compile_scene(self.project, self.preset)
+
+    def test_other_alps_places_get_automatic_focus_regions(self):
+        del self.project["world"]
+        extra = [
+            ("chamonix", "Chamonix", 6.8694, 45.9237),
+            ("zermatt", "Zermatt", 7.7491, 46.0207),
+            ("interlaken", "Interlaken", 7.8632, 46.6863),
+            ("bled", "Bled", 14.1146, 46.3683),
+        ]
+        for pid, name, lon, lat in extra:
+            self.project["places"].append(
+                {"id": pid, "name": name, "country": "CH", "longitude": lon, "latitude": lat}
+            )
+            self.project["visits"].append(
+                {**self.project["visits"][0], "id": "visit-" + pid, "place_id": pid}
+            )
+            self.project["sequence"]["clips"].append(
+                {
+                    **self.project["sequence"]["clips"][0],
+                    "id": "clip-" + pid,
+                    "visit_id": "visit-" + pid,
+                }
+            )
+        plan = compile_scene(self.project, self.preset)
+        regions = plan["focus_regions"]
+        self.assertEqual(sorted(i for r in regions for i in r["stops"]), list(range(10)))
+        for a in regions:
+            for b in regions:
+                if a is not b:
+                    w1, s1, e1, n1 = a["bounds"]
+                    w2, s2, e2, n2 = b["bounds"]
+                    self.assertFalse(w1 < e2 and w2 < e1 and s1 < n2 and s2 < n1)
+        for stop in plan["stops"]:
+            (owner,) = [r for r in regions if stop["id"] in r["place_ids"]]
+            w, s, e, n = owner["bounds"]
+            self.assertTrue(w < stop["lon"] < e and s < stop["lat"] < n)
+
+    def test_places_outside_the_terrain_are_rejected(self):
+        del self.project["world"]
+        self.project["places"][0]["longitude"] = 2.35
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            compile_scene(self.project, self.preset)
+
+    def test_routes_reuse_bundled_roads_and_fall_back_to_direct_lines(self):
+        import tempfile
+
+        from terra_cantata.geography.routes import resolve_routes
+
+        plan = compile_scene(self.project, self.preset)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            store = root / "assets/production-v11"
+            store.mkdir(parents=True)
+            bundled = ROOT / "data/alps/production-v11"
+            for f in bundled.glob("road*.json"):
+                (store / f.name).write_bytes(f.read_bytes())
+            (store / "route-sources.json").write_bytes(
+                (bundled / "route-sources.json").read_bytes()
+            )
+            legs = resolve_routes(root, plan["stops"], root / "assets/itineraries/x")
+            self.assertEqual({leg["source"] for leg in legs}, {"osrm_bundled"})
+            self.assertEqual(
+                (root / "assets/itineraries/x/road-0.json").read_bytes(),
+                (bundled / "road-0.json").read_bytes(),
+            )
+            moved = copy.deepcopy(plan["stops"])
+            moved[1]["lon"] += 0.5
+            legs = resolve_routes(root, moved, root / "assets/itineraries/y")
+            self.assertEqual(
+                [leg["source"] for leg in legs][:3], ["direct", "direct", "osrm_bundled"]
+            )
+            road = json.loads((root / "assets/itineraries/y/road-0.json").read_text())
+            line = road["routes"][0]["geometry"]["coordinates"]
+            self.assertEqual(line[0], [moved[0]["lon"], moved[0]["lat"]])
+            self.assertAlmostEqual(line[-1][0], moved[1]["lon"], places=5)
 
     def test_all_four_seasons_and_continuous_interpolation(self):
         for season, state in STATES.items():

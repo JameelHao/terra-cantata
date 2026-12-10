@@ -142,7 +142,7 @@ def check_intake(report):
         if photo["place_id"] is not None and photo["place_id"] not in places:
             problems.append(f"{photo['id']}: unknown place {photo['place_id']}")
         recognition = photo["recognition"]
-        if recognition and recognition["backend"] == "cloud-vlm" and not consent:
+        if recognition and recognition["backend"] in ("cloud-vlm", "agent") and not consent:
             problems.append(f"{photo['id']}: sent to a hosted model without recognizer_consent")
         if recognition and report["options"]["recognizer"] == "none":
             problems.append(f"{photo['id']}: recognized although the recognizer is none")
