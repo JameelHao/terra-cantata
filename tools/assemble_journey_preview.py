@@ -214,11 +214,13 @@ class PreviewComposition:
             )
             opacity(image, self.art[index]["caption"], caption)
             image.alpha_composite(layers["in_front_of_content"])
-            image.alpha_composite(self.clouds.render(visit.cloud_motion, float(clock)))
+            motion = visit.cloud_motion
+            if motion is not None:
+                image.alpha_composite(self.clouds.render(motion, float(clock)))
             record.update(
                 photo_opacity=amount,
-                cloud_banks_2d=len(visit.cloud_motion.screen(float(clock))),
-                cloud_phase=visit.cloud_motion.phase(float(clock)),
+                cloud_banks_2d=len(motion.screen(float(clock))) if motion else 0,
+                cloud_phase=motion.phase(float(clock)) if motion else None,
                 content_ready=weather.content_ready,
             )
         else:

@@ -257,7 +257,7 @@ def main():
                 "art": art,
                 "card_spec": str(card_path),
                 "capture": capture,
-                "cloud_motion": asdict(visit.cloud_motion),
+                "cloud_motion": asdict(visit.cloud_motion) if visit.cloud_motion else None,
             }
         )
         date["cues"].append(

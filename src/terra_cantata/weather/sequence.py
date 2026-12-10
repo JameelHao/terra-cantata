@@ -8,6 +8,14 @@ from .cloud_choreography import CloudChoreography
 from .cloud_passage import smooth
 from .composition import seconds
 
+# Clear skies never get a cloud curtain: the camera simply lands in the light.
+CLEAR_SKIES = ("sunny", "partly_cloudy")
+
+
+def uses_cloud_curtain(weather, recipe_id):
+    """A curtain marks a real arrival into cloud, never clear or unchanged weather."""
+    return weather not in CLEAR_SKIES and recipe_id != "continue"
+
 
 @dataclass(frozen=True)
 class Visit:
@@ -52,7 +60,11 @@ class Visit:
             if self.cloud_motion is not None and effect.role == "cloud_veil":
                 continue  # The spatial cloud controller owns the curtain.
             amount = fade * (world_in if effect.space == "world_3d" else screen_in)
-            if self.cloud_motion is not None and effect.role == "terrain_clouds":
+            if (
+                self.cloud_motion is not None
+                and self.cloud_motion.exit_at is not None
+                and effect.role == "terrain_clouds"
+            ):
                 # Position and formation control the cloud reveal and exit;
                 # do not fade the entire bank away during departure.
                 amount = float(lead <= t < self.departure)
@@ -85,6 +97,12 @@ class Journey:
         return visit.source_time(t) if visit else t
 
 
+def compile_plan(library, previous, weather, start, seed, disabled=()):
+    if previous:
+        return library.compile(previous, weather, at=start, seed=seed, disabled=disabled)
+    return library.compile_entry(weather, at=start, seed=seed, disabled=disabled)
+
+
 def compile_journey(
     baseline, stops, library, *, fps=24, hold_seconds=6.4, seed=2026, cloud_choreography=False
 ):
@@ -99,28 +117,39 @@ def compile_journey(
     cursor = tick(baseline["clips"][stops[0]["clip_id"]]["travel_start"])
     visits = []
     previous = None
-    for stop in stops:
+    for index, stop in enumerate(stops):
         cue = baseline["clips"][stop["clip_id"]]
         a, b, c = (tick(cue[key]) for key in ("travel_start", "arrival", "clip_end"))
         arrival = cursor + b - a
         departure = arrival + tick(hold_seconds)
         start = arrival + tick(0.35)
-        plan = (
-            library.compile(previous, stop["weather"], at=start, seed=seed)
-            if previous
-            else library.compile_entry(stop["weather"], at=start, seed=seed)
-        )
+        weather = stop["weather"]
+        plan = compile_plan(library, previous, weather, start, seed)
+        if cloud_choreography and weather in CLEAR_SKIES:
+            # Drop the recipe's 2D cloud veil too, when another 2D lead remains.
+            veils = {
+                p.component.instance_id
+                for p in plan.pulses
+                if p.component.effect.role == "cloud_veil"
+            }
+            if veils:
+                try:
+                    plan = compile_plan(library, previous, weather, start, seed, veils)
+                except ValueError:
+                    pass
         photo_open = max(start + plan.content_open, arrival + tick(1.25))
         motion = None
-        if cloud_choreography:
-            kind = stop.get(
-                "cloud_motion",
-                "part" if stop["weather"] in ("sunny", "partly_cloudy") else "gather",
-            )
+        if cloud_choreography and uses_cloud_curtain(weather, plan.recipe_id):
+            following = stops[index + 1]["weather"] if index + 1 < len(stops) else None
             motion = CloudChoreography(
                 start=float(start),
-                kind=kind,
-                exit_at=float(departure - tick(1.7)),
+                kind=stop.get("cloud_motion") or "gather",
+                # Close the curtain only when the next stop's weather differs.
+                exit_at=(
+                    float(departure - tick(1.7))
+                    if following is not None and following != weather
+                    else None
+                ),
                 seed=seed,
                 world_delay=max(0.72, float(plan.lead_end)),
             )

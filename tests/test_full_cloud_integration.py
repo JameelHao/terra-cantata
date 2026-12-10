@@ -91,6 +91,8 @@ class FullCloudIntegrationTests(unittest.TestCase):
     def test_arrival_cue_waits_for_flight_and_photo_waits_for_both_cloud_layers(self):
         for visit in self.journey.visits:
             cue = visit.cloud_motion
+            if cue is None:
+                continue
             self.assertGreater(cue.start, float(visit.arrival))
             self.assertFalse(cue.screen(float(visit.arrival)))
             self.assertFalse(any(p.active for p in cue.world(float(visit.arrival))))
@@ -101,7 +103,8 @@ class FullCloudIntegrationTests(unittest.TestCase):
             self.assertFalse(any(e.space == "world_3d" for e in before.active_effects))
             self.assertFalse(visit.weather_frame(visit.departure).active_effects)
             self.assertFalse(cue.screen(float(visit.departure)))
-            self.assertFalse(any(p.active for p in cue.world(float(visit.departure))))
+            if cue.exit_at is not None:
+                self.assertFalse(any(p.active for p in cue.world(float(visit.departure))))
 
     def test_overcast_arrivals_do_not_fabricate_sunshine_or_weather_changes(self):
         for visit in self.journey.visits[:3]:
@@ -111,7 +114,33 @@ class FullCloudIntegrationTests(unittest.TestCase):
         for visit in self.journey.visits[1:3]:
             self.assertEqual(visit.plan.recipe_id, "continue")
             self.assertFalse(visit.plan.pulses)
-            self.assertTrue(visit.cloud_motion.screen(visit.cloud_motion.start + 0.5))
+            # Unchanged weather continues; it does not replay a cloud curtain.
+            self.assertIsNone(visit.cloud_motion)
+
+    def test_curtains_only_mark_real_arrivals_into_cloud(self):
+        curtains = {v.place: v.cloud_motion for v in self.journey.visits if v.cloud_motion}
+        self.assertEqual(set(curtains), {"Como", "Neuschwanstein"})
+        # Como's next stop is also overcast: no closing curtain on departure.
+        self.assertIsNone(curtains["Como"].exit_at)
+        self.assertIsNotNone(curtains["Neuschwanstein"].exit_at)
+        for visit in self.journey.visits[4:]:
+            for f in range(round(visit.arrival * 24), round(visit.departure * 24)):
+                roles = {e.role for e in visit.weather_frame(Fraction(f, 24)).active_effects}
+                self.assertNotIn("cloud_veil", roles)
+
+    def test_clouds_without_a_closing_curtain_fade_out_instead_of_popping(self):
+        visit = self.journey.visits[0]
+        strengths = [
+            sum(
+                e.strength
+                for e in visit.weather_frame(Fraction(f, 24)).active_effects
+                if e.role == "terrain_clouds"
+            )
+            for f in range(round(visit.photo_fade * 24), round(visit.departure * 24) + 1)
+        ]
+        self.assertGreater(strengths[0], 0.5)
+        self.assertEqual(strengths[-1], 0)
+        self.assertTrue(all(abs(a - b) < 0.25 for a, b in zip(strengths, strengths[1:])))
 
     def test_native_job_schedule_matches_movie_clock_and_excludes_flights(self):
         jobs = list(requests(self.spec, self.library))
@@ -120,7 +149,8 @@ class FullCloudIntegrationTests(unittest.TestCase):
         for key, anchor, source, frame, motion, clock in jobs:
             visit = self.journey.active(clock)
             self.assertGreaterEqual(clock, visit.arrival)
-            self.assertGreaterEqual(float(clock) + 1e-9, motion.world_start)
+            if motion is not None:
+                self.assertGreaterEqual(float(clock) + 1e-9, motion.world_start)
             self.assertEqual(clock, Fraction(int(key.split("_")[1]), 24))
             self.assertEqual(source, round(self.journey.source_time(clock) * 24) + 1)
             self.assertEqual(anchor, visit.id.removeprefix("clip-"))

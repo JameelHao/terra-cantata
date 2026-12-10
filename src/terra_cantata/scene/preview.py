@@ -109,7 +109,8 @@ def three_stop_cut(journey, *, profile="review"):
             clear_end = visit.photo_fade
             if visit.cloud_motion:
                 clear_start = max(clear_start, seconds(visit.cloud_motion.start) + seconds("3.4"))
-                clear_end = min(clear_end, seconds(visit.cloud_motion.exit_at))
+                if visit.cloud_motion.exit_at is not None:
+                    clear_end = min(clear_end, seconds(visit.cloud_motion.exit_at))
             if clear_end <= clear_start:
                 raise ValueError("No unobscured source photo interval")
             entries.extend(

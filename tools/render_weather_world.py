@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import sys
 import time
 from fractions import Fraction
@@ -208,8 +209,27 @@ def main():
         resolution=spec["world_pass_resolution"],
         samples=spec["world_pass_samples"],
     )
+    # Frames are also stored by what Blender is asked to draw, so a changed
+    # choreography only re-renders the frames whose native scene changed.
+    store = args.spec.parent / "world" / "frame-store"
+    store.mkdir(parents=True, exist_ok=True)
+    scene_inputs = {
+        "blender": bpy.app.version_string,
+        "source_blend_sha256": spec["source_blend_sha256"],
+        "resolution": spec["world_pass_resolution"],
+        "samples": spec["world_pass_samples"],
+        **{
+            str(f.relative_to(ROOT)): digest(f)
+            for f in (
+                Path(__file__),
+                ROOT / "src/terra_cantata/adapters/blender/weather.py",
+                ROOT / "src/terra_cantata/adapters/blender/cloud_geometry.py",
+            )
+        },
+    }
     begun = time.monotonic()
     done = 0
+    reused = 0
     for key, anchor, source_frame, frame, motion, clock in selected:
         path = out / (key + ".png")
         cached = report["rendered"].get(key)
@@ -217,11 +237,35 @@ def main():
             continue
         renderer.begin(anchor, source_frame)
         actors = renderer.apply(frame, cloud_motion=motion)
-        bpy.context.scene.render.filepath = str(path)
+        content_key = hashlib.sha256(
+            json.dumps(
+                {
+                    **scene_inputs,
+                    "anchor": anchor,
+                    "source_frame": source_frame,
+                    "actors": actors,
+                    "sun": [renderer.sun.data.energy, renderer.sun.data.angle],
+                },
+                sort_keys=True,
+                default=repr,
+            ).encode()
+        ).hexdigest()
+        stored = store / (content_key + ".png")
         start = time.monotonic()
-        bpy.ops.render.render(write_still=True)
+        hit = stored.exists()
+        if hit:
+            path.unlink(missing_ok=True)
+            os.link(stored, path)
+            reused += 1
+        else:
+            bpy.context.scene.render.filepath = str(path)
+            bpy.ops.render.render(write_still=True)
+            stored.unlink(missing_ok=True)
+            os.link(path, stored)
         report["rendered"][key] = {
             "sha256": digest(path),
+            "content_key": content_key,
+            "reused": hit,
             "seconds": round(time.monotonic() - start, 3),
             "source_frame": source_frame,
             "anchor": anchor,
@@ -237,6 +281,8 @@ def main():
                 "WEATHER_PROGRESS",
                 len(report["rendered"]),
                 len(keys),
+                "reused",
+                reused,
                 "elapsed",
                 round(time.monotonic() - begun),
                 key,

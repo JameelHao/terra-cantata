@@ -157,7 +157,7 @@ def main():
                 assert not any("rain_volume" in r["world_roles"] for r in local)
                 if v["weather"] == "overcast":
                     assert not any("sunbeams" in r["screen_roles"] for r in held)
-                if spec.get("cloud_choreography"):
+                if spec.get("cloud_choreography") and v["cloud_motion"]:
                     motion = v["cloud_motion"]
                     start = motion["start"]
                     world_start = start + motion["world_delay"]

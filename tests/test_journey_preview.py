@@ -82,7 +82,8 @@ class PreviewTests(unittest.TestCase):
                     last_clock = clock
                     if part.phase == "photo":
                         self.assertGreater(visit.photo_opacity(clock), 0.99)
-                        self.assertFalse(visit.cloud_motion.screen(float(clock)))
+                        if visit.cloud_motion is not None:
+                            self.assertFalse(visit.cloud_motion.screen(float(clock)))
                         self.assertIn(
                             "terrain_clouds",
                             {e.role for e in visit.weather_frame(clock).active_effects},
