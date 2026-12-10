@@ -144,7 +144,10 @@ def main():
         *(ROOT / "src/terra_cantata/adapters/blender").glob("world*.py"),
         *(ROOT / "src/terra_cantata/geography").glob("*.py"),
         *(ROOT / "src/terra_cantata/atmosphere").glob("*.py"),
-        *(ROOT / "src/terra_cantata/scene").glob("*.py"),
+        # Only the scene plan shapes the world. The preview cut is editorial
+        # timing; listing it would re-render the whole base for a preview fix.
+        ROOT / "src/terra_cantata/scene/__init__.py",
+        ROOT / "src/terra_cantata/scene/plan.py",
     ]
     provenance = {
         "inputs": digest(args.inputs),
