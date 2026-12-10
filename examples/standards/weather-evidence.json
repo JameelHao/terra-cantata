@@ -1,32 +1,33 @@
 {
   "schema_version": "weather-evidence/1",
   "generated_at": "2026-12-10T09:00:00Z",
-  "intake_sha256": "0e16e3c4a3344485aab3d31e8047280e405976dd0193a78a6515cbded0d9b3c8",
+  "intake_sha256": "c2b56db0f69e3c17c5e0a69b0c98db47b2c02686658e137494d3825a869bf443",
   "provider": {
-    "id": "open-meteo-archive",
-    "model": "ecmwf_ifs",
-    "license": "CC BY 4.0 (free tier non-commercial)",
-    "commercial_use": "requires_plan"
+    "id": "copernicus-era5",
+    "model": "era5-hourly-single-levels",
+    "license": "Copernicus licence (free, attribution required)",
+    "commercial_use": "allowed"
   },
   "visits": [
     {
-      "visit_id": "innsbruck-20251110",
+      "visit_id": "innsbruck-20251004",
       "place_id": "innsbruck",
-      "date": "2025-11-10",
+      "date": "2025-10-04",
       "destination_timezone": "Europe/Vienna",
       "photo_id": "photo-cb8b073896f3",
       "sample": {
         "selection": "capture_hour",
+        "classification": "era5_cloud_precip_v1",
         "request_sha256": "a8956ac1972b2ca5b363b3a966891fb2db6f76c838c3af000fd0eeb1afa42a82",
         "response_sha256": "1483e569c25009b8a7c310e490eab56eb17b295e8dbac034692bfe8bfe886056",
-        "grid_longitude": 11.4,
-        "grid_latitude": 47.3,
-        "interval_start_utc": "2025-11-10T09:00:00+00:00",
-        "interval_end_utc": "2025-11-10T10:00:00+00:00",
-        "weather_code": 3,
-        "cloud_cover": 96.0,
+        "grid_longitude": 11.5,
+        "grid_latitude": 47.25,
+        "interval_start_utc": "2025-10-04T07:00:00+00:00",
+        "interval_end_utc": "2025-10-04T08:00:00+00:00",
+        "weather_code": null,
+        "cloud_cover": 88.0,
         "precipitation_mm": 0.0,
-        "snowfall_cm": 0.0,
+        "snowfall_water_mm": 0.0,
         "candidate_condition": "overcast"
       },
       "condition": "overcast",
@@ -37,27 +38,28 @@
       "render_allowed": true
     },
     {
-      "visit_id": "bolzano-20251112",
+      "visit_id": "bolzano-20251004",
       "place_id": "bolzano",
-      "date": "2025-11-12",
+      "date": "2025-10-04",
       "destination_timezone": "Europe/Rome",
-      "photo_id": "photo-465032d61cda",
+      "photo_id": "photo-f43dddea294f",
       "sample": {
         "selection": "capture_hour",
+        "classification": "era5_cloud_precip_v1",
         "request_sha256": "12f9971f520063b8955b86507c3bdadcd37efa562bd1eeb32f4c62ac2f9f9871",
         "response_sha256": "93f63d557c06363f9d6f7105c834ac77c8422721016c1641adb1014fbdca1320",
-        "grid_longitude": 11.35,
+        "grid_longitude": 11.25,
         "grid_latitude": 46.5,
-        "interval_start_utc": "2025-11-12T10:00:00+00:00",
-        "interval_end_utc": "2025-11-12T11:00:00+00:00",
-        "weather_code": 2,
-        "cloud_cover": 41.0,
+        "interval_start_utc": "2025-10-05T08:00:00+00:00",
+        "interval_end_utc": "2025-10-05T09:00:00+00:00",
+        "weather_code": null,
+        "cloud_cover": 45.0,
         "precipitation_mm": 0.0,
-        "snowfall_cm": 0.0,
+        "snowfall_water_mm": 0.0,
         "candidate_condition": "partly_cloudy"
       },
       "condition": "sunny",
-      "basis": "user_confirmed",
+      "basis": "photo_model_inference",
       "excluded_conditions": [],
       "evidence_disagreement": true,
       "status": "resolved",
@@ -68,8 +70,8 @@
     {
       "code": "evidence_disagreement",
       "severity": "warning",
-      "subject": "bolzano-20251112",
-      "message": "User confirmed sunny; the model hour reports partly cloudy. The user's condition is used."
+      "subject": "bolzano-20251004",
+      "message": "The photo shows a clear sky; the reanalysis grid cell reports partly cloudy. The photo is used."
     }
   ]
 }

@@ -14,6 +14,7 @@ from terra_cantata.standards import (
     check_intake,
     check_job,
     check_weather,
+    era5_condition,
     schema,
 )
 
@@ -60,7 +61,7 @@ class StandardExamplesTest(unittest.TestCase):
             return set(re.findall(r"`([a-z_]+)`", section))
 
         self.assertEqual(
-            documented("### 2.6 Intake issue codes"),
+            documented("### 2.7 Intake issue codes"),
             set(schema("intake-report")["$defs"]["issue"]["properties"]["code"]["enum"]),
         )
         self.assertEqual(
@@ -83,23 +84,59 @@ class StandardExamplesTest(unittest.TestCase):
 
     def test_intake_rejects_broken_references(self):
         report = copy.deepcopy(self.intake)
-        report["visits"][0]["photo_ids"].append(report["visits"][1]["photo_ids"][0])
         report["visits"][1]["representative_photo_id"] = report["visits"][0]["photo_ids"][0]
+        report["segments"][2]["photo_ids"].append(report["photos"][0]["id"])
         problems = self.violation(check_intake, report)
-        self.assertIn("belongs to", problems)
-        self.assertIn("placed elsewhere", problems)
         self.assertIn("representative photo is not one of its photos", problems)
+        self.assertIn("in segment-1 and segment-3", problems)
 
     def test_intake_rejects_inconsistent_photo_records(self):
         report = copy.deepcopy(self.intake)
-        photo = report["photos"][2]
-        photo["status"] = "resolved"  # time_neighbour placement must stay under review
         report["photos"][0]["orientation"] = "portrait"
         report["photos"][1]["id"] = "photo-000000000000"
+        report["photos"][2]["recognition"]["candidates"].reverse()
         problems = self.violation(check_intake, report)
-        self.assertIn("time_neighbour placement needs review", problems)
         self.assertIn("orientation contradicts", problems)
         self.assertIn("id must be photo-", problems)
+        self.assertIn("ordered by confidence", problems)
+
+    def test_place_sources_need_their_evidence(self):
+        report = copy.deepcopy(self.intake)
+        report["segments"][1]["status"] = "resolved"  # a visual vote must stay under review
+        report["photos"][0]["recognition"]["candidates"][0]["confidence"] = 0.7
+        report["photos"][4]["gps"] = None
+        problems = self.violation(check_intake, report)
+        self.assertIn("segment-2: a visual_vote placement needs review", problems)
+        self.assertIn("segment-1: visual_landmark requires a landmark of innsbruck", problems)
+        self.assertIn("segment-3: gps_cluster requires a photo with GPS", problems)
+
+    def test_hosted_recognition_requires_consent(self):
+        report = copy.deepcopy(self.intake)
+        report["photos"][0]["recognition"]["backend"] = "cloud-vlm"
+        self.assertIn("without recognizer_consent", self.violation(check_intake, report))
+        report["options"]["recognizer_consent"] = True
+        check_intake(report)
+
+    def test_visits_are_maximal_runs_of_segments(self):
+        report = copy.deepcopy(self.intake)
+        # Splitting Bolzano's two consecutive days into two visits is not allowed.
+        bolzano = report["visits"][1]
+        second = dict(
+            bolzano,
+            id="bolzano-20251005",
+            date="2025-10-05",
+            start="2025-10-05T10:30:00+02:00",
+            photo_ids=bolzano["photo_ids"][2:],
+            representative_photo_id=bolzano["photo_ids"][2],
+        )
+        bolzano.update(
+            photo_ids=bolzano["photo_ids"][:2],
+            end="2025-10-04T15:00:00+02:00",
+            representative_photo_id=bolzano["photo_ids"][0],
+        )
+        report["visits"].append(second)
+        report["visit_order"].append(second["id"])
+        self.assertIn("maximal runs", self.violation(check_intake, report))
 
     def test_intake_rejects_unordered_visits_and_bad_ids(self):
         report = copy.deepcopy(self.intake)
@@ -109,7 +146,10 @@ class StandardExamplesTest(unittest.TestCase):
         report = copy.deepcopy(self.intake)
         report["visits"][0]["id"] = "innsbruck-first"
         report["visit_order"][0] = "innsbruck-first"
-        self.assertIn("id must be innsbruck-20251110", self.violation(check_intake, report))
+        self.assertIn("id must be innsbruck-20251004", self.violation(check_intake, report))
+        report = copy.deepcopy(self.intake)
+        report["segments"][0]["id"] = "segment-9"
+        self.assertIn("numbered segment-1", self.violation(check_intake, report))
 
     def test_intake_rejects_places_outside_region(self):
         report = copy.deepcopy(self.intake)
@@ -138,8 +178,33 @@ class StandardExamplesTest(unittest.TestCase):
             "intake_sha256 does not match",
             self.violation(check_weather, evidence, self.intake, b"other bytes"),
         )
-        evidence["visits"][0]["date"] = "2025-11-11"
+        evidence["visits"][0]["date"] = "2025-10-05"
         self.assertIn("date differs", self.violation(check_weather, evidence, self.intake))
+
+    def test_weather_candidate_follows_its_classification(self):
+        evidence = copy.deepcopy(self.weather)
+        evidence["visits"][0]["sample"]["cloud_cover"] = 10.0  # 1 okta: sunny, not overcast
+        evidence["visits"][1]["sample"]["weather_code"] = 3
+        problems = self.violation(check_weather, evidence, self.intake)
+        self.assertIn("candidate_condition must be sunny under era5_cloud_precip_v1", problems)
+        self.assertIn("ERA5 samples carry no weather code", problems)
+
+    def test_era5_classification_thresholds(self):
+        self.assertEqual(era5_condition(25.0, 0.0, 0.0), "sunny")  # 2 oktas
+        self.assertEqual(era5_condition(31.25, 0.0, 0.0), "partly_cloudy")  # 2.5 rounds up
+        self.assertEqual(era5_condition(68.75, 0.0, 0.0), "overcast")  # 5.5 rounds up
+        self.assertEqual(era5_condition(100.0, 0.19, None), "overcast")
+        self.assertEqual(era5_condition(0.0, 0.2, None), "rain")
+        self.assertEqual(era5_condition(0.0, 0.5, 0.1), "snow")
+        self.assertIsNone(era5_condition(None, 0.0, 0.0))
+
+    def test_only_free_commercial_providers_claim_commercial_use(self):
+        evidence = copy.deepcopy(self.weather)
+        evidence["provider"]["id"] = "open-meteo-archive"
+        self.assertIn(
+            "commercial_use must be requires_plan",
+            self.violation(check_weather, evidence, self.intake),
+        )
 
     def test_job_paths_and_frames(self):
         job = copy.deepcopy(self.job)

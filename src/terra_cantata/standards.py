@@ -12,6 +12,8 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
+from terra_cantata.weather.history import wmo_condition
+
 CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
 STAGES = ("intake", "weather", "direct", "world", "render", "assemble", "verify")
 CONDITIONS = ("sunny", "partly_cloudy", "overcast", "rain", "snow")
@@ -48,6 +50,78 @@ def _unique(items, key, label, problems):
     return seen
 
 
+LANDMARK_CONFIDENCE = 0.85
+MAX_RECOGNIZED_PER_SEGMENT = 3
+
+
+def _check_segments(report, photos, places, segments):
+    """Segments (2.3), place sources (2.5) and visits as runs of segments (2.6)."""
+    problems = []
+    ordered = sorted(segments.values(), key=lambda s: s["start"])
+    if [s["id"] for s in ordered] != [f"segment-{n}" for n in range(1, len(ordered) + 1)]:
+        problems.append("segments must be numbered segment-1, segment-2, ... by start time")
+    seen = {}
+    for segment in ordered:
+        sid, place, basis = segment["id"], segment["place_id"], segment["place_basis"]
+        members = []
+        for photo_id in segment["photo_ids"]:
+            photo = photos.get(photo_id)
+            if photo is None:
+                problems.append(f"{sid}: unknown photo {photo_id}")
+                continue
+            if photo_id in seen:
+                problems.append(f"{photo_id}: in {seen[photo_id]} and {sid}")
+            seen[photo_id] = sid
+            members.append(photo)
+            if photo["segment_id"] != sid or photo["place_id"] != place:
+                problems.append(f"{photo_id}: segment_id and place_id must match {sid}")
+        if place is not None and place not in places:
+            problems.append(f"{sid}: unknown place {place}")
+        if (place is None) != (basis == "none"):
+            problems.append(f"{sid}: place_basis must be none exactly when place_id is null")
+        if basis in ("visual_vote", "segment_neighbour") and segment["status"] == "resolved":
+            problems.append(f"{sid}: a {basis} placement needs review")
+        if basis == "gps_cluster" and not any(p["gps"] for p in members):
+            problems.append(f"{sid}: gps_cluster requires a photo with GPS")
+        candidates = [
+            c for p in members if p["recognition"] for c in p["recognition"]["candidates"]
+        ]
+        if basis == "visual_landmark" and not any(
+            c["kind"] == "landmark"
+            and c["confidence"] >= LANDMARK_CONFIDENCE
+            and places.get(place, {}).get("name") == c["locality"]
+            for c in candidates
+        ):
+            problems.append(f"{sid}: visual_landmark requires a landmark of {place} at >= 0.85")
+        if basis in ("visual_landmark", "visual_vote") and not candidates:
+            problems.append(f"{sid}: a visual placement requires recognition results")
+        if sum(1 for p in members if p["recognition"]) > MAX_RECOGNIZED_PER_SEGMENT:
+            problems.append(f"{sid}: at most {MAX_RECOGNIZED_PER_SEGMENT} photos are recognized")
+        if segment["start"] > segment["end"]:
+            problems.append(f"{sid}: start is after end")
+    for photo in photos.values():
+        if photo["status"] != "excluded" and photo["id"] not in seen:
+            problems.append(f"{photo['id']}: usable photo belongs to no segment")
+        if photo["status"] == "excluded" and photo["segment_id"] is not None:
+            problems.append(f"{photo['id']}: excluded photo cannot be in a segment")
+
+    runs = []
+    for segment in ordered:
+        if segment["place_id"] is None:
+            continue
+        if runs and runs[-1][0] == segment["place_id"] and runs[-1][2] == segment["id"]:
+            runs[-1][1].extend(segment["photo_ids"])
+        else:
+            runs.append([segment["place_id"], list(segment["photo_ids"]), None])
+        index = ordered.index(segment)
+        runs[-1][2] = ordered[index + 1]["id"] if index + 1 < len(ordered) else None
+    expected = sorted((place, tuple(ids)) for place, ids, _ in runs)
+    actual = sorted((v["place_id"], tuple(v["photo_ids"])) for v in report["visits"])
+    if expected != actual:
+        problems.append("visits must be the maximal runs of consecutive segments with one place")
+    return problems
+
+
 def check_intake(report):
     """Rules of docs/standards.md section 2 beyond the schema."""
     validate_shape(report, "intake-report")
@@ -56,6 +130,8 @@ def check_intake(report):
     _unique(report["photos"], "sha256", "photo sha256", problems)
     places = _unique(report["places"], "id", "place id", problems)
     visits = _unique(report["visits"], "id", "visit id", problems)
+    segments = _unique(report["segments"], "id", "segment id", problems)
+    consent = report["options"]["recognizer_consent"]
 
     for photo in photos.values():
         if photo["id"] != "photo-" + photo["sha256"][:12]:
@@ -65,19 +141,22 @@ def check_intake(report):
             problems.append(f"{photo['id']}: orientation contradicts its dimensions")
         if photo["place_id"] is not None and photo["place_id"] not in places:
             problems.append(f"{photo['id']}: unknown place {photo['place_id']}")
-        if (photo["place_id"] is None) != (photo["place_basis"] == "none"):
-            problems.append(
-                f"{photo['id']}: place_basis must be none exactly when place_id is null"
-            )
-        if photo["place_basis"] == "gps_cluster" and photo["gps"] is None:
-            problems.append(f"{photo['id']}: gps_cluster requires a GPS position")
-        if photo["place_basis"] == "time_neighbour" and photo["status"] == "resolved":
-            problems.append(f"{photo['id']}: a time_neighbour placement needs review")
+        recognition = photo["recognition"]
+        if recognition and recognition["backend"] == "cloud-vlm" and not consent:
+            problems.append(f"{photo['id']}: sent to a hosted model without recognizer_consent")
+        if recognition and report["options"]["recognizer"] == "none":
+            problems.append(f"{photo['id']}: recognized although the recognizer is none")
+        if recognition:
+            confidences = [c["confidence"] for c in recognition["candidates"]]
+            if confidences != sorted(confidences, reverse=True):
+                problems.append(f"{photo['id']}: candidates must be ordered by confidence")
         captured = photo["captured"]
         if captured is None and photo["status"] != "excluded":
             problems.append(f"{photo['id']}: a photo without capture time must be excluded")
         if captured and (captured["basis"] == "wall_time_only") != (captured["instant"] is None):
             problems.append(f"{photo['id']}: instant must be null exactly for wall_time_only")
+
+    problems += _check_segments(report, photos, places, segments)
 
     member_of = {}
     for visit in visits.values():
@@ -132,13 +211,36 @@ def check_intake(report):
         ):
             problems.append(f"{place['id']}: outside the report region")
 
-    subjects = set(photos) | set(places) | set(visits)
+    subjects = set(photos) | set(places) | set(visits) | set(segments)
     for issue in report["issues"]:
         if issue["subject"] not in subjects:
             problems.append(f"Issue {issue['code']} refers to unknown {issue['subject']}")
     if problems:
         raise StandardViolation(problems)
     return {"photos": len(photos), "places": len(places), "visits": len(visits)}
+
+
+PROVIDER_COMMERCIAL_USE = {"copernicus-era5": "allowed", "open-meteo-archive": "requires_plan"}
+
+
+def era5_condition(cloud_cover, precipitation_mm, snowfall_water_mm):
+    """Classification era5_cloud_precip_v1 (docs/standards.md 3.3)."""
+    if snowfall_water_mm is not None and snowfall_water_mm >= 0.1:
+        return "snow"
+    if precipitation_mm is not None and precipitation_mm >= 0.2:
+        return "rain"
+    if cloud_cover is None:
+        return None
+    oktas = int(cloud_cover / 100 * 8 + 0.5)
+    return "sunny" if oktas <= 2 else "partly_cloudy" if oktas <= 5 else "overcast"
+
+
+def sample_condition(sample):
+    if sample["classification"] == "era5_cloud_precip_v1":
+        return era5_condition(
+            sample["cloud_cover"], sample["precipitation_mm"], sample["snowfall_water_mm"]
+        )
+    return wmo_condition(sample["weather_code"])
 
 
 def check_weather(evidence, intake, intake_bytes=None):
@@ -148,6 +250,12 @@ def check_weather(evidence, intake, intake_bytes=None):
     if intake_bytes is not None:
         if evidence["intake_sha256"] != hashlib.sha256(intake_bytes).hexdigest():
             problems.append("intake_sha256 does not match the intake report")
+    provider = evidence["provider"]
+    if provider["commercial_use"] != PROVIDER_COMMERCIAL_USE[provider["id"]]:
+        problems.append(
+            f"provider {provider['id']}: commercial_use must be "
+            f"{PROVIDER_COMMERCIAL_USE[provider['id']]}"
+        )
     visits = {visit["id"]: visit for visit in intake["visits"]}
     places = {place["id"]: place for place in intake["places"]}
     records = _unique(evidence["visits"], "visit_id", "weather visit", problems)
@@ -189,6 +297,13 @@ def check_weather(evidence, intake, intake_bytes=None):
             end = datetime.fromisoformat(sample["interval_end_utc"])
             if not start < end:
                 problems.append(f"{visit_id}: sample interval is empty")
+            if sample["candidate_condition"] != sample_condition(sample):
+                problems.append(
+                    f"{visit_id}: candidate_condition must be {sample_condition(sample)} "
+                    f"under {sample['classification']}"
+                )
+            if sample["classification"] == "era5_cloud_precip_v1" and sample["weather_code"]:
+                problems.append(f"{visit_id}: ERA5 samples carry no weather code")
     for issue in evidence["issues"]:
         if issue["subject"] not in records:
             problems.append(f"Issue {issue['code']} refers to unknown {issue['subject']}")

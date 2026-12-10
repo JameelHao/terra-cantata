@@ -4,137 +4,674 @@
   "description": "Photographs grouped into places and visits. See docs/standards.md section 2.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "generated_at", "options", "photos", "places", "visits", "visit_order", "region", "issues"],
+  "required": [
+    "schema_version",
+    "generated_at",
+    "options",
+    "photos",
+    "segments",
+    "places",
+    "visits",
+    "visit_order",
+    "region",
+    "issues"
+  ],
   "properties": {
-    "schema_version": {"const": "intake-report/1"},
-    "generated_at": {"type": "string", "format": "date-time"},
+    "schema_version": {
+      "const": "intake-report/1"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
     "options": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["camera_timezone", "place_radius_km", "visit_gap_hours", "min_long_side_px", "coverage"],
+      "required": [
+        "camera_timezone",
+        "transit_gap_hours",
+        "locality_snap_km",
+        "min_long_side_px",
+        "recognizer",
+        "recognizer_consent",
+        "coverage"
+      ],
       "properties": {
-        "camera_timezone": {"type": ["string", "null"], "minLength": 1},
-        "place_radius_km": {"type": "number", "exclusiveMinimum": 0},
-        "visit_gap_hours": {"type": "number", "exclusiveMinimum": 0},
-        "min_long_side_px": {"type": "integer", "minimum": 1},
-        "coverage": {"$ref": "#/$defs/id"}
+        "camera_timezone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "transit_gap_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "locality_snap_km": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "min_long_side_px": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "recognizer": {
+          "enum": [
+            "local-vlm",
+            "cloud-vlm",
+            "none"
+          ]
+        },
+        "recognizer_consent": {
+          "type": "boolean",
+          "description": "The user allowed photos to be sent to a hosted model."
+        },
+        "coverage": {
+          "$ref": "#/$defs/id"
+        }
       }
     },
-    "photos": {"type": "array", "items": {"$ref": "#/$defs/photo"}},
-    "places": {"type": "array", "items": {"$ref": "#/$defs/place"}},
-    "visits": {"type": "array", "items": {"$ref": "#/$defs/visit"}},
-    "visit_order": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true},
+    "photos": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/photo"
+      }
+    },
+    "places": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/place"
+      }
+    },
+    "visits": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/visit"
+      }
+    },
+    "visit_order": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
     "region": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["west", "south", "east", "north"],
+      "required": [
+        "west",
+        "south",
+        "east",
+        "north"
+      ],
       "properties": {
-        "west": {"type": "number", "minimum": -180, "maximum": 180},
-        "south": {"type": "number", "minimum": -90, "maximum": 90},
-        "east": {"type": "number", "minimum": -180, "maximum": 180},
-        "north": {"type": "number", "minimum": -90, "maximum": 90}
+        "west": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "south": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "east": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "north": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
       }
     },
-    "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}}
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/segment"
+      }
+    }
   },
   "$defs": {
-    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
-    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "status": {"enum": ["resolved", "needs_review", "excluded"]},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "resolved",
+        "needs_review",
+        "excluded"
+      ]
+    },
     "issue": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["code", "severity", "subject", "message"],
+      "required": [
+        "code",
+        "severity",
+        "subject",
+        "message"
+      ],
       "properties": {
         "code": {
           "enum": [
-            "unsupported_format", "unreadable_file", "duplicate_file", "missing_capture_time",
-            "capture_time_unresolved", "capture_time_ambiguous", "missing_gps",
-            "place_name_unresolved", "outside_coverage", "no_eligible_representative"
+            "unsupported_format",
+            "unreadable_file",
+            "duplicate_file",
+            "missing_capture_time",
+            "capture_time_unresolved",
+            "capture_time_ambiguous",
+            "camera_offset_inferred",
+            "missing_gps",
+            "recognition_low_confidence",
+            "place_unresolved",
+            "outside_coverage",
+            "no_eligible_representative"
           ]
         },
-        "severity": {"enum": ["info", "warning", "error"]},
-        "subject": {"$ref": "#/$defs/id"},
-        "message": {"type": "string", "minLength": 1}
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/id"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "captured": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["wall_time", "instant", "timezone", "basis"],
+      "required": [
+        "wall_time",
+        "instant",
+        "timezone",
+        "basis"
+      ],
       "properties": {
-        "wall_time": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"},
-        "instant": {"type": ["string", "null"], "format": "date-time"},
-        "timezone": {"type": ["string", "null"], "minLength": 1},
-        "basis": {"enum": ["EXIF.OffsetTimeOriginal", "gps_timezone", "provided_camera_timezone", "wall_time_only"]}
+        "wall_time": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+        },
+        "instant": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "timezone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "basis": {
+          "enum": [
+            "EXIF.OffsetTimeOriginal",
+            "gps_timezone",
+            "provided_camera_timezone",
+            "daylight_inferred_offset",
+            "wall_time_only"
+          ]
+        }
       }
     },
     "gps": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["longitude", "latitude", "altitude_m", "basis"],
+      "required": [
+        "longitude",
+        "latitude",
+        "altitude_m",
+        "basis"
+      ],
       "properties": {
-        "longitude": {"type": "number", "minimum": -180, "maximum": 180},
-        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
-        "altitude_m": {"type": ["number", "null"]},
-        "basis": {"const": "EXIF.GPS"}
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "altitude_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "basis": {
+          "const": "EXIF.GPS"
+        }
       }
     },
     "photo": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "sha256", "bytes", "format", "width", "height", "orientation", "camera", "captured", "gps", "place_id", "place_basis", "status"],
+      "required": [
+        "id",
+        "sha256",
+        "bytes",
+        "format",
+        "width",
+        "height",
+        "orientation",
+        "camera",
+        "captured",
+        "gps",
+        "recognition",
+        "segment_id",
+        "place_id",
+        "status"
+      ],
       "properties": {
-        "id": {"type": "string", "pattern": "^photo-[0-9a-f]{12}$"},
-        "sha256": {"$ref": "#/$defs/sha256"},
-        "bytes": {"type": "integer", "minimum": 1},
-        "format": {"enum": ["jpeg", "heic", "png", "other"]},
-        "width": {"type": "integer", "minimum": 1},
-        "height": {"type": "integer", "minimum": 1},
-        "orientation": {"enum": ["landscape", "portrait"]},
+        "id": {
+          "type": "string",
+          "pattern": "^photo-[0-9a-f]{12}$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "format": {
+          "enum": [
+            "jpeg",
+            "heic",
+            "png",
+            "other"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "orientation": {
+          "enum": [
+            "landscape",
+            "portrait"
+          ]
+        },
         "camera": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["make", "model"],
-          "properties": {"make": {"type": ["string", "null"]}, "model": {"type": ["string", "null"]}}
+          "required": [
+            "make",
+            "model"
+          ],
+          "properties": {
+            "make": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
         },
-        "captured": {"oneOf": [{"$ref": "#/$defs/captured"}, {"type": "null"}]},
-        "gps": {"oneOf": [{"$ref": "#/$defs/gps"}, {"type": "null"}]},
-        "place_id": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
-        "place_basis": {"enum": ["gps_cluster", "time_neighbour", "user_assigned", "none"]},
-        "status": {"$ref": "#/$defs/status"}
+        "captured": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/captured"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gps": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/gps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "place_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "segment_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/segmentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recognition": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/recognition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
       }
     },
     "place": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "country", "longitude", "latitude", "timezone", "name_basis", "status"],
+      "required": [
+        "id",
+        "name",
+        "country",
+        "longitude",
+        "latitude",
+        "timezone",
+        "name_basis",
+        "status"
+      ],
       "properties": {
-        "id": {"$ref": "#/$defs/id"},
-        "name": {"type": "string", "minLength": 1},
-        "country": {"type": ["string", "null"], "pattern": "^[A-Z]{2}$"},
-        "longitude": {"type": "number", "minimum": -180, "maximum": 180},
-        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
-        "timezone": {"type": "string", "minLength": 1},
-        "name_basis": {"enum": ["gazetteer_within_radius", "nearest_gazetteer_place", "coordinates", "user_named"]},
-        "status": {"$ref": "#/$defs/status"}
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "country": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]{2}$"
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_basis": {
+          "enum": [
+            "gazetteer_locality",
+            "coordinates",
+            "user_named"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
       }
     },
     "visit": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "place_id", "start", "end", "date", "date_precision", "photo_ids", "representative_photo_id", "representative_basis", "status"],
+      "required": [
+        "id",
+        "place_id",
+        "start",
+        "end",
+        "date",
+        "date_precision",
+        "photo_ids",
+        "representative_photo_id",
+        "representative_basis",
+        "status"
+      ],
       "properties": {
-        "id": {"$ref": "#/$defs/id"},
-        "place_id": {"$ref": "#/$defs/id"},
-        "start": {"type": "string", "minLength": 1},
-        "end": {"type": "string", "minLength": 1},
-        "date": {"type": ["string", "null"], "format": "date"},
-        "date_precision": {"enum": ["date", "unknown"]},
-        "photo_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^photo-[0-9a-f]{12}$"}},
-        "representative_photo_id": {"type": ["string", "null"], "pattern": "^photo-[0-9a-f]{12}$"},
-        "representative_basis": {"enum": ["intake_score_v1", "user_selected", "none"]},
-        "status": {"$ref": "#/$defs/status"}
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "place_id": {
+          "$ref": "#/$defs/id"
+        },
+        "start": {
+          "type": "string",
+          "minLength": 1
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "date_precision": {
+          "enum": [
+            "date",
+            "unknown"
+          ]
+        },
+        "photo_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^photo-[0-9a-f]{12}$"
+          }
+        },
+        "representative_photo_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^photo-[0-9a-f]{12}$"
+        },
+        "representative_basis": {
+          "enum": [
+            "intake_score_v1",
+            "user_selected",
+            "none"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
+      }
+    },
+    "segmentId": {
+      "type": "string",
+      "pattern": "^segment-[1-9][0-9]*$"
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "locality",
+        "country",
+        "longitude",
+        "latitude",
+        "confidence",
+        "kind",
+        "evidence"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locality": {
+          "type": "string",
+          "minLength": 1
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "kind": {
+          "enum": [
+            "landmark",
+            "townscape",
+            "landscape"
+          ]
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "recognition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend",
+        "model",
+        "prompt_version",
+        "candidates"
+      ],
+      "properties": {
+        "backend": {
+          "enum": [
+            "local-vlm",
+            "cloud-vlm"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt_version": {
+          "type": "string",
+          "pattern": "^[a-z0-9.-]+$"
+        },
+        "candidates": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/candidate"
+          }
+        }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "start",
+        "end",
+        "photo_ids",
+        "place_id",
+        "place_basis",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/segmentId"
+        },
+        "start": {
+          "type": "string",
+          "minLength": 1
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1
+        },
+        "photo_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^photo-[0-9a-f]{12}$"
+          }
+        },
+        "place_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "place_basis": {
+          "enum": [
+            "gps_cluster",
+            "visual_landmark",
+            "visual_vote",
+            "segment_neighbour",
+            "user_assigned",
+            "none"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
       }
     }
   }

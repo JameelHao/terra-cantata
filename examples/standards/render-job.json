@@ -19,7 +19,9 @@
   "profile": "draft",
   "frames": null,
   "options": {
-    "camera_timezone": "Europe/Vienna",
-    "weather_provider": "open-meteo-archive"
+    "camera_timezone": "Asia/Shanghai",
+    "recognizer": "local-vlm",
+    "recognizer_consent": false,
+    "weather_provider": "copernicus-era5"
   }
 }

@@ -2,10 +2,12 @@
   "schema_version": "intake-report/1",
   "generated_at": "2026-12-10T09:00:00Z",
   "options": {
-    "camera_timezone": "Europe/Vienna",
-    "place_radius_km": 15,
-    "visit_gap_hours": 72,
+    "camera_timezone": "Asia/Shanghai",
+    "transit_gap_hours": 2,
+    "locality_snap_km": 20,
     "min_long_side_px": 1600,
+    "recognizer": "local-vlm",
+    "recognizer_consent": false,
     "coverage": "alps-v1"
   },
   "photos": [
@@ -22,19 +24,31 @@
         "model": "X100"
       },
       "captured": {
-        "wall_time": "2025-11-10T10:12:00",
-        "instant": "2025-11-10T10:12:00+01:00",
-        "timezone": "Europe/Vienna",
-        "basis": "EXIF.OffsetTimeOriginal"
+        "wall_time": "2025-10-04T15:10:00",
+        "instant": "2025-10-04T15:10:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "basis": "provided_camera_timezone"
       },
-      "gps": {
-        "longitude": 11.39454,
-        "latitude": 47.26921,
-        "altitude_m": 574.0,
-        "basis": "EXIF.GPS"
+      "gps": null,
+      "recognition": {
+        "backend": "local-vlm",
+        "model": "example-open-vlm-7b",
+        "prompt_version": "place-v1",
+        "candidates": [
+          {
+            "name": "Goldenes Dachl",
+            "locality": "Innsbruck",
+            "country": "AT",
+            "longitude": 11.39367,
+            "latitude": 47.26861,
+            "confidence": 0.93,
+            "kind": "landmark",
+            "evidence": "Late-Gothic oriel with a gilded copper-tile roof in an old-town lane."
+          }
+        ]
       },
+      "segment_id": "segment-1",
       "place_id": "innsbruck",
-      "place_basis": "gps_cluster",
       "status": "resolved"
     },
     {
@@ -50,42 +64,65 @@
         "model": "X100"
       },
       "captured": {
-        "wall_time": "2025-11-10T15:40:00",
-        "instant": "2025-11-10T15:40:00+01:00",
-        "timezone": "Europe/Vienna",
-        "basis": "EXIF.OffsetTimeOriginal"
+        "wall_time": "2025-10-04T16:05:00",
+        "instant": "2025-10-04T16:05:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "basis": "provided_camera_timezone"
       },
-      "gps": {
-        "longitude": 11.40102,
-        "latitude": 47.26688,
-        "altitude_m": 580.0,
-        "basis": "EXIF.GPS"
-      },
+      "gps": null,
+      "recognition": null,
+      "segment_id": "segment-1",
       "place_id": "innsbruck",
-      "place_basis": "gps_cluster",
       "status": "resolved"
     },
     {
       "id": "photo-c82c51d233a3",
       "sha256": "c82c51d233a382dc973ce4a7fbcbd06def9d3aac341958e0aff1aaa347e70550",
       "bytes": 4000000,
-      "format": "heic",
-      "width": 4032,
-      "height": 3024,
+      "format": "jpeg",
+      "width": 4000,
+      "height": 3000,
       "orientation": "landscape",
       "camera": {
-        "make": "ExamplePhone",
-        "model": "P1"
+        "make": "ExampleCam",
+        "model": "X100"
       },
       "captured": {
-        "wall_time": "2025-11-11T09:05:00",
-        "instant": "2025-11-11T09:05:00+01:00",
-        "timezone": "Europe/Vienna",
+        "wall_time": "2025-10-04T20:20:00",
+        "instant": "2025-10-04T20:20:00+08:00",
+        "timezone": "Asia/Shanghai",
         "basis": "provided_camera_timezone"
       },
       "gps": null,
-      "place_id": "innsbruck",
-      "place_basis": "time_neighbour",
+      "recognition": {
+        "backend": "local-vlm",
+        "model": "example-open-vlm-7b",
+        "prompt_version": "place-v1",
+        "candidates": [
+          {
+            "name": "Piazza Walther",
+            "locality": "Bolzano",
+            "country": "IT",
+            "longitude": 11.35477,
+            "latitude": 46.49825,
+            "confidence": 0.55,
+            "kind": "townscape",
+            "evidence": "Arcaded square with a Gothic spire and dolomite peaks behind."
+          },
+          {
+            "name": "Merano old town",
+            "locality": "Merano",
+            "country": "IT",
+            "longitude": 11.15994,
+            "latitude": 46.67078,
+            "confidence": 0.2,
+            "kind": "townscape",
+            "evidence": "Similar arcades and spire."
+          }
+        ]
+      },
+      "segment_id": "segment-2",
+      "place_id": "bolzano",
       "status": "needs_review"
     },
     {
@@ -101,45 +138,95 @@
         "model": "X100"
       },
       "captured": {
-        "wall_time": "2025-11-12T11:30:00",
-        "instant": "2025-11-12T11:30:00+01:00",
-        "timezone": "Europe/Rome",
+        "wall_time": "2025-10-04T21:00:00",
+        "instant": "2025-10-04T21:00:00+08:00",
+        "timezone": "Asia/Shanghai",
         "basis": "provided_camera_timezone"
       },
-      "gps": {
-        "longitude": 11.35477,
-        "latitude": 46.49825,
-        "altitude_m": 262.0,
-        "basis": "EXIF.GPS"
+      "gps": null,
+      "recognition": {
+        "backend": "local-vlm",
+        "model": "example-open-vlm-7b",
+        "prompt_version": "place-v1",
+        "candidates": [
+          {
+            "name": "Bolzano",
+            "locality": "Bolzano",
+            "country": "IT",
+            "longitude": 11.35477,
+            "latitude": 46.49825,
+            "confidence": 0.4,
+            "kind": "townscape",
+            "evidence": "Porphyry arcades typical of the Lauben street."
+          }
+        ]
       },
+      "segment_id": "segment-2",
       "place_id": "bolzano",
-      "place_basis": "gps_cluster",
-      "status": "resolved"
+      "status": "needs_review"
     },
     {
       "id": "photo-f43dddea294f",
       "sha256": "f43dddea294fbc862ee1498b1eb0dd0d5af590de2b4a33faaff56b5d344ebb2c",
       "bytes": 4000000,
-      "format": "jpeg",
-      "width": 1200,
-      "height": 800,
+      "format": "heic",
+      "width": 4032,
+      "height": 3024,
       "orientation": "landscape",
       "camera": {
-        "make": "ExampleCam",
-        "model": "X100"
+        "make": "ExamplePhone",
+        "model": "P1"
       },
       "captured": {
-        "wall_time": "2025-11-12T11:31:00",
-        "instant": "2025-11-12T11:31:00+01:00",
+        "wall_time": "2025-10-05T10:30:00",
+        "instant": "2025-10-05T10:30:00+02:00",
         "timezone": "Europe/Rome",
-        "basis": "provided_camera_timezone"
+        "basis": "EXIF.OffsetTimeOriginal"
       },
       "gps": {
-        "longitude": 11.3548,
-        "latitude": 46.4983,
-        "altitude_m": 262.0,
+        "longitude": 11.35811,
+        "latitude": 46.50102,
+        "altitude_m": 266.0,
         "basis": "EXIF.GPS"
       },
+      "recognition": null,
+      "segment_id": "segment-3",
+      "place_id": "bolzano",
+      "status": "resolved"
+    }
+  ],
+  "segments": [
+    {
+      "id": "segment-1",
+      "start": "2025-10-04T09:10:00+02:00",
+      "end": "2025-10-04T10:05:00+02:00",
+      "photo_ids": [
+        "photo-cb8b073896f3",
+        "photo-34b468e2711a"
+      ],
+      "place_id": "innsbruck",
+      "place_basis": "visual_landmark",
+      "status": "resolved"
+    },
+    {
+      "id": "segment-2",
+      "start": "2025-10-04T14:20:00+02:00",
+      "end": "2025-10-04T15:00:00+02:00",
+      "photo_ids": [
+        "photo-c82c51d233a3",
+        "photo-465032d61cda"
+      ],
+      "place_id": "bolzano",
+      "place_basis": "visual_vote",
+      "status": "needs_review"
+    },
+    {
+      "id": "segment-3",
+      "start": "2025-10-05T10:30:00+02:00",
+      "end": "2025-10-05T10:30:00+02:00",
+      "photo_ids": [
+        "photo-f43dddea294f"
+      ],
       "place_id": "bolzano",
       "place_basis": "gps_cluster",
       "status": "resolved"
@@ -150,10 +237,10 @@
       "id": "innsbruck",
       "name": "Innsbruck",
       "country": "AT",
-      "longitude": 11.39778,
-      "latitude": 47.26805,
+      "longitude": 11.39454,
+      "latitude": 47.26266,
       "timezone": "Europe/Vienna",
-      "name_basis": "gazetteer_within_radius",
+      "name_basis": "gazetteer_locality",
       "status": "resolved"
     },
     {
@@ -163,59 +250,65 @@
       "longitude": 11.35477,
       "latitude": 46.49825,
       "timezone": "Europe/Rome",
-      "name_basis": "gazetteer_within_radius",
+      "name_basis": "gazetteer_locality",
       "status": "resolved"
     }
   ],
   "visits": [
     {
-      "id": "innsbruck-20251110",
+      "id": "innsbruck-20251004",
       "place_id": "innsbruck",
-      "start": "2025-11-10T10:12:00+01:00",
-      "end": "2025-11-11T09:05:00+01:00",
-      "date": "2025-11-10",
+      "start": "2025-10-04T09:10:00+02:00",
+      "end": "2025-10-04T10:05:00+02:00",
+      "date": "2025-10-04",
       "date_precision": "date",
       "photo_ids": [
         "photo-cb8b073896f3",
-        "photo-34b468e2711a",
-        "photo-c82c51d233a3"
+        "photo-34b468e2711a"
       ],
       "representative_photo_id": "photo-cb8b073896f3",
       "representative_basis": "intake_score_v1",
       "status": "resolved"
     },
     {
-      "id": "bolzano-20251112",
+      "id": "bolzano-20251004",
       "place_id": "bolzano",
-      "start": "2025-11-12T11:30:00+01:00",
-      "end": "2025-11-12T11:31:00+01:00",
-      "date": "2025-11-12",
+      "start": "2025-10-04T14:20:00+02:00",
+      "end": "2025-10-05T10:30:00+02:00",
+      "date": "2025-10-04",
       "date_precision": "date",
       "photo_ids": [
+        "photo-c82c51d233a3",
         "photo-465032d61cda",
         "photo-f43dddea294f"
       ],
-      "representative_photo_id": "photo-465032d61cda",
+      "representative_photo_id": "photo-f43dddea294f",
       "representative_basis": "intake_score_v1",
-      "status": "resolved"
+      "status": "needs_review"
     }
   ],
   "visit_order": [
-    "innsbruck-20251110",
-    "bolzano-20251112"
+    "innsbruck-20251004",
+    "bolzano-20251004"
   ],
   "region": {
     "west": 11.10477,
     "south": 46.24825,
-    "east": 11.64778,
-    "north": 47.51805
+    "east": 11.64454,
+    "north": 47.51266
   },
   "issues": [
     {
       "code": "missing_gps",
+      "severity": "info",
+      "subject": "photo-cb8b073896f3",
+      "message": "The camera records no GPS; the place comes from visual recognition."
+    },
+    {
+      "code": "recognition_low_confidence",
       "severity": "warning",
-      "subject": "photo-c82c51d233a3",
-      "message": "No GPS position; joined Innsbruck by capture time between located photos."
+      "subject": "segment-2",
+      "message": "Bolzano by visual vote (0.95 against 0.20 for Merano); please confirm."
     }
   ]
 }
