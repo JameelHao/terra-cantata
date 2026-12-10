@@ -65,13 +65,33 @@ python3 tools/build_weather_film.py
 python3 tools/build_weather_film.py --skip-prepare
 ```
 
-The default outputs are `artifacts/world-v1/` and `artifacts/weather-complete-v3/`. Historical outputs are retained. `--prepare-only` requires an already complete base and cloud assets; it and `--dry-run` never start Blender. See the [rendering guide](docs/weather-rendering.md) for media prerequisites, resuming and the optional weather anthology.
+Outputs go to `artifacts/<project id>/world/` and `artifacts/<project id>/film/`, and prepared geography to `.local/world/assets/itineraries/<project id>/` (the six-stop example keeps its historical cache folders). Historical outputs are retained. `--prepare-only` requires an already complete base and cloud assets; it and `--dry-run` never start Blender. See the [rendering guide](docs/weather-rendering.md) for media prerequisites, resuming and the optional weather anthology.
+
+## From your own photos
+
+The easiest way is to ask a coding agent (Claude Code, Codex) in this repository to make the film: it follows the [agent runbook](docs/agent-runbook.md) (Claude Code also loads it as the `make-film` skill). `tools/check_setup.py` reports what a machine still needs and how to fix it; `tools/fetch_fonts.py` installs the checksum-pinned open-licence fonts.
+
+The same steps by hand:
+
+Any itinerary inside the Alps terrain works; nothing is tied to the six example stops. Focus regions, DEM tiles and travel lines are derived from the places:
+
+```sh
+python3 tools/intake_photos.py ~/Pictures/trip --workspace .local/projects/trip --recognizer-consent
+# Exit code 3: the driving agent (Claude Code, Codex) looks at the listed previews,
+# writes answers.json (docs/agent-recognition.md), and the command is run again.
+python3 tools/prepare_world_data.py --project .local/projects/trip/project.json --download
+python3 tools/build_weather_film.py --project .local/projects/trip/project.json
+```
+
+GPS photos are placed offline from the committed GeoNames gazetteer. Photos without GPS, and the weather each representative photo shows, are judged by the agent's own vision model; the tool checks every answer against the gazetteer. `--download` fetches only public DEM tiles for new regions. New travel legs are drawn as direct lines unless `--fetch-roads` asks the public OSRM server for roads (that sends the stop coordinates). The weather choices, timing and seasons applied by default are listed in the command's output and can be edited in `project.json`.
 
 The independent V12 timing baseline remains 44 seconds, 24 fps and 1056 frames: Como → Salzburg → Hallstatt → Neuschwanstein → Turin → Lake Maggiore. The complete weather host extends only the held shots, producing 1462 frames and approximately 61 seconds.
 
 ## Guides
 
 - [Application architecture and module boundaries](docs/architecture.md)
+- [Agent runbook: from photos to a verified film](docs/agent-runbook.md)
+- [Place and sky recognition by the driving agent](docs/agent-recognition.md)
 - [Automation standards: photo intake, weather evidence and pipeline jobs](docs/standards.md)
 - [Tools by workflow](tools/README.md)
 - [Reusable asset library](docs/asset-library.md)

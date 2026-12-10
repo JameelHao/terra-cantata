@@ -4,6 +4,14 @@ Command-line entry points, grouped by the workflow that uses them. **B** marks s
 
 Keep scripts at their current paths. Documentation, orchestrators and cache receipts refer to them by path, and render caches fingerprint their contents, so moving or renaming one breaks callers and invalidates caches.
 
+## From photos to a project
+
+| Script | | Purpose |
+| --- | --- | --- |
+| `check_setup.py` | | Reports missing prerequisites (Python package, Blender, FFmpeg, LFS data, fonts, disk) with the fix for each |
+| `fetch_fonts.py` | | Downloads the pinned open-licence fonts and verifies their checksums |
+| `intake_photos.py` | | Reads a photo folder into an intake report and a project; photos without GPS and each visit's sky are judged by the driving agent ([agent recognition](../docs/agent-recognition.md)) |
+
 ## Complete film
 
 `build_weather_film.py` runs these in order, one Blender worker at a time. See [weather rendering](../docs/weather-rendering.md).
@@ -11,11 +19,11 @@ Keep scripts at their current paths. Documentation, orchestrators and cache rece
 | Script | | Purpose |
 | --- | --- | --- |
 | `build_weather_film.py` | | Orchestrates the full animated journey |
-| `prepare_world_data.py` | | Acquires public inputs and builds geography; `--library` takes verified files from the asset library |
+| `prepare_world_data.py` | | Acquires public inputs and builds geography for any Alps itinerary; `--download` fetches missing DEM tiles, `--fetch-roads` asks OSRM for roads; `--library` takes verified files from the asset library |
 | `build_world.py` | B | Builds the complete world from verified geography |
 | `render_world_base.py` | B | Renders the world with verified per-frame resume |
 | `render_cloud_bank_assets.py` | B | Renders isolated Cycles cloud banks |
-| `prepare_weather_complete.py` | | Prepares the six-stop host and weather anthology |
+| `prepare_weather_complete.py` | | Prepares the journey host and weather anthology for any project |
 | `render_weather_content.py` | B | Renders the calendar and photo cards |
 | `render_weather_world.py` | B | Renders deterministic Cycles weather passes |
 | `assemble_weather_complete.py` | | Composes the journey and the weather anthology |
