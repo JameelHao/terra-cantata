@@ -1,4 +1,5 @@
-"""Check the design example against its schema and the independently saved V12 cues.
+"""Check the design example against its schema and the independently saved V12 cues,
+and the automation-standard examples against their contracts (docs/standards.md).
 
 This is a design-data checker, not the application compiler or a renderer.
 """
@@ -8,6 +9,8 @@ from fractions import Fraction
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
+
+from terra_cantata.standards import check_examples
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -164,6 +167,7 @@ def main():
                 "seconds": float(cursor),
                 "frame_count": int(frame_count),
                 "v12_cues_match": True,
+                "automation_standards": check_examples(ROOT / "examples/standards"),
             },
             ensure_ascii=False,
         )

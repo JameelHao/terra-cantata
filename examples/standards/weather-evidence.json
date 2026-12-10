@@ -1,0 +1,75 @@
+{
+  "schema_version": "weather-evidence/1",
+  "generated_at": "2026-12-10T09:00:00Z",
+  "intake_sha256": "0e16e3c4a3344485aab3d31e8047280e405976dd0193a78a6515cbded0d9b3c8",
+  "provider": {
+    "id": "open-meteo-archive",
+    "model": "ecmwf_ifs",
+    "license": "CC BY 4.0 (free tier non-commercial)",
+    "commercial_use": "requires_plan"
+  },
+  "visits": [
+    {
+      "visit_id": "innsbruck-20251110",
+      "place_id": "innsbruck",
+      "date": "2025-11-10",
+      "destination_timezone": "Europe/Vienna",
+      "photo_id": "photo-cb8b073896f3",
+      "sample": {
+        "selection": "capture_hour",
+        "request_sha256": "a8956ac1972b2ca5b363b3a966891fb2db6f76c838c3af000fd0eeb1afa42a82",
+        "response_sha256": "1483e569c25009b8a7c310e490eab56eb17b295e8dbac034692bfe8bfe886056",
+        "grid_longitude": 11.4,
+        "grid_latitude": 47.3,
+        "interval_start_utc": "2025-11-10T09:00:00+00:00",
+        "interval_end_utc": "2025-11-10T10:00:00+00:00",
+        "weather_code": 3,
+        "cloud_cover": 96.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "candidate_condition": "overcast"
+      },
+      "condition": "overcast",
+      "basis": "historical_model_estimate",
+      "excluded_conditions": [],
+      "evidence_disagreement": false,
+      "status": "resolved",
+      "render_allowed": true
+    },
+    {
+      "visit_id": "bolzano-20251112",
+      "place_id": "bolzano",
+      "date": "2025-11-12",
+      "destination_timezone": "Europe/Rome",
+      "photo_id": "photo-465032d61cda",
+      "sample": {
+        "selection": "capture_hour",
+        "request_sha256": "12f9971f520063b8955b86507c3bdadcd37efa562bd1eeb32f4c62ac2f9f9871",
+        "response_sha256": "93f63d557c06363f9d6f7105c834ac77c8422721016c1641adb1014fbdca1320",
+        "grid_longitude": 11.35,
+        "grid_latitude": 46.5,
+        "interval_start_utc": "2025-11-12T10:00:00+00:00",
+        "interval_end_utc": "2025-11-12T11:00:00+00:00",
+        "weather_code": 2,
+        "cloud_cover": 41.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "candidate_condition": "partly_cloudy"
+      },
+      "condition": "sunny",
+      "basis": "user_confirmed",
+      "excluded_conditions": [],
+      "evidence_disagreement": true,
+      "status": "resolved",
+      "render_allowed": true
+    }
+  ],
+  "issues": [
+    {
+      "code": "evidence_disagreement",
+      "severity": "warning",
+      "subject": "bolzano-20251112",
+      "message": "User confirmed sunny; the model hour reports partly cloudy. The user's condition is used."
+    }
+  ]
+}

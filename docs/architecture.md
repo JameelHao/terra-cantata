@@ -85,6 +85,8 @@ The [presentation module](../src/terra_cantata/presentation/README.md) separates
 
 ## Proposed shared interfaces
 
+The contracts for photo intake, weather evidence and pipeline jobs are fixed in [automation standards](standards.md); the interfaces below remain design sketches.
+
 ```python
 compile_project(project, assets, preset) -> RenderPlan
 surface.sample(lon, lat, terrain_state) -> SurfaceSample

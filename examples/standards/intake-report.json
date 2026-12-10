@@ -1,0 +1,221 @@
+{
+  "schema_version": "intake-report/1",
+  "generated_at": "2026-12-10T09:00:00Z",
+  "options": {
+    "camera_timezone": "Europe/Vienna",
+    "place_radius_km": 15,
+    "visit_gap_hours": 72,
+    "min_long_side_px": 1600,
+    "coverage": "alps-v1"
+  },
+  "photos": [
+    {
+      "id": "photo-cb8b073896f3",
+      "sha256": "cb8b073896f35f4c5023a5ebecc6f0c3b894e532d08f25b4fa76e1f31f6c7b99",
+      "bytes": 4000000,
+      "format": "jpeg",
+      "width": 4000,
+      "height": 3000,
+      "orientation": "landscape",
+      "camera": {
+        "make": "ExampleCam",
+        "model": "X100"
+      },
+      "captured": {
+        "wall_time": "2025-11-10T10:12:00",
+        "instant": "2025-11-10T10:12:00+01:00",
+        "timezone": "Europe/Vienna",
+        "basis": "EXIF.OffsetTimeOriginal"
+      },
+      "gps": {
+        "longitude": 11.39454,
+        "latitude": 47.26921,
+        "altitude_m": 574.0,
+        "basis": "EXIF.GPS"
+      },
+      "place_id": "innsbruck",
+      "place_basis": "gps_cluster",
+      "status": "resolved"
+    },
+    {
+      "id": "photo-34b468e2711a",
+      "sha256": "34b468e2711a4fd39e811918722bebda6f57ec3445d2e861926f40123692aca6",
+      "bytes": 4000000,
+      "format": "jpeg",
+      "width": 3000,
+      "height": 4000,
+      "orientation": "portrait",
+      "camera": {
+        "make": "ExampleCam",
+        "model": "X100"
+      },
+      "captured": {
+        "wall_time": "2025-11-10T15:40:00",
+        "instant": "2025-11-10T15:40:00+01:00",
+        "timezone": "Europe/Vienna",
+        "basis": "EXIF.OffsetTimeOriginal"
+      },
+      "gps": {
+        "longitude": 11.40102,
+        "latitude": 47.26688,
+        "altitude_m": 580.0,
+        "basis": "EXIF.GPS"
+      },
+      "place_id": "innsbruck",
+      "place_basis": "gps_cluster",
+      "status": "resolved"
+    },
+    {
+      "id": "photo-c82c51d233a3",
+      "sha256": "c82c51d233a382dc973ce4a7fbcbd06def9d3aac341958e0aff1aaa347e70550",
+      "bytes": 4000000,
+      "format": "heic",
+      "width": 4032,
+      "height": 3024,
+      "orientation": "landscape",
+      "camera": {
+        "make": "ExamplePhone",
+        "model": "P1"
+      },
+      "captured": {
+        "wall_time": "2025-11-11T09:05:00",
+        "instant": "2025-11-11T09:05:00+01:00",
+        "timezone": "Europe/Vienna",
+        "basis": "provided_camera_timezone"
+      },
+      "gps": null,
+      "place_id": "innsbruck",
+      "place_basis": "time_neighbour",
+      "status": "needs_review"
+    },
+    {
+      "id": "photo-465032d61cda",
+      "sha256": "465032d61cda766897c8c2096724c5a9e32729474395c2f9f4ce5db180eaee16",
+      "bytes": 4000000,
+      "format": "jpeg",
+      "width": 4000,
+      "height": 3000,
+      "orientation": "landscape",
+      "camera": {
+        "make": "ExampleCam",
+        "model": "X100"
+      },
+      "captured": {
+        "wall_time": "2025-11-12T11:30:00",
+        "instant": "2025-11-12T11:30:00+01:00",
+        "timezone": "Europe/Rome",
+        "basis": "provided_camera_timezone"
+      },
+      "gps": {
+        "longitude": 11.35477,
+        "latitude": 46.49825,
+        "altitude_m": 262.0,
+        "basis": "EXIF.GPS"
+      },
+      "place_id": "bolzano",
+      "place_basis": "gps_cluster",
+      "status": "resolved"
+    },
+    {
+      "id": "photo-f43dddea294f",
+      "sha256": "f43dddea294fbc862ee1498b1eb0dd0d5af590de2b4a33faaff56b5d344ebb2c",
+      "bytes": 4000000,
+      "format": "jpeg",
+      "width": 1200,
+      "height": 800,
+      "orientation": "landscape",
+      "camera": {
+        "make": "ExampleCam",
+        "model": "X100"
+      },
+      "captured": {
+        "wall_time": "2025-11-12T11:31:00",
+        "instant": "2025-11-12T11:31:00+01:00",
+        "timezone": "Europe/Rome",
+        "basis": "provided_camera_timezone"
+      },
+      "gps": {
+        "longitude": 11.3548,
+        "latitude": 46.4983,
+        "altitude_m": 262.0,
+        "basis": "EXIF.GPS"
+      },
+      "place_id": "bolzano",
+      "place_basis": "gps_cluster",
+      "status": "resolved"
+    }
+  ],
+  "places": [
+    {
+      "id": "innsbruck",
+      "name": "Innsbruck",
+      "country": "AT",
+      "longitude": 11.39778,
+      "latitude": 47.26805,
+      "timezone": "Europe/Vienna",
+      "name_basis": "gazetteer_within_radius",
+      "status": "resolved"
+    },
+    {
+      "id": "bolzano",
+      "name": "Bolzano",
+      "country": "IT",
+      "longitude": 11.35477,
+      "latitude": 46.49825,
+      "timezone": "Europe/Rome",
+      "name_basis": "gazetteer_within_radius",
+      "status": "resolved"
+    }
+  ],
+  "visits": [
+    {
+      "id": "innsbruck-20251110",
+      "place_id": "innsbruck",
+      "start": "2025-11-10T10:12:00+01:00",
+      "end": "2025-11-11T09:05:00+01:00",
+      "date": "2025-11-10",
+      "date_precision": "date",
+      "photo_ids": [
+        "photo-cb8b073896f3",
+        "photo-34b468e2711a",
+        "photo-c82c51d233a3"
+      ],
+      "representative_photo_id": "photo-cb8b073896f3",
+      "representative_basis": "intake_score_v1",
+      "status": "resolved"
+    },
+    {
+      "id": "bolzano-20251112",
+      "place_id": "bolzano",
+      "start": "2025-11-12T11:30:00+01:00",
+      "end": "2025-11-12T11:31:00+01:00",
+      "date": "2025-11-12",
+      "date_precision": "date",
+      "photo_ids": [
+        "photo-465032d61cda",
+        "photo-f43dddea294f"
+      ],
+      "representative_photo_id": "photo-465032d61cda",
+      "representative_basis": "intake_score_v1",
+      "status": "resolved"
+    }
+  ],
+  "visit_order": [
+    "innsbruck-20251110",
+    "bolzano-20251112"
+  ],
+  "region": {
+    "west": 11.10477,
+    "south": 46.24825,
+    "east": 11.64778,
+    "north": 47.51805
+  },
+  "issues": [
+    {
+      "code": "missing_gps",
+      "severity": "warning",
+      "subject": "photo-c82c51d233a3",
+      "message": "No GPS position; joined Innsbruck by capture time between located photos."
+    }
+  ]
+}

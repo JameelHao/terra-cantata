@@ -1,0 +1,25 @@
+{
+  "schema_version": "render-job/1",
+  "id": "innsbruck-bolzano-draft",
+  "workspace": "artifacts/jobs/innsbruck-bolzano-draft",
+  "library": null,
+  "inputs": {
+    "photos": [
+      "34b468e2711a4fd39e811918722bebda6f57ec3445d2e861926f40123692aca6",
+      "465032d61cda766897c8c2096724c5a9e32729474395c2f9f4ce5db180eaee16",
+      "c82c51d233a382dc973ce4a7fbcbd06def9d3aac341958e0aff1aaa347e70550",
+      "cb8b073896f35f4c5023a5ebecc6f0c3b894e532d08f25b4fa76e1f31f6c7b99",
+      "f43dddea294fbc862ee1498b1eb0dd0d5af590de2b4a33faaff56b5d344ebb2c"
+    ],
+    "style_id": "alps-relief.v1",
+    "coverage": "alps-v1",
+    "editorial": null
+  },
+  "until": "verify",
+  "profile": "draft",
+  "frames": null,
+  "options": {
+    "camera_timezone": "Europe/Vienna",
+    "weather_provider": "open-meteo-archive"
+  }
+}

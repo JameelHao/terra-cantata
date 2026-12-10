@@ -38,7 +38,7 @@ Keep scripts at their current paths. Documentation, orchestrators and cache rece
 
 | Script | | Purpose |
 | --- | --- | --- |
-| `check_contracts.py` | | Validates the example project against its schema and the saved V12 cues (runs in CI) |
+| `check_contracts.py` | | Validates the example project against its schema and the saved V12 cues, and the automation-standard examples in `examples/standards/` (runs in CI) |
 | `compile_weather.py` | | Compiles the weather contract without photos, Blender or FFmpeg |
 | `check_combination_scene.py` | B | Checks drum independence in a baked scene (used by `tests/test_blender_smoke.py`) |
 

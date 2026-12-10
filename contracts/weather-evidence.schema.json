@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Terra Cantata weather evidence v1",
+  "description": "Historical weather per visit and the condition allowed for rendering. See docs/standards.md section 3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "intake_sha256", "provider", "visits", "issues"],
+  "properties": {
+    "schema_version": {"const": "weather-evidence/1"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "intake_sha256": {"$ref": "#/$defs/sha256"},
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "model", "license", "commercial_use"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "model": {"type": "string", "minLength": 1},
+        "license": {"type": "string", "minLength": 1},
+        "commercial_use": {"enum": ["allowed", "requires_plan", "not_allowed"]}
+      }
+    },
+    "visits": {"type": "array", "items": {"$ref": "#/$defs/visit"}},
+    "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "condition": {"enum": ["sunny", "partly_cloudy", "overcast", "rain", "snow"]},
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "subject", "message"],
+      "properties": {
+        "code": {
+          "enum": [
+            "request_failed", "outside_archive_range", "incomplete_hours", "unsupported_weather_code",
+            "capture_time_unresolved", "evidence_disagreement", "no_weather_evidence"
+          ]
+        },
+        "severity": {"enum": ["info", "warning", "error"]},
+        "subject": {"$ref": "#/$defs/id"},
+        "message": {"type": "string", "minLength": 1}
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selection", "request_sha256", "response_sha256", "grid_longitude", "grid_latitude", "interval_start_utc", "interval_end_utc", "weather_code", "cloud_cover", "precipitation_mm", "snowfall_cm", "candidate_condition"],
+      "properties": {
+        "selection": {"enum": ["capture_hour", "daytime_mode"]},
+        "request_sha256": {"$ref": "#/$defs/sha256"},
+        "response_sha256": {"$ref": "#/$defs/sha256"},
+        "grid_longitude": {"type": "number"},
+        "grid_latitude": {"type": "number"},
+        "interval_start_utc": {"type": "string", "format": "date-time"},
+        "interval_end_utc": {"type": "string", "format": "date-time"},
+        "weather_code": {"type": ["integer", "null"]},
+        "cloud_cover": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "precipitation_mm": {"type": ["number", "null"], "minimum": 0},
+        "snowfall_cm": {"type": ["number", "null"], "minimum": 0},
+        "candidate_condition": {"oneOf": [{"$ref": "#/$defs/condition"}, {"type": "null"}]}
+      }
+    },
+    "visit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["visit_id", "place_id", "date", "destination_timezone", "photo_id", "sample", "condition", "basis", "excluded_conditions", "evidence_disagreement", "status", "render_allowed"],
+      "properties": {
+        "visit_id": {"$ref": "#/$defs/id"},
+        "place_id": {"$ref": "#/$defs/id"},
+        "date": {"type": "string", "format": "date"},
+        "destination_timezone": {"type": "string", "minLength": 1},
+        "photo_id": {"type": ["string", "null"], "pattern": "^photo-[0-9a-f]{12}$"},
+        "sample": {"oneOf": [{"$ref": "#/$defs/sample"}, {"type": "null"}]},
+        "condition": {"oneOf": [{"$ref": "#/$defs/condition"}, {"type": "null"}]},
+        "basis": {"enum": ["user_confirmed", "photo_inference", "historical_model_estimate", null]},
+        "excluded_conditions": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/condition"}},
+        "evidence_disagreement": {"type": "boolean"},
+        "status": {"enum": ["resolved", "needs_review", "excluded"]},
+        "render_allowed": {"type": "boolean"}
+      }
+    }
+  }
+}
