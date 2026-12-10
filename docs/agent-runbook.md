@@ -100,6 +100,8 @@ Start it in the background and log to a file:
   --project .local/projects/<name>/project.json > artifacts/<name>.log 2>&1
 ```
 
+For a quick test cut (minutes instead of hours, e.g. to check stops, captions and weather before the real render) add `--resolution 960x540 --samples 8`. The project file is not changed; the test cut goes to `artifacts/<name>/test-960x540-s8/{world,film}` and its film is `terra-cantata-full-540p.mp4`. Without these flags the project's own size and the preset's samples are used.
+
 Use `--dry-run` first if you want to see the commands. Stages and their progress lines in the log:
 
 | Stage | Log lines | Rough time (Apple-silicon Mac, Metal) |

@@ -8,6 +8,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from terra_cantata.scene.render_size import parse_resolution, with_render  # noqa: E402
+
 DEFAULT_PROJECT = ROOT / "examples/alps-six-stops/project.json"
 DEFAULT_SPRITES = ROOT / "artifacts/cloud-choreography-v2/sprites/manifest.json"
 BUNDLED_SPRITES = ROOT / "data/clouds/cloud-banks-v2/bundle.json"
@@ -138,6 +142,18 @@ def world_commands(inputs, output):
     ]
 
 
+def test_render_inputs(inputs, output, resolution, samples):
+    """World inputs for a quick test cut: the same geography at another size or sample count."""
+    data = json.loads(inputs.read_text())
+    data["scene_plan"] = with_render(data["scene_plan"], resolution, samples)
+    output.mkdir(parents=True, exist_ok=True)
+    path = output / "inputs.json"
+    text = json.dumps(data, indent=2, sort_keys=True) + "\n"
+    if not path.exists() or path.read_text() != text:
+        path.write_text(text)
+    return path
+
+
 def scene_ready(path, inputs):
     try:
         receipt = json.loads(path.read_text())
@@ -191,15 +207,30 @@ def main():
         help="Resume the existing spec without modifying its inputs",
     )
     p.add_argument(
+        "--resolution",
+        type=parse_resolution,
+        help="Quick test cut: render WxH (e.g. 960x540) instead of the project's size",
+    )
+    p.add_argument(
+        "--samples",
+        type=int,
+        help="Quick test cut: Cycles samples (e.g. 8) instead of the preset's",
+    )
+    p.add_argument(
         "--dry-run",
         action="store_true",
         help="Print build, preparation and render commands; run nothing",
     )
     args = p.parse_args()
     project_id = json.loads(args.project.read_text())["id"]
-    args.output = args.output or ROOT / "artifacts" / project_id / "film"
+    test = args.resolution or args.samples
+    home = ROOT / "artifacts" / project_id
+    if test:
+        size = "x".join(map(str, args.resolution)) if args.resolution else "project-size"
+        home = home / f"test-{size}-s{args.samples or 'preset'}"
+    args.output = args.output or home / "film"
     args.world_inputs = args.world_inputs or ROOT / ".local/world/inputs" / f"{project_id}.json"
-    args.world_output = args.world_output or ROOT / "artifacts" / project_id / "world"
+    args.world_output = args.world_output or home / "world"
     spec_path = args.output.resolve() / "spec.json"
     world_output = args.world_output.resolve()
     base_path = args.base_manifest or world_output / "base-render-status.json"
@@ -217,6 +248,10 @@ def main():
     ]
     if args.source_blend:
         preparation += ["--source-blend", str(args.source_blend.resolve())]
+    if args.resolution:
+        preparation += ["--resolution", "x".join(map(str, args.resolution))]
+    if args.samples:
+        preparation += ["--samples", str(args.samples)]
     if args.dry_run:
         spec = (
             json.loads(spec_path.read_text())
@@ -242,6 +277,10 @@ def main():
         if args.base_manifest is None and not args.prepare_only:
             if not args.world_inputs.exists():
                 p.error("Prepare geographic inputs first with tools/prepare_world_data.py")
+            if test:
+                args.world_inputs = test_render_inputs(
+                    args.world_inputs, world_output, args.resolution, args.samples
+                )
             commands = world_commands(args.world_inputs.resolve(), world_output)
             if not scene_ready(world_output / "scene-manifest.json", args.world_inputs):
                 subprocess.run(commands[0], cwd=ROOT, check=True)

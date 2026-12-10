@@ -11,6 +11,7 @@ from design_date_studies import ROOT, Studies, compile_wheel, photo_date, read, 
 from terra_cantata.media.resolve import asset_path, load_bindings
 from terra_cantata.presentation.timeline.glyph_assets import calendar_art
 from terra_cantata.scene.plan import compile_scene
+from terra_cantata.scene.render_size import parse_resolution, with_render
 from terra_cantata.weather.library import WeatherLibrary
 from terra_cantata.weather.sequence import compile_journey, gallery_anchor
 from terra_cantata.weather.visibility import haze_score, visibility_km, with_weather
@@ -90,6 +91,12 @@ def main():
         action="store_true",
         help="Prepare only for native scene checks before the full base render is available",
     )
+    parser.add_argument(
+        "--resolution", type=parse_resolution, help="Render size WxH instead of the project's"
+    )
+    parser.add_argument(
+        "--samples", type=int, help="Cycles samples instead of the preset's, e.g. 8 for a test"
+    )
     args = parser.parse_args()
     OUT = args.output.resolve()
     if (OUT / "spec.json").exists() and read(OUT / "spec.json").get("version") == 1:
@@ -108,7 +115,11 @@ def main():
     library = WeatherLibrary(read(library_path))
     project = read(args.project)
     bindings = load_bindings(ROOT / ".local/asset-bindings.json")
-    plan = compile_scene(project, read(ROOT / "presets/world/alps-world.v1.json"))
+    plan = with_render(
+        compile_scene(project, read(ROOT / "presets/world/alps-world.v1.json")),
+        args.resolution,
+        args.samples,
+    )
     baseline = {
         "clips": {
             s["clip_id"]: {
@@ -169,7 +180,7 @@ def main():
         "fps": plan["fps"],
         "resolution": plan["resolution"],
         "world_pass_resolution": [v // 2 for v in plan["resolution"]],
-        "world_pass_samples": 16,
+        "world_pass_samples": min(16, args.samples or 16),
         "library": str(library_path),
         "library_sha256": sha256(library_path),
         "baseline": str(baseline_path),
@@ -216,6 +227,8 @@ def main():
         asset = project["sequence"]["clips"][i]["photo_asset_ids"][0]
         path = asset_path(asset, project, bindings)
         capture = photo_date(path)
+        clip = project["sequence"]["clips"][i]
+        when = next(v["when"] for v in project["visits"] if v["id"] == clip["visit_id"])
         expected = next(a["sha256"] for a in project["assets"] if a["id"] == asset)
         if sha256(path) != expected:
             raise ValueError("Photo changed: " + asset)
@@ -239,7 +252,8 @@ def main():
             "sensor_width_mm": 36,
             "texture": str(texture),
             "texture_sha256": sha256(texture),
-            "crop": list(crop),
+            # Placement in the rendered frame; the layers are drawn on a design canvas.
+            "crop": [round(v * spec["resolution"][0] / layers["photo"].width) for v in crop],
             "reveal": [0, 0.5],
             "motion": {
                 "start_z": 8.25,
@@ -302,7 +316,8 @@ def main():
         date["cues"].append(
             {
                 "asset_id": asset,
-                "date": capture["date"],
+                # The reviewed visit date: EXIF wall time can be in the camera's home zone.
+                "date": when["value"] if when["precision"] == "date" else capture["date"],
                 "settled_at": 0 if i == 0 else float(visit.arrival) + date["turn_seconds"],
                 "place": visit.place,
                 "photo_sha256": sha256(path),

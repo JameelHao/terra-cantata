@@ -65,8 +65,8 @@ def main():
         "weather_holds": [],
     }
     for kind, stem in [
-        ("journey", "terra-cantata-full-1440p"),
-        ("gallery", "weather-anthology-1440p"),
+        ("journey", f"terra-cantata-full-{spec['resolution'][1]}p"),
+        ("gallery", f"weather-anthology-{spec['resolution'][1]}p"),
     ]:
         if args.kind not in (kind, "both"):
             continue

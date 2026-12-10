@@ -22,6 +22,7 @@ from terra_cantata.geography.cache import (
 )
 from terra_cantata.geography.surface import Globe, lod_state, triangles_sample
 from terra_cantata.scene.plan import compile_scene
+from terra_cantata.scene.render_size import parse_resolution, with_render
 
 
 class SurfaceTests(unittest.TestCase):
@@ -83,6 +84,18 @@ class ScenePlanTests(unittest.TestCase):
         self.assertEqual(plan["frame_count"], 1080)
         self.assertEqual(plan["season_track"]["transitions"][0]["start"], 28.5)
         self.assertEqual(before["sequence"]["clips"][0]["timing"]["photo_seconds"], 2.8)
+
+    def test_test_render_changes_only_size_and_samples(self):
+        plan = compile_scene(self.project, self.preset)
+        quick = with_render(plan, parse_resolution("960x540"), 8)
+        self.assertEqual((quick["resolution"], quick["render"]["samples"]), ([960, 540], 8))
+        self.assertEqual(plan, compile_scene(self.project, self.preset))
+        rest = {k: v for k, v in quick.items() if k not in ("resolution", "render")}
+        self.assertEqual(rest, {k: v for k, v in plan.items() if k not in ("resolution", "render")})
+        self.assertEqual(with_render(plan), plan)
+        for bad in ("961x540", "8x8", "960"):
+            with self.assertRaises(ValueError):
+                parse_resolution(bad)
 
     def test_single_stop_does_not_depend_on_six_element_arrays(self):
         self.project["sequence"]["clips"] = self.project["sequence"]["clips"][:1]

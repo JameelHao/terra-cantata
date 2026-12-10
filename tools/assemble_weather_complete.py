@@ -159,7 +159,7 @@ class Composition:
         self.input_hashes = {}
         self.art = (
             [
-                {key: self.load(item["path"]) for key, item in v["art"].items()}
+                {key: self.load(item["path"], self.size) for key, item in v["art"].items()}
                 for v in self.spec["visits"]
             ]
             if group != "gallery"
@@ -234,6 +234,18 @@ class Composition:
                 align="right",
             )
             self.gallery_labels.append(layer)
+
+    def date_layer(self, f):
+        """The date wheel for frame f, scaled from its design canvas to the frame size."""
+        date_spec = read(self.spec["date_spec"])
+        crop = date_spec["crop"]
+        scale = self.size[0] / date_spec["resolution"][0]
+        layer = self.load(str(self.date_dir / self.dates["frame_map"][f]))
+        if scale == 1:
+            return layer, tuple(crop[:2])
+        size = (round(layer.width * scale), round(layer.height * scale))
+        position = (round(crop[0] * scale), round(crop[1] * scale))
+        return self.load(str(self.date_dir / self.dates["frame_map"][f]), size), position
 
     @lru_cache(maxsize=24)
     def load(self, path, size=None):
@@ -354,9 +366,7 @@ class Composition:
             )
         elif t < self.journey.closing:
             image.alpha_composite(self.art[0]["chrome"])
-            crop = read(self.spec["date_spec"])["crop"]
-            name = self.dates["frame_map"][f]
-            image.alpha_composite(self.load(str(self.date_dir / name)), tuple(crop[:2]))
+            image.alpha_composite(*self.date_layer(f))
         else:
             opacity(
                 image,
@@ -431,7 +441,10 @@ class Composition:
             if kind == "journey"
             else round(self.spec["gallery"]["duration"] * self.fps)
         )
-        stem = "terra-cantata-full-1440p" if kind == "journey" else "weather-anthology-1440p"
+        height = self.size[1]
+        stem = (
+            f"terra-cantata-full-{height}p" if kind == "journey" else f"weather-anthology-{height}p"
+        )
         output = self.out / (stem + ".mp4")
         temporary = self.out / (stem + ".encoding.mp4")
         command = [

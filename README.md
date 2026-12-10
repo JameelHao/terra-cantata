@@ -61,6 +61,8 @@ After binding the local photographs and fonts:
 python3 tools/build_weather_film.py --dry-run
 # Build/render the world, then weather, photos, dates and the complete film:
 python3 tools/build_weather_film.py
+# A quick low-resolution test cut, written to artifacts/<project id>/test-960x540-s8/:
+python3 tools/build_weather_film.py --resolution 960x540 --samples 8
 # Resume a previously prepared film:
 python3 tools/build_weather_film.py --skip-prepare
 ```
