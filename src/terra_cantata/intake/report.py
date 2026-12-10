@@ -10,6 +10,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from terra_cantata.intake import recognition
 from terra_cantata.intake.gazetteer import load as load_gazetteer
@@ -101,6 +102,17 @@ def _captured(photo, options, gazetteer):
 def _with_offset(wall, capture):
     offset = datetime.strptime(capture["offset_time_original"], "%z").tzinfo
     return wall.replace(tzinfo=offset).isoformat()
+
+
+def _local_date(photo, timezone):
+    """The calendar date where the photo was taken: the known instant seen in the
+    place's own zone, else the camera's wall date."""
+    c = photo["captured"]
+    if c["instant"] and timezone:
+        return (
+            datetime.fromisoformat(c["instant"]).astimezone(ZoneInfo(timezone)).date().isoformat()
+        )
+    return c["wall_time"][:10]
 
 
 def _moment(photo):
@@ -371,7 +383,7 @@ def build(files, workspace, options=None, gazetteer=None):
             )
         }
         representative = _ranked(group, options, landmark_ids)[0]
-        date = group[0]["captured"]["wall_time"][:10]
+        date = _local_date(group[0], places[place_id].get("timezone"))
         vid = f"{place_id}-{date.replace('-', '')}"
         used_ids[vid] += 1
         if used_ids[vid] > 1:

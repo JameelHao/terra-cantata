@@ -194,6 +194,30 @@ class IntakeTests(unittest.TestCase):
         self.assertEqual(project["places"][0]["name"], "Neuschwanstein")
         self.assertEqual(project["sequence"]["season_track"]["initial"], "winter")
 
+    def test_visit_date_is_local_to_the_recognized_place(self):
+        # Camera on Shanghai time, no GPS: 01:46 on the 14th is the evening of the 13th in Zermatt.
+        photo(self.photos / "peak.jpg", "2026:06:14 01:46:45", offset=None)
+        options = {**OPTIONS, "camera_timezone": "Asia/Shanghai"}
+        _, requests, _, _ = build(self.files(), self.workspace, options)
+        peak = {
+            "name": "Matterhorn",
+            "locality": "Zermatt",
+            "country": "CH",
+            "longitude": 7.6586,
+            "latitude": 45.9763,
+            "confidence": 0.95,
+            "kind": "landmark",
+            "evidence": "Pyramidal peak.",
+        }
+        self.answer(
+            [{"photo_id": r["photo_id"], "candidates": [peak], "sky": None} for r in requests]
+        )
+        report, _, _, _ = build(self.files(), self.workspace, options)
+        recognition.absorb_answers(self.workspace, {p["id"]: p for p in report["photos"]})
+        report, _, _, _ = build(self.files(), self.workspace, options)
+        (visit,) = report["visits"]
+        self.assertEqual(visit["date"], "2026-06-13")
+
     def test_inconsistent_or_malformed_answers(self):
         photo(self.photos / "a.jpg", "2026:05:16 12:00:00")
         report, requests, _, _ = build(self.files(), self.workspace, OPTIONS)
